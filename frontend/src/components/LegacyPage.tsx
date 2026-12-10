@@ -1,0 +1,748 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { fetchCurrentUser, getValidationErrors, login, logout } from '@/services/api/auth';
+import {
+  createSubmission,
+  deleteBimtekEvent,
+  fetchAdminQuestions,
+  fetchAdminSubmissions,
+  fetchBimtekEvents,
+  saveBimtekEvent,
+  trackSubmissions,
+  updateQuestionStatus,
+  updateSubmissionStatus,
+  type BimtekEvent,
+  type TakonMessage,
+  type WorkflowSubmission,
+} from '@/services/api/workflows';
+import type { AuthenticatedUser } from '@/features/auth/types';
+
+type LegacyPageProps = {
+  html: string;
+  openLogin?: boolean;
+};
+
+const AUTHORITATIVE_ROLE = 'admin';
+
+declare global {
+  interface Window {
+    jogjaIpSetBackendData?: (applications: WorkflowSubmission[], questions: TakonMessage[]) => void;
+    jogjaIpGetBackendData?: () => {
+      applications: WorkflowSubmission[];
+      questions: TakonMessage[];
+    };
+    jogjaIpDestroyMap?: () => void;
+    jogjaIpCleanupApp?: () => void;
+  }
+}
+
+function resolveNavCategory(pathname: string): string {
+  if (pathname === '/' || pathname === '/index.html') return 'beranda';
+  if (pathname.startsWith('/profil')) return 'profil';
+  if (pathname.startsWith('/informasi')) return 'informasi';
+  if (pathname.startsWith('/data')) return 'data';
+  if (pathname.startsWith('/pendaftaran')) return 'pendaftaran';
+  if (pathname.startsWith('/penelusuran')) return 'penelusuran';
+  if (pathname.startsWith('/ruang-takon')) return 'ruang-takon';
+  return '';
+}
+
+function syncNavbarActiveState(root: HTMLElement, pathname: string) {
+  const activeCat = resolveNavCategory(pathname);
+  root.querySelectorAll<HTMLElement>('#navlinks > a[data-nav-key]').forEach((anchor) => {
+    const isActive = anchor.dataset.navKey === activeCat;
+    if (isActive) {
+      anchor.setAttribute('aria-current', 'page');
+      anchor.setAttribute('data-active', 'true');
+    } else {
+      anchor.removeAttribute('aria-current');
+      anchor.removeAttribute('data-active');
+    }
+  });
+
+  root.querySelectorAll<HTMLDetailsElement>('#navlinks > details.nav-drop').forEach((drop) => {
+    const isActive = drop.dataset.navKey === activeCat;
+    const summary = drop.querySelector('summary');
+    if (isActive) {
+      drop.setAttribute('data-active', 'true');
+      summary?.setAttribute('aria-current', 'page');
+    } else {
+      drop.removeAttribute('data-active');
+      summary?.removeAttribute('aria-current');
+    }
+
+    drop.querySelectorAll<HTMLAnchorElement>('.drop-menu a[href]').forEach((item) => {
+      const href = item.getAttribute('href') ?? '';
+      if (href === pathname) {
+        item.setAttribute('aria-current', 'page');
+        item.setAttribute('data-active', 'true');
+      } else {
+        item.removeAttribute('aria-current');
+        item.removeAttribute('data-active');
+      }
+    });
+  });
+}
+
+/** Show a transient message using the legacy toast element. */
+function showToast(message: string) {
+  const toast = document.querySelector<HTMLElement>('#toast');
+  if (!toast) return;
+  toast.textContent = message;
+  toast.classList.add('show');
+  window.setTimeout(() => toast.classList.remove('show'), 4200);
+}
+
+function escapeHtml(value: string) {
+  return value.replace(
+    /[&<>"']/g,
+    (character) =>
+      ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;',
+      })[character] ?? character,
+  );
+}
+
+function apiErrorMessage(error: unknown, fallback: string) {
+  const fieldErrors = getValidationErrors(error);
+  const firstFieldError = Object.values(fieldErrors)[0]?.[0];
+  if (firstFieldError) return firstFieldError;
+  return fallback;
+}
+
+function localDateTime(value: string | null) {
+  if (!value) return '';
+  const date = new Date(value);
+  if (Number.isNaN(date.valueOf())) return '';
+  date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
+  return date.toISOString().slice(0, 16);
+}
+
+function dateLabel(value: string) {
+  const date = new Date(value);
+  return Number.isNaN(date.valueOf())
+    ? 'Waktu belum ditentukan'
+    : date.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+/** Open the staff dashboard and remember the session for this tab. */
+function openStaffDashboard(user: AuthenticatedUser) {
+  sessionStorage.setItem('jogjaIpAdminSession', JSON.stringify(user));
+  sessionStorage.removeItem('jogjaIpAdminDemo');
+  const modal = document.querySelector<HTMLElement>('#loginModal');
+  modal?.classList.remove('open');
+  document.body.style.overflow = '';
+  document.querySelector<HTMLElement>('#adminDashboard')?.classList.add('open');
+  window.dispatchEvent(new Event('jogja-ip:refresh-admin'));
+}
+
+export function LegacyPage({ html, openLogin = false }: LegacyPageProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const pageRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const page = pageRef.current;
+    if (!page) return;
+
+    const mainEl = page.querySelector<HTMLElement>('main');
+    mainEl?.classList.remove('is-exiting');
+    syncNavbarActiveState(page, pathname);
+
+    // Staggered entrance for above-the-fold elements & IntersectionObserver for below-the-fold
+    let revealObserver: IntersectionObserver | null = null;
+    const prefersReducedMotionInit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (mainEl && !prefersReducedMotionInit) {
+      const revealTargets = Array.from(
+        mainEl.querySelectorAll<HTMLElement>(
+          '.flow-heading, .service-card, .flow-card, .tile, .map-two-col, .pergub-card, .req-section, .org-chart-card, .org-unit-card, .cobrand-logo-card',
+        ),
+      );
+      const foldLine = window.innerHeight * 0.94;
+      let aboveIndex = 0;
+      const belowFold: HTMLElement[] = [];
+
+      revealTargets.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < foldLine) {
+          const delay = Math.min(aboveIndex, 5) * 58;
+          el.style.setProperty('--reveal-delay', `${delay}ms`);
+          el.classList.add('reveal-stagger');
+          aboveIndex += 1;
+        } else {
+          el.classList.add('reveal-on-scroll');
+          belowFold.push(el);
+        }
+      });
+
+      if (belowFold.length > 0 && 'IntersectionObserver' in window) {
+        revealObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-revealed');
+                revealObserver?.unobserve(entry.target);
+              }
+            });
+          },
+          { rootMargin: '0px 0px -36px 0px', threshold: 0.08 },
+        );
+        belowFold.forEach((el) => revealObserver?.observe(el));
+      } else {
+        belowFold.forEach((el) => el.classList.add('is-revealed'));
+      }
+    }
+
+    const legacyRoutes: Record<string, string> = {
+      '/index.html': '/',
+      '/profil.html': '/profil/tentang',
+      '/informasi.html': '/informasi/berita',
+      '/data.html': '/data/hki',
+      '/pendaftaran.html': '/pendaftaran/hki',
+      '/penelusuran.html': '/penelusuran',
+      '/ruang-takon.html': '/ruang-takon',
+    };
+
+    let navTimer: number | undefined;
+    const handleInternalNavigation = (event: MouseEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      )
+        return;
+
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+
+      const link = target.closest<HTMLAnchorElement>('a[href]');
+      if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self'))
+        return;
+
+      const href = link.getAttribute('href');
+      if (!href || href.startsWith('#')) return;
+
+      const destination = new URL(href, window.location.href);
+      if (
+        destination.origin !== window.location.origin ||
+        destination.pathname.startsWith('/legacy/')
+      )
+        return;
+      if (
+        destination.pathname === window.location.pathname &&
+        destination.search === window.location.search
+      )
+        return;
+
+      event.preventDefault();
+      // Close any open dropdown menus and mobile drawer before navigating
+      page
+        .querySelectorAll<HTMLDetailsElement>('#navlinks details.nav-drop[open]')
+        .forEach((drop) => {
+          drop.open = false;
+        });
+      const navLinksEl = page.querySelector<HTMLElement>('#navlinks');
+      const menuBtn = page.querySelector<HTMLButtonElement>('#menu');
+      if (navLinksEl?.classList.contains('open')) {
+        navLinksEl.classList.remove('open');
+        if (menuBtn) {
+          menuBtn.setAttribute('aria-expanded', 'false');
+          menuBtn.textContent = '☰';
+        }
+      }
+
+      const nextPath = legacyRoutes[destination.pathname] ?? destination.pathname;
+      const targetUrl = `${nextPath}${destination.search}${destination.hash}`;
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (prefersReducedMotion) {
+        router.push(targetUrl);
+        return;
+      }
+
+      window.dispatchEvent(new Event('jogja-ip:route-start'));
+      const currentMain = page.querySelector<HTMLElement>('main');
+      currentMain?.classList.add('is-exiting');
+      if (navTimer !== undefined) window.clearTimeout(navTimer);
+      navTimer = window.setTimeout(() => {
+        router.push(targetUrl);
+      }, 180);
+    };
+
+    page.addEventListener('click', handleInternalNavigation);
+
+    document.querySelectorAll('script[data-jogja-app="true"]').forEach((el) => el.remove());
+    const script = document.createElement('script');
+    script.src = '/legacy/app.js';
+    script.async = true;
+    script.dataset.jogjaApp = 'true';
+
+    let disposed = false;
+    let adminEvents: BimtekEvent[] = [];
+    let refreshTimer: number | undefined;
+    let adminLogoutEl: HTMLButtonElement | null = null;
+    const pendingSubmissions = new WeakSet<HTMLFormElement>();
+
+    const setConnectionState = (message: string, connected: boolean) => {
+      const banner = page.querySelector<HTMLElement>('.admin-demo-banner');
+      const pill = page.querySelector<HTMLElement>('.admin-preview-pill');
+      if (banner) banner.textContent = message;
+      if (pill) pill.textContent = connected ? 'Terhubung ke server' : 'Server tidak terhubung';
+    };
+
+    const renderPublicEvents = (events: BimtekEvent[]) => {
+      const container = page.querySelector<HTMLElement>('#bimtek-kalender .flow-state');
+      if (!container) return;
+      container.innerHTML = events.length
+        ? events
+            .map(
+              (item) => `
+            <article class="bimtek-event">
+              <strong>${escapeHtml(item.title)}</strong>
+              <span>${escapeHtml(dateLabel(item.starts_at))} · ${escapeHtml(item.location)}</span>
+              <p>${escapeHtml(item.description)}</p>
+              ${item.capacity ? `<small>Kuota: ${item.capacity} peserta</small>` : ''}
+              ${item.requirements ? `<small>Persyaratan: ${escapeHtml(item.requirements)}</small>` : ''}
+            </article>
+          `,
+            )
+            .join('')
+        : 'Jadwal kegiatan akan ditampilkan saat agenda resmi tersedia.';
+    };
+
+    const renderAdminEvents = (events: BimtekEvent[]) => {
+      const container = page.querySelector<HTMLElement>('#adminContentBimtek');
+      if (!container) return;
+      const bimtekNav = page.querySelector<HTMLButtonElement>(
+        '[data-admin-focus="adminContentBimtek"]',
+      );
+      const bimtekNavStatus = bimtekNav?.querySelector('small');
+      if (bimtekNavStatus)
+        bimtekNavStatus.textContent = events.length
+          ? `${events.length} jadwal`
+          : 'Jadwal belum tersedia';
+      const integrationNote = page.querySelector<HTMLElement>('.admin-integration-note');
+      if (integrationNote)
+        integrationNote.textContent =
+          'Jadwal yang diterbitkan akan tampil pada halaman Informasi publik.';
+      const rows = events.length
+        ? events
+            .map(
+              (item) => `
+            <article class="bimtek-admin-row">
+              <div><strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(dateLabel(item.starts_at))} · ${escapeHtml(item.location)}</span><small>${item.is_published ? 'Tayang untuk publik' : 'Draft'}</small></div>
+              <div class="bimtek-admin-actions">
+                <button class="btn" type="button" data-event-edit="${item.id}">Ubah</button>
+                <button class="btn" type="button" data-event-delete="${item.id}">Hapus</button>
+              </div>
+            </article>
+          `,
+            )
+            .join('')
+        : '<div class="flow-state">Belum ada jadwal BIMTEK.</div>';
+
+      container.innerHTML = `
+        <span class="admin-content-state">Terhubung ke MySQL</span>
+        <h4>Kelola jadwal BIMTEK</h4>
+        <form class="admin-bimtek-form" id="bimtekEventForm">
+          <input type="hidden" name="eventId">
+          <label class="field"><span>Nama kegiatan *</span><input name="title" required maxlength="255"></label>
+          <label class="field"><span>Deskripsi *</span><textarea name="description" rows="2" required maxlength="5000"></textarea></label>
+          <label class="field"><span>Waktu mulai *</span><input name="starts_at" type="datetime-local" required></label>
+          <label class="field"><span>Waktu selesai</span><input name="ends_at" type="datetime-local"></label>
+          <label class="field"><span>Lokasi *</span><input name="location" required maxlength="255"></label>
+          <label class="field"><span>Kuota peserta</span><input name="capacity" type="number" min="1"></label>
+          <label class="field"><span>Persyaratan</span><textarea name="requirements" rows="2" maxlength="5000"></textarea></label>
+          <label class="consent"><input name="is_published" type="checkbox"><span>Terbitkan jadwal untuk publik</span></label>
+          <div class="bimtek-admin-actions"><button class="btn btn-gold" type="submit">Simpan jadwal</button><button class="btn" type="reset">Kosongkan</button></div>
+        </form>
+        <div class="bimtek-admin-list">${rows}</div>
+      `;
+
+      const eventForm = container.querySelector<HTMLFormElement>('#bimtekEventForm');
+      eventForm?.addEventListener('reset', () => {
+        window.setTimeout(() => {
+          const idInput = eventForm.elements.namedItem('eventId');
+          if (idInput instanceof HTMLInputElement) idInput.value = '';
+        });
+      });
+    };
+
+    const refreshAdminData = async () => {
+      const [applications, questions, events] = await Promise.all([
+        fetchAdminSubmissions(),
+        fetchAdminQuestions(),
+        fetchBimtekEvents(true),
+      ]);
+      adminEvents = events;
+      window.jogjaIpSetBackendData?.(applications, questions);
+      renderAdminEvents(events);
+      const questionIntro = page.querySelector<HTMLElement>(
+        '#adminView-questions .admin-section-title p',
+      );
+      if (questionIntro)
+        questionIntro.textContent =
+          'Pesan TAKON tersimpan di MySQL. Petugas dapat memperbarui tindak lanjut.';
+      setConnectionState('Pengajuan, pertanyaan, dan jadwal tersimpan di MySQL.', true);
+      window.dispatchEvent(new Event('jogja-ip:refresh-admin'));
+    };
+
+    const renderTrackingResults = (
+      query: string,
+      results: Awaited<ReturnType<typeof trackSubmissions>>,
+    ) => {
+      const box = page.querySelector<HTMLElement>('#trackResults');
+      if (!box) return;
+      box.innerHTML = results.length
+        ? results
+            .map(
+              (item) => `
+            <article class="flow-card">
+              <span class="flow-index">${escapeHtml(item.type === 'HKI' ? 'PENGAJUAN HKI' : 'CO-BRANDING')}</span>
+              <h3>${escapeHtml(item.title ?? 'Pengajuan')}</h3>
+              <p>Kode referensi: <strong>${escapeHtml(item.reference)}</strong></p>
+              <p>Status: <strong>${escapeHtml(item.status)}</strong></p>
+              <p>Pembaruan: ${escapeHtml(dateLabel(item.updatedAt))}</p>
+              <div class="flow-state">${escapeHtml(item.note ?? '')}</div>
+            </article>
+          `,
+            )
+            .join('')
+        : `<div class="flow-state">Tidak ada pengajuan yang cocok dengan “${escapeHtml(query)}”.</div>`;
+    };
+
+    const handleSubmit = async (event: Event) => {
+      if (!(event.target instanceof HTMLFormElement)) return;
+      const form = event.target;
+      const supportedForms = [
+        'loginForm',
+        'formHki',
+        'formCobrand',
+        'takonForm',
+        'trackForm',
+        'bimtekEventForm',
+      ];
+      if (!supportedForms.includes(form.id)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+
+      if (form.id === 'formHki' || form.id === 'formCobrand' || form.id === 'takonForm') {
+        if (pendingSubmissions.has(form)) return;
+        pendingSubmissions.add(form);
+        const type =
+          form.id === 'formHki' ? 'HKI' : form.id === 'formCobrand' ? 'Co-Branding' : 'TAKON';
+        const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+        submitButton?.setAttribute('disabled', 'disabled');
+        try {
+          const submission = await createSubmission(new FormData(form), type);
+          form.reset();
+          if (type === 'TAKON') {
+            const notice = page.querySelector<HTMLElement>('#takonNotice');
+            if (notice)
+              notice.textContent = `Pertanyaan tercatat dengan kode ${submission.reference}.`;
+            showToast('Pertanyaan berhasil dikirim ke server.');
+          } else {
+            const modal = page.querySelector<HTMLElement>('#confirmModal');
+            const confirmText = page.querySelector<HTMLElement>('#confirmText');
+            const referenceCode = page.querySelector<HTMLElement>('#referenceCode');
+            if (confirmText)
+              confirmText.textContent = `Pengajuan ${type} atas nama ${submission.title ?? 'pemohon'} berhasil tersimpan di server.`;
+            if (referenceCode) referenceCode.textContent = submission.reference;
+            if (modal) {
+              modal.classList.add('open');
+              document.body.style.overflow = 'hidden';
+            } else {
+              showToast(`Pengajuan berhasil dikirim. Kode referensi: ${submission.reference}`);
+            }
+          }
+        } catch (error) {
+          showToast(
+            apiErrorMessage(
+              error,
+              'Pengajuan tidak dapat dikirim. Periksa koneksi lalu coba lagi.',
+            ),
+          );
+        } finally {
+          pendingSubmissions.delete(form);
+          submitButton?.removeAttribute('disabled');
+        }
+        return;
+      }
+
+      if (form.id === 'trackForm') {
+        const query = form.querySelector<HTMLInputElement>('#trackQuery')?.value.trim() ?? '';
+        try {
+          renderTrackingResults(query, await trackSubmissions(query));
+        } catch (error) {
+          showToast(apiErrorMessage(error, 'Status pengajuan tidak dapat dimuat. Coba lagi.'));
+        }
+        return;
+      }
+
+      if (form.id === 'bimtekEventForm') {
+        const values = new FormData(form);
+        const id = Number(values.get('eventId')) || undefined;
+        const startsAt = String(values.get('starts_at') ?? '');
+        const endsAt = String(values.get('ends_at') ?? '');
+        const capacity = String(values.get('capacity') ?? '');
+        try {
+          const startDate = new Date(startsAt);
+          const endDate = endsAt ? new Date(endsAt) : null;
+          if (Number.isNaN(startDate.valueOf()) || (endDate && Number.isNaN(endDate.valueOf()))) {
+            showToast('Periksa kembali waktu kegiatan.');
+            return;
+          }
+          const payload: Omit<BimtekEvent, 'id'> = {
+            title: String(values.get('title') ?? '').trim(),
+            description: String(values.get('description') ?? '').trim(),
+            starts_at: startDate.toISOString(),
+            ends_at: endDate?.toISOString() ?? null,
+            location: String(values.get('location') ?? '').trim(),
+            capacity: capacity ? Number(capacity) : null,
+            requirements: String(values.get('requirements') ?? '').trim() || null,
+            is_published: values.get('is_published') === 'on',
+          };
+          await saveBimtekEvent(payload, id);
+          await refreshAdminData();
+          const resetForm = page.querySelector<HTMLFormElement>('#bimtekEventForm');
+          resetForm?.reset();
+          showToast('Jadwal BIMTEK berhasil disimpan.');
+        } catch (error) {
+          showToast(apiErrorMessage(error, 'Jadwal BIMTEK tidak dapat disimpan.'));
+        }
+        return;
+      }
+
+      const userInput = document.querySelector<HTMLInputElement>('#loginUser');
+      const passwordInput = document.querySelector<HTMLInputElement>('#loginPassword');
+      const submitButton = document.querySelector<HTMLButtonElement>(
+        '#loginForm button[type="submit"]',
+      );
+      const usernameOrEmail = userInput?.value.trim() ?? '';
+      const password = passwordInput?.value ?? '';
+
+      if (!usernameOrEmail || !password) {
+        showToast('Masukkan email atau username dan kata sandi.');
+        return;
+      }
+
+      submitButton?.setAttribute('disabled', 'disabled');
+      try {
+        const user = await login({ usernameOrEmail, password });
+        if (!user.roles.includes(AUTHORITATIVE_ROLE)) {
+          await logout().catch(() => undefined);
+          showToast('Akun ini tidak memiliki akses ke dashboard pengelola.');
+          return;
+        }
+        await refreshAdminData();
+        openStaffDashboard(user);
+      } catch (error) {
+        const fieldErrors = getValidationErrors(error);
+        const message = fieldErrors.usernameOrEmail?.[0] ?? fieldErrors.password?.[0];
+        showToast(message ?? 'Tidak dapat menghubungi server. Periksa koneksi lalu coba lagi.');
+      } finally {
+        submitButton?.removeAttribute('disabled');
+      }
+    };
+
+    const handleLogout = async () => {
+      sessionStorage.removeItem('jogjaIpAdminSession');
+      window.jogjaIpSetBackendData?.([], []);
+      adminEvents = [];
+      try {
+        await logout();
+      } catch (error) {
+        showToast(apiErrorMessage(error, 'Sesi di server belum dapat ditutup. Periksa koneksi.'));
+      }
+    };
+
+    const handleAdminAction = async (event: MouseEvent) => {
+      if (!(event.target instanceof Element)) return;
+      const saveButton = event.target.closest<HTMLButtonElement>('[data-save-ref]');
+      if (saveButton) {
+        event.preventDefault();
+        event.stopPropagation();
+        const reference = saveButton.dataset.saveRef;
+        const submission = window
+          .jogjaIpGetBackendData?.()
+          .applications.find((item) => item.reference === reference);
+        const status = Array.from(
+          page.querySelectorAll<HTMLSelectElement>('[data-status-ref]'),
+        ).find((element) => element.dataset.statusRef === reference)?.value;
+        const note =
+          Array.from(page.querySelectorAll<HTMLTextAreaElement>('[data-note-ref]'))
+            .find((element) => element.dataset.noteRef === reference)
+            ?.value.trim() ?? '';
+        if (!submission || !status) {
+          showToast('Data pengajuan tidak tersedia. Muat ulang dashboard.');
+          return;
+        }
+        saveButton.disabled = true;
+        try {
+          await updateSubmissionStatus(submission.id, status, note);
+          await refreshAdminData();
+          showToast('Perubahan status berhasil disimpan ke server.');
+        } catch (error) {
+          showToast(apiErrorMessage(error, 'Perubahan status tidak dapat disimpan.'));
+        } finally {
+          saveButton.disabled = false;
+        }
+        return;
+      }
+
+      const editButton = event.target.closest<HTMLButtonElement>('[data-event-edit]');
+      if (editButton) {
+        const item = adminEvents.find((entry) => entry.id === Number(editButton.dataset.eventEdit));
+        const form = page.querySelector<HTMLFormElement>('#bimtekEventForm');
+        if (!item || !form) return;
+        const setValue = (name: string, value: string) => {
+          const field = form.elements.namedItem(name);
+          if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement)
+            field.value = value;
+        };
+        setValue('eventId', String(item.id));
+        setValue('title', item.title);
+        setValue('description', item.description);
+        setValue('starts_at', localDateTime(item.starts_at));
+        setValue('ends_at', localDateTime(item.ends_at));
+        setValue('location', item.location);
+        setValue('capacity', item.capacity ? String(item.capacity) : '');
+        setValue('requirements', item.requirements ?? '');
+        const published = form.elements.namedItem('is_published');
+        if (published instanceof HTMLInputElement) published.checked = item.is_published;
+        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const deleteButton = event.target.closest<HTMLButtonElement>('[data-event-delete]');
+      if (deleteButton) {
+        const id = Number(deleteButton.dataset.eventDelete);
+        if (!Number.isInteger(id) || !window.confirm('Hapus jadwal BIMTEK ini?')) return;
+        deleteButton.disabled = true;
+        try {
+          await deleteBimtekEvent(id);
+          await refreshAdminData();
+          showToast('Jadwal BIMTEK berhasil dihapus.');
+        } catch (error) {
+          showToast(apiErrorMessage(error, 'Jadwal BIMTEK tidak dapat dihapus.'));
+        } finally {
+          deleteButton.disabled = false;
+        }
+      }
+    };
+
+    const handleQuestionStatus = async (event: Event) => {
+      if (
+        !(event.target instanceof HTMLSelectElement) ||
+        !event.target.matches('[data-question-state]')
+      )
+        return;
+      const id = Number(event.target.dataset.questionState);
+      if (!Number.isInteger(id)) return;
+      event.stopPropagation();
+      try {
+        await updateQuestionStatus(id, event.target.value);
+        await refreshAdminData();
+        showToast('Tindak lanjut pertanyaan berhasil diperbarui.');
+      } catch (error) {
+        showToast(apiErrorMessage(error, 'Status pertanyaan tidak dapat diperbarui.'));
+      }
+    };
+
+    script.onload = () => {
+      if (disposed) return;
+      window.jogjaIpSetBackendData?.([], []);
+      window.dispatchEvent(new Event('jogja-ip:refresh-admin'));
+      const authNote = page.querySelector<HTMLElement>('#authNote');
+      const loginFootnote = page.querySelector<HTMLElement>('.login-footnote');
+      if (authNote) authNote.textContent = 'Gunakan akun administrator yang terdaftar.';
+      if (loginFootnote)
+        loginFootnote.textContent = 'Autentikasi dilakukan melalui server JOGJA IP.';
+
+      fetchBimtekEvents()
+        .then(renderPublicEvents)
+        .catch(() => {
+          const container = page.querySelector<HTMLElement>('#bimtek-kalender .flow-state');
+          if (container)
+            container.textContent =
+              'Jadwal BIMTEK tidak dapat dimuat. Periksa koneksi lalu coba lagi.';
+        });
+
+      if (sessionStorage.getItem('jogjaIpAdminSession')) {
+        fetchCurrentUser()
+          .then(async (user) => {
+            if (user?.roles.includes(AUTHORITATIVE_ROLE)) {
+              sessionStorage.setItem('jogjaIpAdminSession', JSON.stringify(user));
+              await refreshAdminData();
+            } else {
+              sessionStorage.removeItem('jogjaIpAdminSession');
+              window.jogjaIpSetBackendData?.([], []);
+            }
+          })
+          .catch(() => {
+            sessionStorage.removeItem('jogjaIpAdminSession');
+            window.jogjaIpSetBackendData?.([], []);
+            setConnectionState('Tidak dapat memuat data admin. Periksa koneksi server.', false);
+          });
+      }
+
+      document.addEventListener('submit', handleSubmit, true);
+      document.addEventListener('click', handleAdminAction, true);
+      document.addEventListener('change', handleQuestionStatus, true);
+      adminLogoutEl = page.querySelector<HTMLButtonElement>('#adminLogout');
+      adminLogoutEl?.addEventListener('click', handleLogout);
+
+      refreshTimer = window.setInterval(() => {
+        const hasAdminSession = Boolean(sessionStorage.getItem('jogjaIpAdminSession'));
+        const dashboardIsOpen = page.querySelector('#adminDashboard')?.classList.contains('open');
+        if (hasAdminSession && dashboardIsOpen) {
+          refreshAdminData().catch(() =>
+            setConnectionState('Tidak dapat memuat data terbaru. Periksa koneksi server.', false),
+          );
+        }
+      }, 30_000);
+
+      if (openLogin) {
+        const modal = document.querySelector<HTMLElement>('#loginModal');
+        modal?.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        document.querySelector<HTMLInputElement>('#loginUser')?.focus();
+      }
+    };
+    document.body.append(script);
+    return () => {
+      disposed = true;
+      if (navTimer !== undefined) window.clearTimeout(navTimer);
+      revealObserver?.disconnect();
+      window.jogjaIpCleanupApp?.();
+      window.jogjaIpDestroyMap?.();
+      script.onload = null;
+      script.remove();
+      page.removeEventListener('click', handleInternalNavigation);
+      document.removeEventListener('submit', handleSubmit, true);
+      document.removeEventListener('click', handleAdminAction, true);
+      document.removeEventListener('change', handleQuestionStatus, true);
+      adminLogoutEl?.removeEventListener('click', handleLogout);
+      if (refreshTimer !== undefined) window.clearInterval(refreshTimer);
+      window.jogjaIpSetBackendData?.([], []);
+    };
+  }, [html, openLogin, pathname, router]);
+
+  return (
+    <div
+      key={pathname}
+      className="page-transition-stage"
+      ref={pageRef}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
+}

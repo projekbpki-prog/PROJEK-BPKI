@@ -1,0 +1,906 @@
+<div class="intro-screen" id="introScreen">
+  <video id="introVideo" muted playsinline preload="none" aria-label="Video intro JOGJA IP">
+    <source src="JOGJA_IP_logo_intro.mp4" type="video/mp4" />
+  </video>
+  <button class="intro-skip" id="introSkip" type="button">Lewati intro</button>
+</div>
+<header>
+  <div class="shell nav">
+    <a href="index.html" class="brand" aria-label="Jogja IP beranda">
+      <span class="brandmark"><img src="jogja-ip-logo.png" alt="Emblem JOGJA IP" /></span>
+      <span class="brandname">
+        jogja IP
+        <small>KEKAYAAN INTELEKTUAL</small>
+      </span>
+    </a>
+    <nav class="links" id="navlinks" aria-label="Navigasi utama">
+      <a href="index.html" aria-current="page">Beranda</a>
+      <a href="profil.html">Profil</a>
+      <a href="informasi.html">Informasi</a>
+      <a href="data.html">Data</a>
+      <a href="pendaftaran.html">Pendaftaran</a>
+      <a href="penelusuran.html">Penelusuran</a>
+      <a href="ruang-takon.html">Ruang TAKON</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="login" data-admin-login>Masuk</button>
+      <button class="menu" id="menu" aria-label="Buka menu" aria-expanded="false">☰</button>
+    </div>
+  </div>
+</header>
+<main>
+  <section class="hero" id="beranda">
+    <div class="hero-art" aria-hidden="true"></div>
+    <div class="shell">
+      <div class="hero-copy">
+        <div class="eyebrow">Lindungi karya · Rawat warisan</div>
+        <h1>
+          Karya lokal,
+          <br />
+          <span style="color: #edc978">masa depan istimewa.</span>
+        </h1>
+        <p>
+          Platform layanan Kekayaan Intelektual untuk
+          <strong>melindungi, melestarikan, dan mengembangkan</strong>
+          potensi karya masyarakat Yogyakarta.
+        </p>
+        <div class="hero-ctas">
+          <a class="btn btn-gold" href="pendaftaran.html#pendaftaran-hki">Pendaftaran HKI</a>
+          <a class="btn btn-outline" href="penelusuran.html">Lacak status</a>
+        </div>
+        <div class="hero-note">
+          <i class="note-dot"></i>
+          Satu pintu layanan Kekayaan Intelektual DIY
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="service-wrap shell" id="layanan">
+    <div class="service-grid">
+      <a class="service-card" id="pendaftaran-ki" href="pendaftaran.html#pendaftaran-hki">
+        <span class="service-icon-box" aria-hidden="true">
+          <svg
+            class="icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+            <polyline points="14 2 14 8 20 8" />
+            <path d="m9 15 2 2 4-4" />
+          </svg>
+        </span>
+        <h3>Pendaftaran &amp; Verifikasi KI</h3>
+        <p>Pendampingan pengajuan merek, hak cipta, paten, dan desain industri secara resmi.</p>
+        <span class="card-link">Ajukan layanan &rarr;</span>
+      </a>
+      <a class="service-card" id="konsultasi-ki" href="ruang-takon.html#ruang-takon">
+        <span class="service-icon-box" aria-hidden="true">
+          <svg
+            class="icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+            <line x1="8" y1="9" x2="16" y2="9" />
+            <line x1="8" y1="13" x2="13" y2="13" />
+          </svg>
+        </span>
+        <h3>Konsultasi &amp; Ruang TAKON</h3>
+        <p>Informasi hukum, penelusuran awal, dan arahan perlindungan karya bagi masyarakat.</p>
+        <span class="card-link">Tanya petugas &rarr;</span>
+      </a>
+      <a
+        class="service-card"
+        id="layanan-rekomendasi-home"
+        href="pendaftaran.html#layanan-ki-detail"
+      >
+        <span class="service-icon-box" aria-hidden="true">
+          <svg
+            class="icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="m9 12 2 2 4-4" />
+          </svg>
+        </span>
+        <h3>Surat Rekomendasi &amp; Fasilitasi</h3>
+        <p>Penerbitan surat rekomendasi KI dan program pemberdayaan pelaku usaha DIY.</p>
+        <span class="card-link">Pelajari alur &rarr;</span>
+      </a>
+      <a class="service-card" href="pendaftaran.html#pendaftaran-cobrand">
+        <span class="service-icon-box" aria-hidden="true">
+          <svg
+            class="icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="8" r="5" />
+            <path d="M20 21a8 8 0 1 0-16 0" />
+            <path d="m15 11 2 2 4-4" />
+          </svg>
+        </span>
+        <h3>Jogja IP Co-Branding</h3>
+        <p>
+          Lisensi identitas resmi Jogja Mark, 100% Jogja, dan Jogja Tradition untuk produk lokal.
+        </p>
+        <span class="card-link">Daftar lisensi &rarr;</span>
+      </a>
+    </div>
+  </div>
+  <section class="intro shell" id="tentang">
+    <div class="section-head">
+      <div>
+        <span class="section-kicker">Karya yang berdaya</span>
+        <h2 class="section-title">Dari ide lokal, tumbuh nilai istimewa.</h2>
+      </div>
+      <p class="section-sub">
+        JOGJA IP membantu masyarakat mengenali, melindungi, dan mengembangkan kekayaan intelektual
+        sebagai aset masa depan.
+      </p>
+    </div>
+    <div class="tiles">
+      <article class="tile" id="pengajuan">
+        <h3>Lindungi karya yang Anda bangun.</h3>
+        <p>
+          Kenali langkah perlindungan KI sejak awal agar ide dan identitas usaha Anda punya pijakan
+          hukum yang kuat.
+        </p>
+        <a href="pendaftaran.html#pendaftaran-hki">Mulai pendaftaran HKI</a>
+      </article>
+      <article class="tile" id="pemberdayaan">
+        <h3>Warisan budaya tetap hidup.</h3>
+        <p>
+          Inventarisasi Kekayaan Intelektual Komunal merawat pengetahuan dan ekspresi budaya
+          tradisional DIY.
+        </p>
+        <a href="data.html#data-kik">Jelajahi data KIK</a>
+      </article>
+      <article class="tile" id="co-branding">
+        <h3>Produk lokal tampil lebih kuat.</h3>
+        <p>
+          Program Co-Branding mendekatkan produk unggulan Yogyakarta ke peluang pasar yang lebih
+          luas.
+        </p>
+        <a href="pendaftaran.html#pendaftaran-cobrand">Pelajari Co-Branding</a>
+      </article>
+    </div>
+  </section>
+  <div class="batik-section-divider" aria-hidden="true"></div>
+  <section class="metrics">
+    <div class="shell metric-row">
+      <div class="metric">
+        <strong id="statHki">0</strong>
+        <span>Pengajuan HKI di pratinjau ini</span>
+      </div>
+      <div class="metric">
+        <strong id="statCobrand">0</strong>
+        <span>Pengajuan Co-Branding di pratinjau ini</span>
+      </div>
+      <div class="metric">
+        <strong id="statKik">—</strong>
+        <span>Data KIK publik belum tersedia</span>
+      </div>
+      <div class="metric">
+        <strong id="statTakon">0</strong>
+        <span>Pertanyaan TAKON di pratinjau ini</span>
+      </div>
+    </div>
+  </section>
+  <section class="cta shell">
+    <div class="cta-box">
+      <div>
+        <h2>Punya karya yang ingin dilindungi?</h2>
+        <p>Mulai dengan mencari tahu layanan yang paling sesuai untuk kebutuhan Anda.</p>
+      </div>
+      <a class="btn btn-gold" href="pendaftaran.html#pendaftaran-hki">Temukan layanan</a>
+    </div>
+  </section>
+  <section class="flow-section shell" id="beranda-cobrand">
+    <div class="flow-heading">
+      <span class="section-kicker">Jogja Co-Branding</span>
+      <h2 class="section-title">Daftarkan produk dan usaha Anda.</h2>
+      <p class="section-sub">
+        Kenali identitas Jogja Co-Branding. Klik logo untuk melihat keterangan singkat, lalu buka
+        halaman pendaftaran untuk mempelajari program dan mengajukan lisensi.
+      </p>
+    </div>
+    <div class="cobrand-logo-grid" aria-label="Identitas program Jogja Co-Branding">
+      <article class="cobrand-logo-card">
+        <button
+          class="cobrand-logo-button"
+          type="button"
+          aria-expanded="false"
+          aria-controls="desc-co-branding"
+        >
+          <img src="logo-co-branding-diy.png" alt="Logo Co Branding DIY" />
+          <span>Lihat keterangan Co-Branding</span>
+        </button>
+        <div class="cobrand-logo-description" id="desc-co-branding" hidden>
+          <h3>Co-Branding</h3>
+          <p>
+            Co-Branding adalah tanda dan/atau ciri produk yang ditampilkan berdampingan dengan tanda
+            lain yang dimiliki produk, dan/atau pengetahuan tradisional, dan/atau ekspresi budaya
+            tradisional di Daerah Istimewa Yogyakarta.
+          </p>
+        </div>
+      </article>
+
+      <article class="cobrand-logo-card">
+        <button
+          class="cobrand-logo-button"
+          type="button"
+          aria-expanded="false"
+          aria-controls="desc-jogja-mark"
+        >
+          <img src="logo-jogja-mark.png" alt="Logo Jogja Mark" />
+          <span>Lihat keterangan Jogja Mark</span>
+        </button>
+        <div class="cobrand-logo-description" id="desc-jogja-mark" hidden>
+          <h3>Jogja Mark</h3>
+          <p>
+            Jogja Mark adalah tanda dan/atau ciri produk Daerah Istimewa Yogyakarta yang terdiri
+            dari bentuk segitiga dan kata “Jogjamark”.
+          </p>
+        </div>
+      </article>
+      <article class="cobrand-logo-card">
+        <button
+          class="cobrand-logo-button"
+          type="button"
+          aria-expanded="false"
+          aria-controls="desc-100-jogja"
+        >
+          <img src="logo-100-jogja.png" alt="Logo 100% Jogja" />
+          <span>Lihat keterangan 100% Jogja</span>
+        </button>
+        <div class="cobrand-logo-description" id="desc-100-jogja" hidden>
+          <h3>100% Jogja</h3>
+          <p>
+            100% Jogja adalah tanda yang menunjukkan identitas dan/atau produk Daerah Istimewa
+            Yogyakarta, terdiri dari bentuk lingkaran dan kata “100% Jogja”.
+          </p>
+        </div>
+      </article>
+      <article class="cobrand-logo-card">
+        <button
+          class="cobrand-logo-button"
+          type="button"
+          aria-expanded="false"
+          aria-controls="desc-jogja-tradition"
+        >
+          <img src="logo-jogja-tradition.png" alt="Logo Jogja Tradition" />
+          <span>Lihat keterangan Jogja Tradition</span>
+        </button>
+        <div class="cobrand-logo-description" id="desc-jogja-tradition" hidden>
+          <h3>Jogja Tradition</h3>
+          <p>
+            Jogja Tradition adalah tanda yang menunjukkan identitas dan ciri pengetahuan tradisional
+            dan/atau ekspresi budaya tradisional khas Daerah Istimewa Yogyakarta, terdiri dari
+            bentuk gunungan wayang dan kata “Jogjatradition”.
+          </p>
+        </div>
+      </article>
+    </div>
+    <a class="flow-action" href="pendaftaran.html#pendaftaran-cobrand">
+      Lihat program dan pendaftaran
+    </a>
+  </section>
+  <section class="flow-section shell" id="home-kik-map">
+    <div class="flow-heading">
+      <span class="section-kicker">Peta sebaran DIY</span>
+      <h2 class="section-title">Peta Sebaran HKI, Co-Branding &amp; KIK di DIY.</h2>
+      <p class="section-sub">
+        Arahkan kursor ke penanda kabupaten/kota untuk melihat ringkasan data, atau gunakan panel
+        filter wilayah di sebelah kanan.
+      </p>
+    </div>
+    <div class="map-two-col">
+      <div class="map-col-left">
+        <div class="map-style-switch" role="group" aria-label="Jenis peta">
+          <button
+            class="map-style-button"
+            type="button"
+            data-map-style="default"
+            aria-pressed="true"
+          >
+            <span class="map-preview map-preview-default" aria-hidden="true"></span>
+            <span>Default</span>
+          </button>
+          <button
+            class="map-style-button"
+            type="button"
+            data-map-style="satellite"
+            aria-pressed="false"
+          >
+            <span class="map-preview map-preview-satellite" aria-hidden="true"></span>
+            <span>Satelit</span>
+          </button>
+        </div>
+        <div
+          id="kikMap"
+          data-map-mode="sebaran"
+          role="application"
+          aria-label="Peta sebaran HKI, Co-Branding, dan KIK di Daerah Istimewa Yogyakarta"
+        ></div>
+      </div>
+      <aside class="flow-card flow-process map-col-right" id="home-sebaran-filter">
+        <span class="flow-index">FILTER WILAYAH</span>
+        <h3>Filter Kategori &amp; Kabupaten/Kota</h3>
+        <p>Pilih kategori data dan wilayah DIY untuk memfokuskan peta secara interaktif.</p>
+        <label class="flow-label">
+          Kategori
+          <select id="kikCategory">
+            <option value="all">Semua Kategori (HKI &amp; Co-Branding)</option>
+            <option value="hki">Hak Kekayaan Intelektual (HKI)</option>
+            <option value="cobranding">Jogja Co-Branding</option>
+            <option value="kik">Kekayaan Intelektual Komunal (KIK)</option>
+          </select>
+        </label>
+        <label class="flow-label">
+          Kabupaten / kota
+          <select id="kikRegion">
+            <option value="Semua wilayah DIY">Semua wilayah DIY</option>
+            <option value="Kabupaten Kulon Progo">Kabupaten Kulon Progo</option>
+            <option value="Kabupaten Bantul">Kabupaten Bantul</option>
+            <option value="Kabupaten Gunungkidul">Kabupaten Gunungkidul</option>
+            <option value="Kabupaten Sleman">Kabupaten Sleman</option>
+            <option value="Kota Yogyakarta">Kota Yogyakarta</option>
+          </select>
+        </label>
+        <div class="sebaran-summary-row">
+          <div>
+            <span>Total HKI DIY</span>
+            <strong>5.740</strong>
+          </div>
+          <div>
+            <span>Total Co-Branding</span>
+            <strong>1.506</strong>
+          </div>
+        </div>
+        <div class="flow-state" id="kikState">
+          Menampilkan 5 wilayah kabupaten/kota di Daerah Istimewa Yogyakarta. Arahkan kursor pada
+          marker untuk melihat detail.
+        </div>
+        <a class="flow-link" style="margin-top: 12px" href="/data/peta-sebaran">
+          Buka halaman Peta Sebaran &rarr;
+        </a>
+      </aside>
+    </div>
+  </section>
+</main>
+<footer id="kontak">
+  <div class="shell">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="index.html" class="brand">
+          <span class="brandmark"><img src="jogja-ip-logo.png" alt="Emblem JOGJA IP" /></span>
+          <span class="brandname">
+            jogja IP
+            <small>KEKAYAAN INTELEKTUAL</small>
+          </span>
+        </a>
+        <p>
+          Platform layanan Kekayaan Intelektual Daerah Istimewa Yogyakarta untuk karya, usaha, dan
+          warisan budaya.
+        </p>
+      </div>
+      <div>
+        <h4>Jelajahi</h4>
+        <a href="profil.html">Profil</a>
+        <a href="informasi.html">Informasi</a>
+        <a href="data.html">Data publik</a>
+        <a href="ruang-takon.html">Ruang TAKON</a>
+      </div>
+      <div>
+        <h4>Layanan</h4>
+        <a href="pendaftaran.html#pendaftaran-hki">Pendaftaran HKI</a>
+        <a href="pendaftaran.html#pendaftaran-cobrand">Co-Branding</a>
+        <a href="penelusuran.html">Penelusuran status</a>
+      </div>
+      <div>
+        <h4>Kontak</h4>
+        <span>Daerah Istimewa Yogyakarta</span>
+        <a href="ruang-takon.html">Kanal bantuan publik</a>
+        <a href="ruang-takon.html#kontak-lokasi">Informasi jam layanan</a>
+      </div>
+    </div>
+    <div class="copyright">
+      <span>© 2026 JOGJA IP · Kekayaan Intelektual Daerah Istimewa Yogyakarta</span>
+      <span>Merawat karya. Menjaga warisan. Membuka peluang.</span>
+    </div>
+  </div>
+</footer>
+<div
+  class="modal-backdrop"
+  id="loginModal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="modalTitle"
+>
+  <div class="modal login-modal">
+    <button class="close login-close" aria-label="Tutup" id="closeModal">×</button>
+    <aside class="login-brand-panel">
+      <a class="login-brand-lockup" href="index.html">
+        <span class="login-emblem">
+          <img src="jogja-ip-logo.png" alt="Emblem resmi JOGJA IP" />
+        </span>
+        <span class="login-brand-name">
+          jogja IP
+          <small>KEKAYAAN INTELEKTUAL</small>
+        </span>
+      </a>
+      <div class="login-brand-copy">
+        <span class="login-overline">PORTAL PENGELOLA</span>
+        <h2>
+          Ruang kerja
+          <br />
+          JOGJA IP.
+        </h2>
+        <p>Kelola layanan kekayaan intelektual Daerah Istimewa Yogyakarta dalam satu portal.</p>
+      </div>
+      <div class="login-brand-foot">
+        <i></i>
+        Akses khusus administrator
+      </div>
+    </aside>
+    <section class="login-form-panel">
+      <span class="login-kicker">AUTENTIKASI ADMIN</span>
+      <h2 id="modalTitle">Masuk ke dashboard</h2>
+      <p id="authIntro">Gunakan akun administrator untuk melanjutkan.</p>
+      <div class="auth-note" id="authNote">
+        Mode demo: username
+        <strong>admin</strong>
+        · kata sandi
+        <strong>admin</strong>
+        .
+      </div>
+      <form id="loginForm">
+        <label class="field">
+          <span>Username</span>
+          <input
+            id="loginUser"
+            type="text"
+            required
+            placeholder="Masukkan username"
+            autocomplete="username"
+          />
+        </label>
+        <label class="field">
+          <span>Kata sandi</span>
+          <input
+            id="loginPassword"
+            type="password"
+            required
+            placeholder="Masukkan kata sandi"
+            autocomplete="current-password"
+          />
+        </label>
+        <button class="btn btn-gold login-submit" type="submit"><span>Masuk Admin</span></button>
+      </form>
+      <p class="login-footnote">Akses pratinjau lokal. Autentikasi produksi memerlukan server.</p>
+    </section>
+  </div>
+</div>
+<div
+  class="modal-backdrop"
+  id="adminDashboard"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="adminTitle"
+>
+  <div class="modal admin-modal admin-workspace">
+    <aside class="admin-sidebar" id="adminSidebar">
+      <a class="admin-sidebar-brand" href="index.html">
+        <span class="admin-logo"><img src="jogja-ip-logo.png" alt="" /></span>
+        <span>
+          jogja IP
+          <small>AREA PENGELOLA</small>
+        </span>
+      </a>
+      <div class="admin-nav-label">MENU UTAMA</div>
+      <nav class="admin-side-nav" aria-label="Navigasi dashboard admin">
+        <button
+          type="button"
+          data-admin-view="overview"
+          title="Ringkasan"
+          aria-label="Ringkasan dashboard"
+          data-admin-title="Dashboard Admin"
+          aria-current="page"
+        >
+          <span class="admin-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+              <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+              <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+              <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+            </svg>
+          </span>
+          <span>Ringkasan</span>
+        </button>
+        <button
+          type="button"
+          data-admin-view="applications"
+          title="Pengajuan HKI"
+          aria-label="Pengajuan HKI"
+          data-admin-title="Pengajuan HKI"
+          data-admin-kind="HKI"
+        >
+          <span class="admin-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M7 3.5h7l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z" />
+              <path d="M14 3.5v5h5M9 13h6M9 17h6" />
+            </svg>
+          </span>
+          <span>Pengajuan HKI</span>
+        </button>
+        <button
+          type="button"
+          data-admin-view="applications"
+          title="Pengajuan Co-Branding"
+          aria-label="Pengajuan Co-Branding"
+          data-admin-title="Pengajuan Co-Branding"
+          data-admin-kind="Co-Branding"
+        >
+          <span class="admin-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="m8.5 7.5 3.5-3 3.5 3-3.5 3-3.5-3Z" />
+              <path d="m4 14 3-3 4 3-3 4-4-4ZM13 14l4-3 3 3-4 4-3-4Z" />
+              <path d="m9 18 3 2.5 3-2.5" />
+            </svg>
+          </span>
+          <span>Pengajuan Co-Branding</span>
+        </button>
+        <button
+          type="button"
+          data-admin-view="publishing"
+          title="Data KIK dan peta"
+          aria-label="Data KIK dan peta"
+          data-admin-title="Data KIK & peta"
+          data-admin-focus="adminContentKik"
+        >
+          <span class="admin-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
+              <circle cx="12" cy="10" r="2.5" />
+            </svg>
+          </span>
+          <span>Data KIK &amp; peta</span>
+          <small>Belum terhubung</small>
+        </button>
+        <button
+          type="button"
+          data-admin-view="questions"
+          title="Ruang TAKON"
+          aria-label="Ruang TAKON"
+          data-admin-title="Ruang TAKON"
+        >
+          <span class="admin-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M5 4.5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-5 2v-2a2 2 0 0 1-3-2V6.5a2 2 0 0 1 2-2Z"
+              />
+              <path d="M8 10h8M8 14h5" />
+            </svg>
+          </span>
+          <span>Ruang TAKON</span>
+        </button>
+        <button
+          type="button"
+          data-admin-view="publishing"
+          title="Informasi publik"
+          aria-label="Informasi publik"
+          data-admin-title="Informasi publik"
+          data-admin-focus="adminContentNews"
+        >
+          <span class="admin-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <rect x="3.5" y="4" width="17" height="16" rx="1.8" />
+              <path d="M8 8h8M8 12h8M8 16h5M6 4v16" />
+            </svg>
+          </span>
+          <span>Informasi publik</span>
+          <small>Menunggu sumber</small>
+        </button>
+        <button
+          type="button"
+          data-admin-view="publishing"
+          title="BIMTEK"
+          aria-label="BIMTEK"
+          data-admin-title="BIMTEK"
+          data-admin-focus="adminContentBimtek"
+        >
+          <span class="admin-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <rect x="3.5" y="5" width="17" height="16" rx="2" />
+              <path d="M8 3v4M16 3v4M3.5 10h17M8 15l2.5 2.5L16.5 12" />
+            </svg>
+          </span>
+          <span>BIMTEK</span>
+          <small>Jadwal belum tersedia</small>
+        </button>
+      </nav>
+      <div class="admin-sidebar-bottom">
+        <button
+          type="button"
+          data-admin-view="settings"
+          title="Akun dan integrasi"
+          aria-label="Akun dan integrasi"
+          data-admin-title="Akun & integrasi"
+        >
+          <span class="admin-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M12 3.5v2M12 18.5v2M20.5 12h-2M5.5 12h-2m14.5-6-1.4 1.4M7.4 16.6 6 18m12 0-1.4-1.4M7.4 7.4 6 6"
+              />
+              <circle cx="12" cy="12" r="6.2" />
+              <circle cx="12" cy="12" r="2.2" />
+            </svg>
+          </span>
+          <span>Akun &amp; integrasi</span>
+        </button>
+        <button
+          type="button"
+          id="adminLogout"
+          title="Keluar dari dashboard"
+          aria-label="Keluar dari dashboard"
+        >
+          <span class="admin-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M10 5H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M14 8l4 4-4 4M8 12h10" />
+            </svg>
+          </span>
+          <span>Keluar</span>
+        </button>
+      </div>
+    </aside>
+    <main class="admin-main">
+      <header class="admin-top-panel">
+        <div class="admin-head">
+          <div class="admin-title-wrap">
+            <button
+              type="button"
+              class="admin-menu-toggle"
+              id="adminMenuToggle"
+              aria-label="Ciutkan navigasi admin"
+              aria-expanded="true"
+            >
+              ☰
+            </button>
+            <div>
+              <span class="section-kicker">AREA PENGELOLA</span>
+              <h2 id="adminTitle">Dashboard Admin</h2>
+              <p>Ringkasan layanan dan tindak lanjut JOGJA IP.</p>
+            </div>
+          </div>
+          <div class="admin-head-actions">
+            <span class="admin-preview-pill">Pratinjau lokal</span>
+            <button class="close" aria-label="Tutup dashboard" id="closeAdmin">×</button>
+          </div>
+        </div>
+        <div class="admin-demo-banner" role="note">
+          Data tersimpan pada browser ini dan belum terhubung ke server produksi.
+        </div>
+      </header>
+      <div class="admin-main-content">
+        <section id="adminView-overview" class="admin-view">
+          <div class="admin-metrics">
+            <article>
+              <span>Total pengajuan</span>
+              <strong id="adminTotal">0</strong>
+            </article>
+            <article>
+              <span>Menunggu tindak lanjut</span>
+              <strong id="adminPending">0</strong>
+            </article>
+            <article>
+              <span>HKI</span>
+              <strong id="adminHki">0</strong>
+            </article>
+            <article>
+              <span>Co-Branding</span>
+              <strong id="adminCobrand">0</strong>
+            </article>
+            <article>
+              <span>Pesan TAKON baru</span>
+              <strong id="adminNewQuestions">0</strong>
+            </article>
+          </div>
+          <div class="admin-charts-grid">
+            <section class="admin-panel admin-chart-panel">
+              <div class="admin-chart-heading">
+                <div>
+                  <h3>Tren pengajuan</h3>
+                  <p>Pengajuan masuk per bulan berdasarkan data tersimpan.</p>
+                </div>
+                <label class="chart-period">
+                  <span>Periode</span>
+                  <select id="adminChartPeriod" aria-label="Periode grafik tren">
+                    <option value="6">6 bulan</option>
+                    <option value="12">12 bulan</option>
+                  </select>
+                </label>
+              </div>
+              <div id="adminTrendChart" aria-live="polite"></div>
+            </section>
+            <section class="admin-panel admin-chart-panel">
+              <div class="admin-chart-heading">
+                <div>
+                  <h3>Komposisi status</h3>
+                  <p>Distribusi status pengajuan saat ini.</p>
+                </div>
+              </div>
+              <div id="adminStatusChart" aria-live="polite"></div>
+            </section>
+          </div>
+          <div class="admin-overview-grid">
+            <section class="admin-panel">
+              <h3>Antrean status</h3>
+              <div id="adminStatusSummary"></div>
+            </section>
+            <section class="admin-panel">
+              <h3>Aktivitas terbaru</h3>
+              <div id="adminRecent"></div>
+            </section>
+          </div>
+          <p class="admin-integration-note">
+            Jadwal BIMTEK dan notifikasi petugas akan tampil setelah data resmi dan layanan backend
+            tersedia.
+          </p>
+        </section>
+        <section id="adminView-applications" class="admin-view" hidden>
+          <div class="admin-section-title">
+            <div>
+              <h3 id="adminApplicationsHeading">Pengajuan layanan</h3>
+              <p>Kelola status dan catatan verifikasi pengajuan yang tersimpan.</p>
+            </div>
+          </div>
+          <div class="admin-filters">
+            <label class="field">
+              <span>Cari kode, pemohon, usaha, atau karya</span>
+              <input id="adminSearch" type="search" placeholder="Ketik untuk mencari" />
+            </label>
+            <label class="field">
+              <span>Jenis layanan</span>
+              <select id="adminTypeFilter">
+                <option value="">Semua layanan</option>
+                <option>HKI</option>
+                <option>Co-Branding</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Status</span>
+              <select id="adminStatusFilter">
+                <option value="">Semua status</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Dari tanggal</span>
+              <input id="adminDateFrom" type="date" />
+            </label>
+            <label class="field">
+              <span>Sampai tanggal</span>
+              <input id="adminDateTo" type="date" />
+            </label>
+          </div>
+          <div id="adminRows" aria-live="polite"></div>
+        </section>
+        <section id="adminView-questions" class="admin-view" hidden>
+          <div class="admin-section-title">
+            <div>
+              <h3>Pesan Ruang TAKON</h3>
+              <p>Pesan pratinjau pada perangkat ini. Tindak lanjut eksternal belum terhubung.</p>
+            </div>
+          </div>
+          <label class="field">
+            <span>Cari pesan, nama, email, atau topik</span>
+            <input id="adminQuestionSearch" type="search" placeholder="Ketik untuk mencari" />
+          </label>
+          <div id="takonAdminRows" aria-live="polite"></div>
+        </section>
+        <section id="adminView-publishing" class="admin-view" hidden>
+          <div class="admin-section-title">
+            <div>
+              <h3>Data dan publikasi</h3>
+              <p>
+                Konten publik hanya dapat diterbitkan setelah sumber dan persetujuan resmi tersedia.
+              </p>
+            </div>
+          </div>
+          <div class="admin-content-grid">
+            <article id="adminContentKik">
+              <span class="admin-content-state">Menunggu sumber resmi</span>
+              <h4>Data KIK &amp; peta</h4>
+              <p>Dataset, kategori, dan koordinat publik belum terhubung.</p>
+              <a href="data.html#peta-kik">Lihat halaman Data</a>
+            </article>
+            <article id="adminContentCobrand">
+              <span class="admin-content-state">Menunggu backend</span>
+              <h4>Data Co-Branding</h4>
+              <p>
+                Profil usaha berlisensi perlu sumber data terverifikasi sebelum dikelola atau
+                dipublikasikan.
+              </p>
+              <a href="data.html#data-cobrand">Lihat halaman Co-Branding</a>
+            </article>
+            <article id="adminContentNews">
+              <span class="admin-content-state">Belum ada konten resmi</span>
+              <h4>Berita, agenda, galeri &amp; dokumen</h4>
+              <p>Editor dan unggah berkas memerlukan API serta penyimpanan server.</p>
+              <a href="informasi.html">Lihat halaman Informasi</a>
+            </article>
+            <article id="adminContentBimtek">
+              <span class="admin-content-state">Jadwal belum tersedia</span>
+              <h4>BIMTEK &amp; evaluasi</h4>
+              <p>Jadwal, kuota, peserta, dan hasil evaluasi belum disediakan.</p>
+              <a href="informasi.html#bimtek-detail">Lihat informasi BIMTEK</a>
+            </article>
+          </div>
+          <p class="admin-integration-note">
+            Titik integrasi produksi: autentikasi &amp; peran, API/basis data, penyimpanan lampiran,
+            audit log, notifikasi, serta dataset/konten yang disetujui.
+          </p>
+        </section>
+        <section id="adminView-settings" class="admin-view" hidden>
+          <div class="admin-section-title">
+            <div>
+              <h3>Akun dan integrasi</h3>
+              <p>Informasi konfigurasi prototipe dan kesiapan pengembangan.</p>
+            </div>
+          </div>
+          <div class="admin-content-grid">
+            <article>
+              <span class="admin-content-state">Demo lokal</span>
+              <h4>Akses admin</h4>
+              <p>
+                Login demo tersimpan di frontend dan tidak memberi keamanan untuk penggunaan
+                produksi.
+              </p>
+            </article>
+            <article>
+              <span class="admin-content-state">Menunggu backend</span>
+              <h4>Autentikasi &amp; peran</h4>
+              <p>
+                Hubungkan sesi server, kebijakan akses, dan audit log. Jangan simpan kredensial
+                rahasia di browser.
+              </p>
+            </article>
+            <article>
+              <span class="admin-content-state">Menunggu backend</span>
+              <h4>Data &amp; penyimpanan</h4>
+              <p>
+                API, basis data, penyimpanan lampiran, dan riwayat status lintas perangkat belum
+                tersedia.
+              </p>
+            </article>
+            <article>
+              <span class="admin-content-state">Menunggu persetujuan</span>
+              <h4>Notifikasi &amp; data resmi</h4>
+              <p>
+                Email/WhatsApp, dataset KIK, jadwal BIMTEK, dan konten publik perlu sumber serta
+                persetujuan instansi.
+              </p>
+            </article>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>

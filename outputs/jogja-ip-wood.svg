@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 300" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="wood" x1="0" y1="0" x2="0.18" y2="1">
+      <stop offset="0" stop-color="#482718"/>
+      <stop offset=".18" stop-color="#70401f"/>
+      <stop offset=".43" stop-color="#88532c"/>
+      <stop offset=".66" stop-color="#60381f"/>
+      <stop offset="1" stop-color="#3d2417"/>
+    </linearGradient>
+    <linearGradient id="light" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#f0bb78" stop-opacity=".32"/>
+      <stop offset=".42" stop-color="#f0bb78" stop-opacity="0"/>
+      <stop offset="1" stop-color="#25170f" stop-opacity=".26"/>
+    </linearGradient>
+    <filter id="grain" x="-5%" y="-20%" width="110%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency=".006 .16" numOctaves="3" seed="17" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="table" tableValues="0 .33"/></feComponentTransfer>
+    </filter>
+    <filter id="soft" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <rect width="1800" height="300" fill="url(#wood)"/>
+  <rect width="1800" height="300" fill="#986039" filter="url(#grain)" opacity=".55"/>
+  <rect width="1800" height="300" fill="url(#light)"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M-20 27 C240 4 420 51 690 26 S1190 2 1450 25 1690 43 1830 16" stroke="#4a2919" stroke-opacity=".58" stroke-width="3"/>
+    <path d="M-30 37 C210 17 430 62 710 38 S1160 18 1430 39 1690 50 1830 31" stroke="#422719" stroke-opacity=".42" stroke-width="6" filter="url(#soft)"/>
+    <path d="M-10 79 C210 57 440 91 690 75 S1130 59 1380 79 1660 96 1820 71" stroke="#4a2919" stroke-opacity=".56" stroke-width="2.5"/>
+    <path d="M-30 113 C250 89 420 129 690 108 S1120 92 1390 112 1660 129 1840 101" stroke="#3b2418" stroke-opacity=".38" stroke-width="4"/>
+    <path d="M-15 143 C240 126 470 164 730 142 S1150 125 1410 147 1660 160 1820 135" stroke="#4a2919" stroke-opacity=".57" stroke-width="2.5"/>
+    <path d="M-20 187 C230 166 480 207 740 183 S1160 168 1430 189 1660 202 1820 176" stroke="#422719" stroke-opacity=".43" stroke-width="5"/>
+    <path d="M-20 224 C210 205 440 241 700 219 S1150 203 1400 225 1660 239 1830 214" stroke="#4a2919" stroke-opacity=".55" stroke-width="3"/>
+    <path d="M-10 269 C230 247 450 287 720 264 S1160 249 1410 270 1660 280 1820 258" stroke="#342016" stroke-opacity=".46" stroke-width="5"/>
+    <path d="M350 0 C366 37 366 59 350 88 S338 151 365 183 384 244 360 300" stroke="#4a2919" stroke-opacity=".52" stroke-width="3"/>
+    <path d="M1120 0 C1102 34 1109 68 1134 94 S1154 146 1126 176 1108 243 1139 300" stroke="#3b2418" stroke-opacity=".55" stroke-width="3"/>
+    <path d="M1510 0 C1531 42 1525 65 1504 91 S1488 153 1517 181 1537 244 1507 300" stroke="#4a2919" stroke-opacity=".5" stroke-width="3"/>
+  </g>
+  <g fill="none" stroke-linecap="round">
+    <path d="M-30 55 C220 33 395 77 650 53 S1110 31 1375 55 1640 73 1830 47" stroke="#4a2919" stroke-opacity=".56" stroke-width="3"/>
+    <path d="M-20 91 C235 67 455 109 715 86 S1160 66 1405 90 1645 105 1820 81" stroke="#3b2418" stroke-opacity=".48" stroke-width="5"/>
+    <path d="M-20 166 C240 143 475 184 730 161 S1150 141 1420 165 1650 180 1830 154" stroke="#4a2919" stroke-opacity=".55" stroke-width="3"/>
+    <path d="M-30 246 C220 225 435 264 700 240 S1140 222 1410 245 1660 257 1830 233" stroke="#321e14" stroke-opacity=".48" stroke-width="5"/>
+  </g>
+  <g fill="none" stroke="#3b2418" stroke-opacity=".4">
+    <ellipse cx="915" cy="154" rx="70" ry="22" stroke-width="2"/>
+    <ellipse cx="915" cy="154" rx="48" ry="14" stroke-width="1.5"/>
+    <path d="M882 154c12-14 55-14 67 0-12 14-55 14-67 0Z" stroke-width="1.5"/>
+  </g>
+</svg>

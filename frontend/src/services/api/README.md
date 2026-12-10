@@ -1,0 +1,1 @@
+`client.ts` centralizes the Axios and Sanctum CSRF configuration. `auth.ts` handles staff sessions, and `workflows.ts` contains typed calls for submissions, TAKON, tracking, and BIMTEK schedules. The backend endpoint contract and remaining scope are documented in `docs/api-contract/README.md`.
