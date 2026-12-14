@@ -1,12 +1,23 @@
 export type NavCategory =
-  'beranda' | 'profil' | 'informasi' | 'data' | 'pendaftaran' | 'penelusuran' | 'ruang-takon';
+  | 'beranda'
+  | 'profil'
+  | 'informasi'
+  | 'pendaftaran'
+  | 'data'
+  | 'monetisasi'
+  | 'diorama-ip'
+  | 'dukungan';
 
 export type SubpageKey =
   | 'profil/tentang'
   | 'profil/tupoksi'
   | 'profil/struktur'
+  | 'profil/sejarah'
+  | 'profil/dasar-hukum'
   | 'informasi/berita'
   | 'informasi/bimtek'
+  | 'informasi/galeri'
+  | 'informasi/regulasi'
   | 'informasi/faq'
   | 'data/hki'
   | 'data/cobranding'
@@ -14,7 +25,8 @@ export type SubpageKey =
   | 'data/peta-sebaran'
   | 'pendaftaran/hki'
   | 'pendaftaran/cobranding'
-  | 'pendaftaran/surat-rekomendasi';
+  | 'pendaftaran/surat-rekomendasi'
+  | 'pendaftaran/alur';
 
 const CHEVRON_SVG =
   '<svg class="nav-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -35,17 +47,30 @@ export function renderNavbarHtml(activeCategory: NavCategory, activePath = ''): 
 <details class="nav-drop" data-nav-key="profil"${dropAttr('profil')}>
   <summary${summaryAttr('profil')}><span>Profil</span>${CHEVRON_SVG}</summary>
   <div class="drop-menu" role="menu">
-    ${menuLink('/profil/tentang', 'Tentang &amp; Visi Misi', activePath)}
-    ${menuLink('/profil/tupoksi', 'Tugas &amp; Fungsi', activePath)}
+    ${menuLink('/profil/tentang', 'Visi &amp; Misi', activePath)}
     ${menuLink('/profil/struktur', 'Struktur Organisasi', activePath)}
+    ${menuLink('/profil/tupoksi', 'Tugas Pokok &amp; Fungsi', activePath)}
+    ${menuLink('/profil/sejarah', 'Sejarah Pembentukan', activePath)}
+    ${menuLink('/profil/dasar-hukum', 'Dasar Hukum', activePath)}
   </div>
 </details>
 <details class="nav-drop" data-nav-key="informasi"${dropAttr('informasi')}>
   <summary${summaryAttr('informasi')}><span>Informasi</span>${CHEVRON_SVG}</summary>
   <div class="drop-menu" role="menu">
-    ${menuLink('/informasi/berita', 'Berita &amp; Agenda', activePath)}
-    ${menuLink('/informasi/bimtek', 'BIMTEK &amp; Pelatihan', activePath)}
-    ${menuLink('/informasi/faq', 'Panduan &amp; FAQ', activePath)}
+    ${menuLink('/informasi/berita', 'Berita &amp; Publikasi', activePath)}
+    ${menuLink('/informasi/bimtek', 'BIMTEK &amp; Sosialisasi', activePath)}
+    ${menuLink('/informasi/galeri', 'Galeri Foto &amp; Video', activePath)}
+    ${menuLink('/informasi/regulasi', 'Regulasi &amp; User Manual', activePath)}
+    ${menuLink('/informasi/faq', 'FAQ', activePath)}
+  </div>
+</details>
+<details class="nav-drop nav-drop-wide" data-nav-key="pendaftaran"${dropAttr('pendaftaran')}>
+  <summary${summaryAttr('pendaftaran')}><span>Layanan</span>${CHEVRON_SVG}</summary>
+  <div class="drop-menu" role="menu">
+    ${menuLink('/pendaftaran/surat-rekomendasi', 'Rekomendasi KI', activePath)}
+    ${menuLink('/pendaftaran/hki', 'Fasilitasi &amp; Pendaftaran HKI', activePath)}
+    ${menuLink('/pendaftaran/cobranding', 'Layanan Co-Branding', activePath)}
+    ${menuLink('/pendaftaran/alur', 'Alur Tahapan Permohonan', activePath)}
   </div>
 </details>
 <details class="nav-drop nav-drop-wide" data-nav-key="data"${dropAttr('data')}>
@@ -53,20 +78,21 @@ export function renderNavbarHtml(activeCategory: NavCategory, activePath = ''): 
   <div class="drop-menu" role="menu">
     ${menuLink('/data/hki', 'Katalog Data HKI', activePath)}
     ${menuLink('/data/cobranding', 'Katalog Co-Branding', activePath)}
-    ${menuLink('/data/kik', 'Informasi &amp; Peta KIK', activePath)}
-    ${menuLink('/data/peta-sebaran', 'Peta Sebaran', activePath)}
+    ${menuLink('/data/kik', 'Potensi KIK', activePath)}
+    ${menuLink('/data/peta-sebaran', 'Peta Sebaran KIK DIY', activePath)}
   </div>
 </details>
-<details class="nav-drop nav-drop-wide" data-nav-key="pendaftaran"${dropAttr('pendaftaran')}>
-  <summary${summaryAttr('pendaftaran')}><span>Pendaftaran</span>${CHEVRON_SVG}</summary>
+<a href="/monetisasi" data-nav-key="monetisasi"${linkAttr('monetisasi')}>Monetisasi</a>
+<a href="/diorama-ip" data-nav-key="diorama-ip"${linkAttr('diorama-ip')}>Diorama IP</a>
+<details class="nav-drop nav-drop-wide" data-nav-key="dukungan"${dropAttr('dukungan')}>
+  <summary${summaryAttr('dukungan')}><span>Dukungan</span>${CHEVRON_SVG}</summary>
   <div class="drop-menu" role="menu">
-    ${menuLink('/pendaftaran/hki', 'Pendaftaran HKI', activePath)}
-    ${menuLink('/pendaftaran/cobranding', 'Pendaftaran Co-Branding', activePath)}
-    ${menuLink('/pendaftaran/surat-rekomendasi', 'Surat Rekomendasi KI', activePath)}
+    ${menuLink('/ruang-takon', 'Ruang TAKON', activePath)}
+    ${menuLink('/penelusuran', 'Penelusuran Status', activePath)}
+    ${menuLink('/portal', 'Portal Pemohon', activePath)}
+    ${menuLink('/kontak', 'Kontak &amp; Live Chat WA', activePath)}
   </div>
 </details>
-<a href="/penelusuran" data-nav-key="penelusuran"${linkAttr('penelusuran')}>Penelusuran</a>
-<a href="/ruang-takon" data-nav-key="ruang-takon"${linkAttr('ruang-takon')}>Ruang TAKON</a>
 </nav>`;
 }
 
@@ -82,68 +108,156 @@ export function getSubpageMainHtml(key: SubpageKey): {
         path: '/profil/tentang',
         mainHtml: `<section class="flow-section shell" id="profil-tentang">
   <div class="flow-heading">
-    <span class="section-kicker">Profil · Tentang &amp; Visi Misi</span>
+    <span class="section-kicker">Profil · Visi &amp; Misi</span>
     <h2 class="section-title">Balai Pengelolaan Kekayaan Intelektual DIY.</h2>
-    <p class="section-sub">Landasan hukum, visi, dan misi layanan Kekayaan Intelektual di Daerah Istimewa Yogyakarta untuk melindungi karya, usaha, dan warisan budaya.</p>
+    <p class="section-sub">Visi dan Misi resmi Balai Pengelolaan Kekayaan Intelektual (BPKI) Dinas Pariwisata Daerah Istimewa Yogyakarta dalam membangun ekosistem Kekayaan Intelektual yang terlindungi dan berdaya saing.</p>
   </div>
-
-  <article class="pergub-card" id="dasar-hukum">
-    <div class="pergub-card-copy">
-      <span class="pergub-badge">DASAR HUKUM RESMI</span>
-      <h3>Peraturan Gubernur DIY Nomor 75 Tahun 2023</h3>
-      <p>Tentang Pembentukan, Susunan Organisasi, Tugas, Fungsi, dan Tata Kerja Unit Pelaksana Teknis pada Dinas Pariwisata Daerah Istimewa Yogyakarta — menjadi dasar pembentukan dan penyelenggaraan layanan <strong>Balai Pengelolaan Kekayaan Intelektual (BPKI) DIY</strong>. Ditetapkan di Yogyakarta pada 29 November 2023.</p>
-      <div class="pergub-meta">
-        <span><strong>Nomor:</strong> 75 Tahun 2023</span>
-        <span><strong>Status:</strong> Berlaku</span>
-        <span><strong>Penerbit:</strong> Pemerintah Daerah DIY</span>
-      </div>
-    </div>
-    <div class="pergub-card-actions">
-      <a class="btn btn-gold" href="https://jdih.jogjaprov.go.id/" target="_blank" rel="noopener noreferrer">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <span>Unduh PDF Resmi</span>
-      </a>
-      <a class="flow-link" href="https://peraturan.bpk.go.id/Search?keywords=Peraturan+Gubernur+DIY+Nomor+75+Tahun+2023" target="_blank" rel="noopener noreferrer">Lihat arsip JDIH BPK &rarr;</a>
-    </div>
-  </article>
 
   <div class="visi-misi-grid" id="visi-misi">
     <article class="flow-card featured visi-card">
       <span class="flow-index">01 · VISI</span>
-      <h3>Visi JOGJA IP &amp; BPKI DIY</h3>
+      <h3>Visi BPKI DIY</h3>
       <p class="visi-quote">&ldquo;Terwujudnya ekosistem Kekayaan Intelektual Daerah Istimewa Yogyakarta yang terlindungi, berdaya saing, dan bermartabat bagi kesejahteraan masyarakat.&rdquo;</p>
-      <p>Mendorong pemanfaatan kekayaan intelektual personal maupun komunal sebagai motor penggerak ekonomi kreatif dan pelestarian budaya Yogyakarta.</p>
+      <p>Menjadikan Kekayaan Intelektual personal maupun komunal sebagai pilar inovasi, pelindungan warisan budaya, dan penggerak ekonomi kreatif Yogyakarta.</p>
     </article>
     <article class="flow-card misi-card">
       <span class="flow-index">02 · MISI</span>
-      <h3>Misi Layanan</h3>
+      <h3>4 Misi Utama Layanan</h3>
       <ol class="misi-list">
-        <li>Menyelenggarakan layanan konsultasi, penelusuran, dan fasilitasi pendaftaran Kekayaan Intelektual yang mudah diakses masyarakat.</li>
-        <li>Menguatkan kapasitas pelaku UKM, kreator, dan komunitas melalui sosialisasi, BIMTEK, serta pendampingan komersialisasi KI.</li>
-        <li>Menginventarisasi dan melindungi Kekayaan Intelektual Komunal (EBT, PT, dan SDG) di seluruh kabupaten/kota se-DIY.</li>
-        <li>Mengembangkan program Jogja Co-Branding (Jogja Mark, 100% Jogja, dan Jogja Tradition) untuk memperluas daya saing produk lokal.</li>
+        <li>Menyelenggarakan layanan konsultasi, penelusuran, rekomendasi, dan fasilitasi pendaftaran Kekayaan Intelektual yang cepat, transparan, dan mudah diakses masyarakat serta pelaku UKM.</li>
+        <li>Menguatkan kapasitas pelaku UKM, kreator ekonomi kreatif, dan komunitas melalui sosialisasi, BIMTEK, pendampingan lisensi, serta strategi monetisasi Kekayaan Intelektual.</li>
+        <li>Menginventarisasi, mendokumentasikan, dan melindungi Kekayaan Intelektual Komunal (EBT, Pengetahuan Tradisional, Sumber Daya Genetik, dan Indikasi Asal) di seluruh kabupaten/kota se-DIY.</li>
+        <li>Mengembangkan dan memperluas pemanfaatan program Jogja Co-Branding (<em>Jogja Mark</em>, <em>100% Jogja</em>, dan <em>Jogja Tradition</em>) untuk meningkatkan daya saing produk lokal di pasar nasional maupun global.</li>
       </ol>
     </article>
   </div>
 
-  <div class="flow-grid three" style="margin-top:22px">
+  <div class="flow-grid four" style="margin-top:22px">
     <article class="flow-card">
-      <span class="flow-index">IDENTITAS</span>
-      <h3>Sejarah JOGJA IP</h3>
-      <p>Platform digital satu pintu yang mengintegrasikan layanan pendaftaran HKI, lisensi Co-Branding, katalog KIK, serta konsultasi publik Ruang TAKON.</p>
-      <a class="flow-link" href="/pendaftaran/hki">Mulai layanan HKI &rarr;</a>
+      <span class="flow-index">SEJARAH</span>
+      <h3>Sejarah Pembentukan</h3>
+      <p>Pelajari perjalanan pembentukan BPKI DIY dan transformasi layanan digital JOGJA IP.</p>
+      <a class="flow-link" href="/profil/sejarah">Baca Sejarah BPKI &rarr;</a>
+    </article>
+    <article class="flow-card">
+      <span class="flow-index">REGULASI</span>
+      <h3>Dasar Hukum</h3>
+      <p>4 landasan regulasi daerah dan nasional yang menaungi BPKI DIY, KIK, serta Jogja Co-Branding.</p>
+      <a class="flow-link" href="/profil/dasar-hukum">Lihat Dasar Hukum &rarr;</a>
     </article>
     <article class="flow-card">
       <span class="flow-index">TATA KELOLA</span>
       <h3>Tugas &amp; Fungsi</h3>
-      <p>Pelajari rincian tugas pokok dan fungsi Balai Pengelolaan Kekayaan Intelektual DIY sesuai Pergub DIY Nomor 75 Tahun 2023.</p>
+      <p>Rincian tugas pokok dan 4 fungsi operasional BPKI DIY sesuai Pergub DIY Nomor 75 Tahun 2023.</p>
       <a class="flow-link" href="/profil/tupoksi">Lihat Tugas &amp; Fungsi &rarr;</a>
     </article>
     <article class="flow-card">
       <span class="flow-index">ORGANISASI</span>
       <h3>Struktur Organisasi</h3>
-      <p>Kenali susunan unit kerja dan peran masing-masing seksi pengelola layanan Kekayaan Intelektual di BPKI DIY.</p>
+      <p>Susunan unit kerja dan peran masing-masing seksi pengelola layanan Kekayaan Intelektual di BPKI DIY.</p>
       <a class="flow-link" href="/profil/struktur">Lihat Bagan Struktur &rarr;</a>
+    </article>
+  </div>
+</section>`,
+      };
+
+    case 'profil/sejarah':
+      return {
+        category: 'profil',
+        path: '/profil/sejarah',
+        mainHtml: `<section class="flow-section shell" id="profil-sejarah">
+  <div class="flow-heading">
+    <span class="section-kicker">Profil · Sejarah Pembentukan</span>
+    <h2 class="section-title">Sejarah &amp; Perjalanan BPKI DIY.</h2>
+    <p class="section-sub">Latar belakang pembentukan Balai Pengelolaan Kekayaan Intelektual Daerah Istimewa Yogyakarta sebagai pusat layanan KI daerah.</p>
+  </div>
+
+  <article class="flow-card" style="display:grid;gap:16px;padding:28px">
+    <span class="flow-index">NARASI SEJARAH · 5 PILAR PERKEMBANGAN</span>
+    <h3>Dari Inisiatif Perlindungan Karya Lokal Menuju Ekosistem JOGJA IP</h3>
+    <p>Daerah Istimewa Yogyakarta dikenal sebagai pusat kebudayaan, pendidikan, serta pertumbuhan industri kreatif dan UMKM yang sangat dinamis. Kekayaan karya cipta, merek usaha, desain produk, hingga warisan budaya komunal menuntut hadirnya sistem perlindungan hukum yang terstruktur agar nilai ekonomi dan martabat karya masyarakat lokal tetap terjaga.</p>
+    <p>Berangkat dari kebutuhan tersebut, Pemerintah Daerah Istimewa Yogyakarta melalui Dinas Pariwisata menginisiasi pembentukan unit layanan khusus yang memfasilitasi kesadaran hukum, pendampingan pendaftaran Hak Kekayaan Intelektual (HKI), serta penguatan identitas produk daerah melalui skema Jogja Co-Branding.</p>
+    <p>Tonggak kelembagaan resmi ditetapkan melalui <strong>Peraturan Gubernur DIY Nomor 75 Tahun 2023</strong> pada 29 November 2023 tentang Pembentukan, Susunan Organisasi, Tugas, Fungsi, dan Tata Kerja Unit Pelaksana Teknis pada Dinas Pariwisata DIY, yang melahirkan <strong>Balai Pengelolaan Kekayaan Intelektual (BPKI) DIY</strong>.</p>
+    <p>Dalam perkembangannya, BPKI DIY memperluas cakupan layanan dari sekadar fasilitasi pendaftaran HKI menuju inventarisasi Kekayaan Intelektual Komunal (KIK) se-DIY, penyelenggaraan bimbingan teknis (BIMTEK), penerbitan rekomendasi KI, serta penguatan kapasitas monetisasi dan akses permodalan bagi pelaku ekonomi kreatif.</p>
+    <p>Kini, seluruh layanan tersebut diintegrasikan dalam platform digital satu pintu <strong>JOGJA IP</strong> yang memudahkan masyarakat mengakses informasi regulasi, mengajukan permohonan secara daring, memantau status berkas secara real-time, hingga berinteraksi langsung dengan tim pendamping melalui Ruang TAKON.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:6px">
+      <a class="btn btn-gold" href="/profil/dasar-hukum">Lihat Dasar Hukum Resmi</a>
+      <a class="flow-action" href="/profil/struktur">Lihat Struktur Organisasi</a>
+    </div>
+  </article>
+</section>`,
+      };
+
+    case 'profil/dasar-hukum':
+      return {
+        category: 'profil',
+        path: '/profil/dasar-hukum',
+        mainHtml: `<section class="flow-section shell" id="profil-dasar-hukum">
+  <div class="flow-heading">
+    <span class="section-kicker">Profil · Dasar Hukum</span>
+    <h2 class="section-title">Landasan Regulasi BPKI DIY.</h2>
+    <p class="section-sub">Empat payung hukum utama yang mengatur kelembagaan BPKI DIY, perlindungan Kekayaan Intelektual Komunal, sistem KI nasional, dan Jogja Co-Branding.</p>
+  </div>
+
+  <div class="flow-grid two" style="gap:20px">
+    <article class="pergub-card">
+      <div class="pergub-card-copy">
+        <span class="pergub-badge">01 · KELEMBAGAAN BPKI</span>
+        <h3>Peraturan Gubernur DIY Nomor 75 Tahun 2023</h3>
+        <p>Tentang Pembentukan, Susunan Organisasi, Tugas, Fungsi, dan Tata Kerja Unit Pelaksana Teknis pada Dinas Pariwisata DIY. Menjadi dasar hukum resmi berdirinya Balai Pengelolaan Kekayaan Intelektual (BPKI) DIY sejak 29 November 2023.</p>
+        <div class="pergub-meta">
+          <span><strong>Lingkup:</strong> Kelembagaan &amp; Tupoksi</span>
+          <span><strong>Status:</strong> Berlaku</span>
+        </div>
+      </div>
+      <div class="pergub-card-actions">
+        <a class="btn btn-gold" href="https://jdih.jogjaprov.go.id/" target="_blank" rel="noopener noreferrer">Buka JDIH DIY</a>
+      </div>
+    </article>
+
+    <article class="pergub-card">
+      <div class="pergub-card-copy">
+        <span class="pergub-badge">02 · KEKAYAAN INTELEKTUAL KOMUNAL</span>
+        <h3>Peraturan Pemerintah Nomor 56 Tahun 2022</h3>
+        <p>Tentang Kekayaan Intelektual Komunal (KIK). Mengatur pelindungan defensif, inventarisasi, dan pemanfaatan Ekspresi Budaya Tradisional (EBT), Pengetahuan Tradisional (PT), Sumber Daya Genetik (SDG), serta Indikasi Asal.</p>
+        <div class="pergub-meta">
+          <span><strong>Lingkup:</strong> KIK Nasional &amp; Daerah</span>
+          <span><strong>Status:</strong> Berlaku</span>
+        </div>
+      </div>
+      <div class="pergub-card-actions">
+        <a class="btn btn-gold" href="/data/kik">Lihat Katalog KIK DIY</a>
+      </div>
+    </article>
+
+    <article class="pergub-card">
+      <div class="pergub-card-copy">
+        <span class="pergub-badge">03 · UU KI &amp; EKONOMI KREATIF</span>
+        <h3>Undang-Undang KI &amp; Ekonomi Kreatif Nasional</h3>
+        <p>Mencakup UU Nomor 28 Tahun 2014 (Hak Cipta), UU Nomor 20 Tahun 2016 (Merek &amp; Indikasi Geografis), UU Nomor 13 Tahun 2016 (Paten), UU Nomor 31 Tahun 2000 (Desain Industri), UU Nomor 30 Tahun 2000 (Rahasia Dagang), dan UU Nomor 24 Tahun 2019 (Ekonomi Kreatif).</p>
+        <div class="pergub-meta">
+          <span><strong>Lingkup:</strong> Pelindungan &amp; Monetisasi KI</span>
+          <span><strong>Status:</strong> Berlaku</span>
+        </div>
+      </div>
+      <div class="pergub-card-actions">
+        <a class="btn btn-gold" href="/informasi/regulasi">Unduh Daftar Regulasi</a>
+      </div>
+    </article>
+
+    <article class="pergub-card">
+      <div class="pergub-card-copy">
+        <span class="pergub-badge">04 · JOGJA CO-BRANDING</span>
+        <h3>Peraturan Gubernur DIY Nomor 72 Tahun 2024</h3>
+        <p>Tentang Pengelolaan dan Pemanfaatan Merek Bersama (<em>Co-Branding</em>) Daerah Istimewa Yogyakarta, yang mengatur lisensi penggunaan identitas <strong>Jogja Mark</strong>, <strong>100% Jogja</strong>, dan <strong>Jogja Tradition</strong> bagi pelaku usaha serta produk lokal.</p>
+        <div class="pergub-meta">
+          <span><strong>Lingkup:</strong> Lisensi &amp; Pelaporan Co-Branding</span>
+          <span><strong>Status:</strong> Berlaku</span>
+        </div>
+      </div>
+      <div class="pergub-card-actions">
+        <a class="btn btn-gold" href="/pendaftaran/cobranding">Ajukan Co-Branding</a>
+      </div>
     </article>
   </div>
 </section>`,
@@ -308,15 +422,49 @@ export function getSubpageMainHtml(key: SubpageKey): {
         path: '/informasi/berita',
         mainHtml: `<section class="flow-section shell" id="berita-publikasi">
   <div class="flow-heading">
-    <span class="section-kicker">Informasi · Berita &amp; Agenda</span>
-    <h2 class="section-title">Informasi untuk pelaku usaha dan komunitas.</h2>
-    <p class="section-sub">Artikel edukasi, agenda kegiatan, dokumentasi fasilitasi UKM, dan dokumen panduan resmi tersedia dari satu tempat.</p>
+    <span class="section-kicker">Informasi · Berita &amp; Publikasi</span>
+    <h2 class="section-title">Edukasi KI dan agenda kegiatan BPKI DIY.</h2>
+    <p class="section-sub">Artikel edukasi Kekayaan Intelektual (Merek, Hak Cipta, Paten) serta pengumuman agenda sosialisasi dan fasilitasi UKM.</p>
   </div>
-  <div class="flow-grid four">
-    <article class="flow-card" id="berita-edukasi"><span class="flow-index">ARTIKEL EDUKASI</span><h3>Merek, hak cipta, dan paten</h3><p>Materi pengantar tentang fungsi perlindungan KI dan langkah awal menyiapkan pengajuan.</p><a class="flow-link" href="/pendaftaran/hki">Baca panduan layanan &rarr;</a></article>
-    <article class="flow-card" id="berita-agenda"><span class="flow-index">PENGUMUMAN</span><h3>Agenda sosialisasi</h3><p>Pengumuman kegiatan dan agenda sosialisasi ditampilkan bersama tanggal dan informasi pendaftaran setelah diterbitkan pengelola.</p><a class="flow-link" href="/informasi/bimtek">Lihat kalender BIMTEK &rarr;</a></article>
-    <article class="flow-card" id="berita-galeri"><span class="flow-index">GALERI</span><h3>Dokumentasi fasilitasi UKM</h3><p>Ruang foto dan video dokumentasi program pemberdayaan serta fasilitasi UKM di seluruh wilayah DIY.</p><a class="flow-link" href="/informasi/bimtek">Jelajahi program UKM &rarr;</a></article>
-    <article class="flow-card" id="berita-dokumen"><span class="flow-index">DOKUMEN PUBLIK</span><h3>Regulasi dan panduan pengguna</h3><p>Dokumen regulasi Pergub DIY Nomor 75 Tahun 2023, panduan layanan, dan user manual disediakan untuk dibaca atau diunduh.</p><a class="flow-link" href="/profil/tentang#dasar-hukum">Lihat Pergub 75/2023 &rarr;</a></article>
+  <div class="flow-grid two" style="margin-bottom:22px">
+    <article class="flow-card featured" id="berita-edukasi">
+      <span class="flow-index">ARTIKEL EDUKASI · KI</span>
+      <h3>Merek, Hak Cipta, dan Paten untuk UKM</h3>
+      <p>Materi pengantar tentang fungsi perlindungan hukum Kekayaan Intelektual, perbedaan Merek, Hak Cipta, Paten/Paten Sederhana, Desain Industri, dan langkah awal menyiapkan pengajuan.</p>
+      <div class="pergub-meta" style="margin:8px 0 4px">
+        <span><strong>Tag:</strong> #Merek #HakCipta #Paten</span>
+      </div>
+      <a class="flow-link" href="/pendaftaran/alur">Pelajari Alur Permohonan &rarr;</a>
+    </article>
+    <article class="flow-card" id="berita-agenda">
+      <span class="flow-index">PENGUMUMAN · AGENDA</span>
+      <h3>Agenda Sosialisasi &amp; Pendampingan</h3>
+      <p>Pengumuman jadwal sosialisasi keliling kabupaten/kota se-DIY, klinik konsultasi KI, dan pendampingan pendaftaran massal bagi pelaku ekraf dan komunitas budaya.</p>
+      <div class="pergub-meta" style="margin:8px 0 4px">
+        <span><strong>Tag:</strong> #AgendaSosialisasi #BIMTEK</span>
+      </div>
+      <a class="flow-link" href="/informasi/bimtek">Lihat Kalender BIMTEK &rarr;</a>
+    </article>
+  </div>
+  <div class="flow-grid three">
+    <article class="flow-card" id="berita-galeri">
+      <span class="flow-index">GALERI DOKUMENTASI</span>
+      <h3>Foto &amp; Video Kegiatan</h3>
+      <p>Dokumentasi kegiatan fasilitasi UKM, pameran Co-Branding, dan sosialisasi KI di seluruh wilayah DIY.</p>
+      <a class="flow-link" href="/informasi/galeri">Buka Galeri Foto &amp; Video &rarr;</a>
+    </article>
+    <article class="flow-card" id="berita-dokumen">
+      <span class="flow-index">DOKUMEN PUBLIK</span>
+      <h3>Regulasi &amp; User Manual</h3>
+      <p>Unduh kumpulan regulasi daerah dan nasional terkait KI serta User Manual penggunaan layanan JOGJA IP.</p>
+      <a class="flow-link" href="/informasi/regulasi">Buka Regulasi &amp; Panduan &rarr;</a>
+    </article>
+    <article class="flow-card" id="berita-faq">
+      <span class="flow-index">BANTUAN CEPAT</span>
+      <h3>Pertanyaan Umum (FAQ)</h3>
+      <p>Jawaban ringkas seputar pendaftaran tanpa login, kode referensi penelusuran, dan program Co-Branding.</p>
+      <a class="flow-link" href="/informasi/faq">Baca FAQ Layanan &rarr;</a>
+    </article>
   </div>
 </section>`,
       };
@@ -327,15 +475,151 @@ export function getSubpageMainHtml(key: SubpageKey): {
         path: '/informasi/bimtek',
         mainHtml: `<section class="flow-section shell" id="bimtek-detail">
   <div class="flow-heading">
-    <span class="section-kicker">Informasi · BIMTEK &amp; Pelatihan</span>
+    <span class="section-kicker">Informasi · BIMTEK &amp; Sosialisasi</span>
     <h2 class="section-title">Sosialisasi dan BIMTEK Kekayaan Intelektual.</h2>
-    <p class="section-sub">Temukan alur kegiatan dari kalender resmi, pendaftaran sesuai kuota, pemilihan topik pelatihan, hingga evaluasi peserta.</p>
+    <p class="section-sub">Kalender kegiatan resmi terhubung langsung dengan sistem BPKI DIY, dilengkapi pendaftaran kuota, materi pelatihan, dan seksi Evaluasi Peserta.</p>
   </div>
-  <div class="flow-grid four">
-    <article class="flow-card" id="bimtek-kalender"><span class="flow-index">KALENDER</span><h3>Jadwal kegiatan</h3><p>Kalender memuat topik, waktu, lokasi, kuota, dan persyaratan kegiatan yang diumumkan pengelola.</p><div class="flow-state">Jadwal kegiatan akan ditampilkan saat agenda resmi tersedia.</div></article>
-    <article class="flow-card featured" id="bimtek-pendaftaran"><span class="flow-index">PENDAFTARAN</span><h3>Daftar kegiatan</h3><p>Pilih sosialisasi atau BIMTEK, tentukan topik, lalu daftarkan peserta selama kuota masih tersedia.</p><a class="flow-action" href="/ruang-takon">Hubungi panitia kegiatan</a></article>
-    <article class="flow-card" id="bimtek-topik"><span class="flow-index">TOPIK</span><h3>Pilih materi pelatihan</h3><p>Topik meliputi Strategi Branding, Manajemen Kekayaan Intelektual, Pendaftaran Merek, dan Legalitas Usaha.</p><a class="flow-action" href="/ruang-takon">Tanyakan topik kegiatan</a></article>
-    <article class="flow-card" id="bimtek-evaluasi"><span class="flow-index">EVALUASI</span><h3>Pre-test, post-test, dan e-sertifikat</h3><p>Isi evaluasi kegiatan dan tes pemahaman. Peserta yang memenuhi evaluasi dapat mengunduh e-sertifikat melalui portal.</p><a class="flow-action" href="/penelusuran">Lacak status pengajuan</a></article>
+  <div class="flow-grid three">
+    <article class="flow-card" id="bimtek-kalender"><span class="flow-index">KALENDER RESMI</span><h3>Jadwal kegiatan</h3><p>Kalender memuat topik, waktu, lokasi, kuota, dan persyaratan kegiatan yang diumumkan pengelola.</p><div class="flow-state">Jadwal kegiatan akan ditampilkan saat agenda resmi tersedia.</div></article>
+    <article class="flow-card featured" id="bimtek-pendaftaran"><span class="flow-index">PENDAFTARAN</span><h3>Daftar kegiatan</h3><p>Pilih sosialisasi atau BIMTEK yang tersedia, tentukan topik, lalu daftarkan peserta selama kuota masih mencukupi.</p><a class="flow-action" href="/ruang-takon">Hubungi panitia kegiatan</a></article>
+    <article class="flow-card" id="bimtek-topik"><span class="flow-index">TOPIK PELATIHAN</span><h3>Materi pendampingan UKM</h3><p>Topik meliputi Strategi Branding, Manajemen Kekayaan Intelektual, Pendaftaran Merek, Desain Kemasan, dan Legalitas Usaha.</p><a class="flow-action" href="/ruang-takon">Tanyakan topik kegiatan</a></article>
+  </div>
+
+  <div class="req-section" id="bimtek-evaluasi" style="margin-top:28px">
+    <div class="req-header">
+      <div>
+        <span class="flow-index" style="margin-bottom:4px">EVALUASI PESERTA BIMTEK</span>
+        <h3>Kuesioner, Pre-test / Post-test &amp; E-Sertifikat</h3>
+      </div>
+      <span class="pergub-badge">TAHAP PASCA-PELATIHAN</span>
+    </div>
+    <div class="flow-grid three">
+      <article class="flow-card">
+        <span class="flow-index">01 · KUESIONER</span>
+        <h3>Kuesioner Evaluasi Kegiatan</h3>
+        <p>Peserta memberikan umpan balik terkait materi, narasumber, dan penyelenggaraan BIMTEK sebagai dasar peningkatan kualitas layanan BPKI DIY.</p>
+        <div class="flow-state">Tautan kuesioner dibuka otomatis setelah sesi BIMTEK selesai.</div>
+      </article>
+      <article class="flow-card">
+        <span class="flow-index">02 · PRE-TEST &amp; POST-TEST</span>
+        <h3>Uji Pemahaman Materi</h3>
+        <p>Mengukur peningkatan pemahaman peserta mengenai perlindungan Merek, Hak Cipta, Paten, dan pemanfaatan Co-Branding sebelum dan sesudah pelatihan.</p>
+        <div class="flow-state">Nilai ambang kelulusan post-test minimal 70 untuk penerbitan sertifikat.</div>
+      </article>
+      <article class="flow-card featured">
+        <span class="flow-index">03 · E-SERTIFIKAT</span>
+        <h3>Informasi &amp; Unduh E-Sertifikat</h3>
+        <p>Peserta yang hadir penuh dan menyelesaikan kuesioner serta post-test berhak mengunduh E-Sertifikat resmi dari BPKI Dinas Pariwisata DIY.</p>
+        <a class="flow-action" href="/portal">Cek &amp; Unduh di Portal Pemohon</a>
+      </article>
+    </div>
+  </div>
+</section>`,
+      };
+
+    case 'informasi/galeri':
+      return {
+        category: 'informasi',
+        path: '/informasi/galeri',
+        mainHtml: `<section class="flow-section shell" id="informasi-galeri">
+  <div class="flow-heading">
+    <span class="section-kicker">Informasi · Galeri Foto &amp; Video</span>
+    <h2 class="section-title">Dokumentasi Fasilitasi &amp; Pemberdayaan UKM.</h2>
+    <p class="section-sub">Rekaman kegiatan bimbingan teknis, sosialisasi Kekayaan Intelektual, pameran produk Co-Branding, serta pendampingan komunitas kreatif di DIY.</p>
+  </div>
+
+  <div class="flow-grid three" style="gap:20px">
+    <article class="flow-card" style="padding:0;overflow:hidden">
+      <img src="/legacy/jogja-ip-hero-umkm.jpg" alt="Pendampingan UKM Ekonomi Kreatif DIY" style="width:100%;height:190px;object-fit:cover;display:block">
+      <div style="padding:20px">
+        <span class="flow-index">FOTO · FASILITASI UKM</span>
+        <h3>Klinik Konsultasi &amp; Pendaftaran Merek UKM</h3>
+        <p>Pendampingan langsung penelusuran merek dan kelengkapan dokumen bagi pelaku UMKM kuliner serta kriya di Yogyakarta.</p>
+      </div>
+    </article>
+    <article class="flow-card" style="padding:0;overflow:hidden">
+      <img src="/legacy/jogja-ip-hero.png" alt="Ekosistem Kekayaan Intelektual Yogyakarta" style="width:100%;height:190px;object-fit:cover;display:block">
+      <div style="padding:20px">
+        <span class="flow-index">FOTO · SOSIALISASI</span>
+        <h3>Sosialisasi Ekosistem KI &amp; Co-Branding DIY</h3>
+        <p>Pemaparan manfaat lisensi Jogja Mark, 100% Jogja, dan Jogja Tradition untuk meningkatkan daya saing produk daerah.</p>
+      </div>
+    </article>
+    <article class="flow-card" style="padding:0;overflow:hidden">
+      <video controls preload="metadata" poster="/legacy/jogja-ip-hero-umkm.jpg" style="width:100%;height:190px;object-fit:cover;display:block;background:#10204a">
+        <source src="/legacy/JOGJA_IP_logo_intro.mp4" type="video/mp4">
+      </video>
+      <div style="padding:20px">
+        <span class="flow-index">VIDEO · PROFIL LAYANAN</span>
+        <h3>Video Pengenalan Platform JOGJA IP</h3>
+        <p>Gambaran ringkas identitas visual dan kanal layanan digital satu pintu Balai Pengelolaan Kekayaan Intelektual DIY.</p>
+      </div>
+    </article>
+  </div>
+
+  <div class="location-note" style="margin-top:22px">
+    <span>Ingin mengikuti agenda pelatihan atau sosialisasi BPKI DIY berikutnya?</span>
+    <a class="flow-link" href="/informasi/bimtek">Lihat Jadwal BIMTEK &rarr;</a>
+  </div>
+</section>`,
+      };
+
+    case 'informasi/regulasi':
+      return {
+        category: 'informasi',
+        path: '/informasi/regulasi',
+        mainHtml: `<section class="flow-section shell" id="informasi-regulasi">
+  <div class="flow-heading">
+    <span class="section-kicker">Informasi · Regulasi &amp; User Manual</span>
+    <h2 class="section-title">Pusat Unduhan Regulasi &amp; Panduan Pengguna.</h2>
+    <p class="section-sub">Akses dokumen peraturan perundang-undangan Kekayaan Intelektual serta User Manual penggunaan layanan digital JOGJA IP.</p>
+  </div>
+
+  <div class="flow-grid two" style="gap:20px">
+    <article class="pergub-card">
+      <div class="pergub-card-copy">
+        <span class="pergub-badge">REGULASI DAERAH</span>
+        <h3>Pergub DIY No. 75 Tahun 2023</h3>
+        <p>Pembentukan, Susunan Organisasi, Tugas, Fungsi, dan Tata Kerja Unit Pelaksana Teknis pada Dinas Pariwisata DIY (BPKI DIY).</p>
+      </div>
+      <div class="pergub-card-actions">
+        <a class="btn btn-gold" href="https://jdih.jogjaprov.go.id/" target="_blank" rel="noopener noreferrer">Unduh di JDIH DIY</a>
+      </div>
+    </article>
+
+    <article class="pergub-card">
+      <div class="pergub-card-copy">
+        <span class="pergub-badge">REGULASI CO-BRANDING</span>
+        <h3>Pergub DIY No. 72 Tahun 2024</h3>
+        <p>Pengelolaan dan Pemanfaatan Merek Bersama (<em>Co-Branding</em>) DIY: Jogja Mark, 100% Jogja, dan Jogja Tradition.</p>
+      </div>
+      <div class="pergub-card-actions">
+        <a class="btn btn-gold" href="https://jdih.jogjaprov.go.id/" target="_blank" rel="noopener noreferrer">Unduh di JDIH DIY</a>
+      </div>
+    </article>
+
+    <article class="pergub-card">
+      <div class="pergub-card-copy">
+        <span class="pergub-badge">REGULASI NASIONAL</span>
+        <h3>PP No. 56 Tahun 2022 &amp; UU KI</h3>
+        <p>Peraturan Pemerintah tentang Kekayaan Intelektual Komunal (KIK) serta kumpulan UU Hak Cipta, Merek, Paten, Desain Industri, dan Ekraf.</p>
+      </div>
+      <div class="pergub-card-actions">
+        <a class="btn btn-gold" href="https://peraturan.bpk.go.id/" target="_blank" rel="noopener noreferrer">Arsip JDIH BPK</a>
+      </div>
+    </article>
+
+    <article class="pergub-card">
+      <div class="pergub-card-copy">
+        <span class="pergub-badge">PANDUAN PENGGUNA</span>
+        <h3>User Manual Platform JOGJA IP</h3>
+        <p>Panduan langkah demi langkah pengajuan HKI, Surat Rekomendasi KI, Co-Branding, pelacakan status berkas, dan konsultasi Ruang TAKON.</p>
+      </div>
+      <div class="pergub-card-actions">
+        <a class="btn btn-gold" href="/pendaftaran/alur">Baca Alur Permohonan</a>
+        <a class="flow-link" href="/informasi/faq">Lihat FAQ &rarr;</a>
+      </div>
+    </article>
   </div>
 </section>`,
       };
@@ -419,10 +703,11 @@ export function getSubpageMainHtml(key: SubpageKey): {
     <h2 class="section-title">Informasi &amp; Peta KIK Yogyakarta.</h2>
     <p class="section-sub">Jelajahi kategori inventarisasi Kekayaan Intelektual Komunal serta peta wilayah Daerah Istimewa Yogyakarta.</p>
   </div>
-  <div class="flow-grid three" style="margin-bottom:26px">
-    <article class="flow-card" id="kik-ebt"><span class="flow-index">EBT</span><h3>Ekspresi Budaya Tradisional</h3><p>Inventarisasi ekspresi budaya seperti tarian, upacara adat, batik tradisional, dan seni pertunjukan khas Yogyakarta.</p><a class="flow-link" href="/data/peta-sebaran">Lihat di Peta Sebaran &rarr;</a></article>
-    <article class="flow-card" id="kik-pt"><span class="flow-index">PT</span><h3>Pengetahuan Tradisional</h3><p>Pendataan pengetahuan tradisional, termasuk kuliner khas, jamu, kerajinan, dan kearifan lokal masyarakat DIY.</p><a class="flow-link" href="/data/peta-sebaran">Lihat di Peta Sebaran &rarr;</a></article>
-    <article class="flow-card" id="kik-sdg"><span class="flow-index">SDG</span><h3>Sumber Daya Genetik</h3><p>Pendataan sumber daya genetik asli wilayah Daerah Istimewa Yogyakarta untuk pelindungan defensif dan pelestarian.</p><a class="flow-link" href="/data/peta-sebaran">Lihat di Peta Sebaran &rarr;</a></article>
+  <div class="flow-grid four" style="margin-bottom:26px">
+    <article class="flow-card" id="kik-ebt"><span class="flow-index">01 · EBT</span><h3>Ekspresi Budaya Tradisional</h3><p>Inventarisasi ekspresi budaya seperti tarian, upacara adat, batik tradisional, dan seni pertunjukan khas Yogyakarta.</p><a class="flow-link" href="/data/peta-sebaran">Lihat di Peta Sebaran &rarr;</a></article>
+    <article class="flow-card" id="kik-pt"><span class="flow-index">02 · PT</span><h3>Pengetahuan Tradisional</h3><p>Pendataan pengetahuan tradisional, termasuk kuliner khas, jamu, kerajinan, dan kearifan lokal masyarakat DIY.</p><a class="flow-link" href="/data/peta-sebaran">Lihat di Peta Sebaran &rarr;</a></article>
+    <article class="flow-card" id="kik-sdg"><span class="flow-index">03 · SDG</span><h3>Sumber Daya Genetik</h3><p>Pendataan sumber daya genetik asli wilayah Daerah Istimewa Yogyakarta untuk pelindungan defensif dan pelestarian.</p><a class="flow-link" href="/data/peta-sebaran">Lihat di Peta Sebaran &rarr;</a></article>
+    <article class="flow-card" id="kik-indikasi-asal"><span class="flow-index">04 · INDIKASI ASAL</span><h3>Indikasi Asal</h3><p>Pendataan produk dan komoditas khas yang memiliki keterkaitan reputasi serta asal-usul geografis kabupaten/kota di DIY.</p><a class="flow-link" href="/data/peta-sebaran">Lihat di Peta Sebaran &rarr;</a></article>
   </div>
   <div class="map-two-col" id="peta-kik">
     <div class="map-col-left">
@@ -442,6 +727,7 @@ export function getSubpageMainHtml(key: SubpageKey): {
           <option value="ebt">Ekspresi Budaya Tradisional (EBT)</option>
           <option value="pt">Pengetahuan Tradisional (PT)</option>
           <option value="sdg">Sumber Daya Genetik (SDG)</option>
+          <option value="indikasi-asal">Indikasi Asal</option>
         </select>
       </label>
       <label class="flow-label">Kabupaten / kota
@@ -523,6 +809,31 @@ export function getSubpageMainHtml(key: SubpageKey): {
     <p class="section-sub">Pelajari prosedur dan persyaratan pendaftaran HKI di bawah ini, lalu isi formulir identitas pemohon serta unggah dokumen pendukung (PDF, JPG, JPEG, atau PNG maksimal 5 MB per file).</p>
   </div>
 
+  <div class="flow-grid four" style="margin-bottom:24px">
+    <article class="flow-card featured">
+      <span class="flow-index">SKEMA 01 · DAERAH</span>
+      <h3>Fasilitasi APBD / Danais DIY</h3>
+      <p>Dukungan fasilitasi pembiayaan pendaftaran HKI bagi pelaku UMKM dan kreator berdomisili DIY sesuai kuota program tahun berjalan.</p>
+    </article>
+    <article class="flow-card">
+      <span class="flow-index">SKEMA 02 · PUSAT</span>
+      <h3>Fasilitasi APBN / Kementerian</h3>
+      <p>Pendampingan akses program fasilitasi HKI dari DJKI Kemenkumham dan kementerian teknis terkait untuk pelaku ekonomi kreatif.</p>
+    </article>
+    <article class="flow-card">
+      <span class="flow-index">SKEMA 03 · KONSULTASI</span>
+      <h3>Konsultasi Klasifikasi KI</h3>
+      <p>Bimbingan penentuan kelas barang/jasa Merek, pemenuhan unsur kebaruan Paten, serta kelayakan Desain Industri dan Hak Cipta.</p>
+      <a class="flow-link" href="/ruang-takon">Buka Ruang TAKON &rarr;</a>
+    </article>
+    <article class="flow-card">
+      <span class="flow-index">SKEMA 04 · PENELUSURAN</span>
+      <h3>Bantuan Penelusuran Database KI</h3>
+      <p>Pengecekan awal kemiripan merek atau objek KI pada pangkalan data DJKI guna meminimalkan risiko penolakan permohonan.</p>
+      <a class="flow-link" href="/pendaftaran/alur">Lihat Alur 5 Tahap &rarr;</a>
+    </article>
+  </div>
+
   <div class="req-section" id="syarat-hki">
     <div class="req-header">
       <div>
@@ -590,10 +901,24 @@ export function getSubpageMainHtml(key: SubpageKey): {
     <p class="section-sub">Program Co-Branding: Jogja Mark, 100% Jogja, dan Jogja Tradition. Klik logo untuk melihat penjelasan program sebelum mengisi formulir.</p>
   </div>
   <div class="cobrand-logo-grid" aria-label="Identitas program Jogja Co-Branding">
-    <article class="cobrand-logo-card"><button class="cobrand-logo-button" type="button" aria-expanded="false" aria-controls="desc-co-branding"><img src="/legacy/logo-co-branding-diy.png" alt="Logo Co Branding DIY"><span>Lihat keterangan Co-Branding</span></button><div class="cobrand-logo-description" id="desc-co-branding" hidden><h3>Co-Branding</h3><p>Co-Branding adalah tanda dan/atau ciri produk yang ditampilkan berdampingan dengan tanda lain yang dimiliki produk, dan/atau pengetahuan tradisional, dan/atau ekspresi budaya tradisional di Daerah Istimewa Yogyakarta.</p></div></article>
     <article class="cobrand-logo-card"><button class="cobrand-logo-button" type="button" aria-expanded="false" aria-controls="desc-jogja-mark"><img src="/legacy/logo-jogja-mark.png" alt="Logo Jogja Mark"><span>Lihat keterangan Jogja Mark</span></button><div class="cobrand-logo-description" id="desc-jogja-mark" hidden><h3>Jogja Mark</h3><p>Jogja Mark adalah tanda dan/atau ciri produk Daerah Istimewa Yogyakarta yang terdiri dari bentuk segitiga dan kata &ldquo;Jogjamark&rdquo;.</p></div></article>
     <article class="cobrand-logo-card"><button class="cobrand-logo-button" type="button" aria-expanded="false" aria-controls="desc-100-jogja"><img src="/legacy/logo-100-jogja.png" alt="Logo 100% Jogja"><span>Lihat keterangan 100% Jogja</span></button><div class="cobrand-logo-description" id="desc-100-jogja" hidden><h3>100% Jogja</h3><p>100% Jogja adalah tanda yang menunjukkan identitas dan/atau produk Daerah Istimewa Yogyakarta, terdiri dari bentuk lingkaran dan kata &ldquo;100% Jogja&rdquo;.</p></div></article>
     <article class="cobrand-logo-card"><button class="cobrand-logo-button" type="button" aria-expanded="false" aria-controls="desc-jogja-tradition"><img src="/legacy/logo-jogja-tradition.png" alt="Logo Jogja Tradition"><span>Lihat keterangan Jogja Tradition</span></button><div class="cobrand-logo-description" id="desc-jogja-tradition" hidden><h3>Jogja Tradition</h3><p>Jogja Tradition adalah tanda yang menunjukkan identitas dan ciri pengetahuan tradisional dan/atau ekspresi budaya tradisional khas Daerah Istimewa Yogyakarta, terdiri dari bentuk gunungan wayang dan kata &ldquo;Jogjatradition&rdquo;.</p></div></article>
+  </div>
+
+  <div class="flow-grid two" style="margin-bottom:22px">
+    <article class="flow-card">
+      <span class="flow-index">KEWAJIBAN PASCA-LISENSI</span>
+      <h3>Pelaporan UKM Berkala (6 Bulan / 1 Tahun)</h3>
+      <p>Pemegang lisensi Jogja Co-Branding wajib menyampaikan laporan perkembangan usaha, omzet, serta implementasi logo pada kemasan produk setiap <strong>6 bulan</strong> atau <strong>1 tahun</strong> sekali melalui portal maupun kontak resmi BPKI DIY.</p>
+      <a class="flow-link" href="/portal">Kelola Laporan di Portal Pemohon &rarr;</a>
+    </article>
+    <article class="flow-card featured">
+      <span class="flow-index">MASA BERLAKU &amp; PERPANJANGAN</span>
+      <h3>Masa Lisensi 3 Tahun &amp; Pengingat H-1 Bulan</h3>
+      <p>Lisensi penggunaan logo Jogja Co-Branding berlaku selama <strong>3 (tiga) tahun</strong>. Pemohon akan menerima pengingat perpanjangan <strong>1 bulan sebelum</strong> masa berlaku habis agar pemanfaatan logo pada produk tetap sah dan berkelanjutan.</p>
+      <a class="flow-link" href="/penelusuran">Cek Status Masa Berlaku &rarr;</a>
+    </article>
   </div>
   <div class="flow-state quota-note" style="margin-bottom:18px"><strong>Kuota fasilitasi:</strong> informasi kuota akan ditampilkan setelah ditetapkan pengelola.</div>
 
@@ -670,16 +995,44 @@ export function getSubpageMainHtml(key: SubpageKey): {
         path: '/pendaftaran/surat-rekomendasi',
         mainHtml: `<section class="flow-section shell" id="layanan-rekomendasi-page">
   <div class="flow-heading">
-    <span class="section-kicker">Pendaftaran · Surat Rekomendasi KI</span>
+    <span class="section-kicker">Layanan · Rekomendasi KI</span>
     <h2 class="section-title">Permohonan Surat Rekomendasi Kekayaan Intelektual.</h2>
-    <p class="section-sub">Layanan penerbitan surat rekomendasi Kekayaan Intelektual bagi pelaku UMK, kreator, dan lembaga di DIY untuk kebutuhan insentif tarif atau program fasilitasi pemerintah.</p>
+    <p class="section-sub">Layanan penerbitan surat rekomendasi Kekayaan Intelektual bagi pelaku UMK, kreator, dan lembaga di DIY untuk memperoleh insentif tarif atau akses program fasilitasi pemerintah.</p>
   </div>
+
+  <div class="flow-grid four" style="margin-bottom:24px">
+    <article class="flow-card featured">
+      <span class="flow-index">JENIS 01</span>
+      <h3>Rekomendasi Merek</h3>
+      <p>Untuk pelaku UMK dan produsen lokal yang mengajukan pendaftaran merek dagang atau merek jasa guna melindungi identitas usaha.</p>
+      <a class="flow-link" href="/pendaftaran/hki">Ajukan Rekomendasi Merek &rarr;</a>
+    </article>
+    <article class="flow-card">
+      <span class="flow-index">JENIS 02</span>
+      <h3>Rekomendasi Paten / Paten Sederhana</h3>
+      <p>Untuk inventor, peneliti, maupun pelaku industri di DIY yang mengajukan pelindungan invensi teknologi atau produk baru.</p>
+      <a class="flow-link" href="/pendaftaran/hki">Ajukan Rekomendasi Paten &rarr;</a>
+    </article>
+    <article class="flow-card">
+      <span class="flow-index">JENIS 03</span>
+      <h3>Rekomendasi Desain Industri</h3>
+      <p>Untuk kreator produk kriya, kemasan, furnitur, dan manufaktur kreatif yang melindungi tampilan bentuk atau konfigurasi produk.</p>
+      <a class="flow-link" href="/pendaftaran/hki">Ajukan Rekomendasi Desain &rarr;</a>
+    </article>
+    <article class="flow-card">
+      <span class="flow-index">JENIS 04</span>
+      <h3>Rekomendasi Rahasia Dagang</h3>
+      <p>Untuk pelaku usaha yang memiliki formula, resep, metode produksi, atau informasi bisnis bernilai ekonomi yang dijaga kerahasiaannya.</p>
+      <a class="flow-link" href="/pendaftaran/hki">Ajukan Rekomendasi Rahasia Dagang &rarr;</a>
+    </article>
+  </div>
+
   <div class="flow-grid three">
     <article class="flow-card featured" id="layanan-rekomendasi">
       <span class="flow-index">01 · PROSEDUR</span>
       <h3>Alur Pengajuan Rekomendasi</h3>
       <ol>
-        <li>Siapkan identitas pemohon, NIB / surat keterangan UMK, dan draf merek atau karya.</li>
+        <li>Siapkan identitas pemohon (KTP/NIK DIY), legalitas usaha (NIB/surat UMK), dan uraian/visual objek KI.</li>
         <li>Ajukan permohonan melalui formulir pendaftaran HKI tanpa perlu login.</li>
         <li>Petugas BPKI DIY memverifikasi berkas dan menerbitkan surat rekomendasi.</li>
       </ol>
@@ -691,19 +1044,95 @@ export function getSubpageMainHtml(key: SubpageKey): {
       <ul>
         <li>KTP pemohon berdomisili di DIY</li>
         <li>NIB atau Surat Keterangan Usaha Mikro/Kecil</li>
-        <li>Etiket merek atau contoh karya yang diajukan</li>
+        <li>Etiket merek, deskripsi invensi, atau visual objek KI</li>
         <li>Surat pernyataan kepemilikan karya/merek</li>
       </ul>
     </article>
     <article class="flow-card flow-process">
-      <span class="flow-index">03 · PEMANTAUAN</span>
+      <span class="flow-index">03 · PEMANTAUAN REAL-TIME</span>
       <h3>Lacak Status &amp; Konsultasi</h3>
-      <p>Pantau perkembangan verifikasi surat rekomendasi menggunakan kode referensi atau konsultasikan kendala Anda melalui Ruang TAKON.</p>
+      <p>Pantau perkembangan verifikasi surat rekomendasi secara real-time menggunakan kode referensi atau konsultasikan kendala Anda melalui Ruang TAKON.</p>
       <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:10px">
-        <a class="flow-action" href="/penelusuran">Lacak status</a>
+        <a class="flow-action" href="/penelusuran">Lacak status real-time</a>
         <a class="flow-link" href="/ruang-takon">Tanya via Ruang TAKON &rarr;</a>
       </div>
     </article>
+  </div>
+</section>`,
+      };
+
+    case 'pendaftaran/alur':
+      return {
+        category: 'pendaftaran',
+        path: '/pendaftaran/alur',
+        mainHtml: `<section class="flow-section shell" id="pendaftaran-alur">
+  <div class="flow-heading">
+    <span class="section-kicker">Layanan · Alur Tahapan Permohonan</span>
+    <h2 class="section-title">5 Tahap Permohonan &amp; Dokumen Wajib.</h2>
+    <p class="section-sub">Panduan lengkap alur pengajuan layanan Rekomendasi KI, Fasilitasi HKI, dan Jogja Co-Branding di BPKI DIY.</p>
+  </div>
+
+  <div class="flow-grid five" style="margin-bottom:26px">
+    <article class="flow-card">
+      <span class="flow-index">TAHAP 01</span>
+      <h3>Akses Kanal</h3>
+      <p>Pemohon mengakses portal layanan JOGJA IP dan memilih jenis layanan (Rekomendasi KI, HKI, atau Co-Branding).</p>
+    </article>
+    <article class="flow-card">
+      <span class="flow-index">TAHAP 02</span>
+      <h3>Verifikasi Awal</h3>
+      <p>Petugas memeriksa kelengkapan identitas, kesesuaian domisili DIY, serta penelusuran awal pangkalan data KI.</p>
+    </article>
+    <article class="flow-card featured">
+      <span class="flow-index">TAHAP 03</span>
+      <h3>Unggah Dokumen</h3>
+      <p>Pemohon mengisi formulir dan mengunggah seluruh dokumen persyaratan wajib dalam format PDF/JPG/PNG.</p>
+    </article>
+    <article class="flow-card">
+      <span class="flow-index">TAHAP 04</span>
+      <h3>Pemantauan Verifikasi</h3>
+      <p>Pemohon memantau status verifikasi berkas dan catatan petugas secara real-time menggunakan kode referensi di Penelusuran.</p>
+    </article>
+    <article class="flow-card">
+      <span class="flow-index">TAHAP 05</span>
+      <h3>Penerbitan Rekomendasi</h3>
+      <p>Setelah berkas dinyatakan lengkap, BPKI DIY menerbitkan Surat Rekomendasi KI atau persetujuan lisensi Co-Branding.</p>
+    </article>
+  </div>
+
+  <div class="req-section">
+    <div class="req-header">
+      <div>
+        <span class="flow-index" style="margin-bottom:4px">KELENGKAPAN BERKAS</span>
+        <h3>3 Kelompok Dokumen Wajib</h3>
+      </div>
+      <a class="flow-link" href="/penelusuran">Lacak Status Permohonan &rarr;</a>
+    </div>
+    <div class="flow-grid three">
+      <article class="req-card">
+        <span class="req-badge">KELOMPOK 01</span>
+        <h4>Identitas Pemohon (KTP / NIK)</h4>
+        <p>Scan KTP elektronik (NIK) pemohon atau Direktur Utama yang berdomisili di wilayah Daerah Istimewa Yogyakarta.</p>
+      </article>
+      <article class="req-card">
+        <span class="req-badge req-badge-navy">KELOMPOK 02</span>
+        <h4>Legalitas Usaha (NIB)</h4>
+        <p>Nomor Induk Berusaha (NIB Berbasis Risiko) atau surat keterangan usaha mikro/kecil, dilengkapi akta/NPWP jika berbadan hukum.</p>
+      </article>
+      <article class="req-card">
+        <span class="req-badge">KELOMPOK 03</span>
+        <h4>Uraian &amp; Visual Objek KI</h4>
+        <p>Etiket/logo merek resolusi jelas, deskripsi singkat karya atau invensi, serta dokumen sertifikasi produk pendukung bila ada.</p>
+      </article>
+    </div>
+  </div>
+
+  <div class="location-note" style="margin-top:20px">
+    <span>Siap mengajukan permohonan Anda sekarang?</span>
+    <div style="display:flex;flex-wrap:wrap;gap:10px">
+      <a class="btn btn-gold" href="/pendaftaran/hki">Ajukan Layanan HKI</a>
+      <a class="flow-action" href="/pendaftaran/cobranding">Ajukan Co-Branding</a>
+    </div>
   </div>
 </section>`,
       };

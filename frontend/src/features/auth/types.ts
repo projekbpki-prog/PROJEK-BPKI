@@ -11,8 +11,3 @@ export type LoginCredentials = {
   usernameOrEmail: string;
   password: string;
 };
-
-export type AuthSession = {
-  user: AuthenticatedUser;
-  authenticated: true;
-};

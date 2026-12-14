@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { fetchCurrentUser, getValidationErrors, login, logout } from '@/services/api/auth';
 import {
@@ -20,7 +20,10 @@ import {
 import type { AuthenticatedUser } from '@/features/auth/types';
 
 type LegacyPageProps = {
-  html: string;
+  html?: string;
+  beforeMain?: string;
+  afterMain?: string;
+  children?: ReactNode;
   openLogin?: boolean;
 };
 
@@ -42,10 +45,18 @@ function resolveNavCategory(pathname: string): string {
   if (pathname === '/' || pathname === '/index.html') return 'beranda';
   if (pathname.startsWith('/profil')) return 'profil';
   if (pathname.startsWith('/informasi')) return 'informasi';
-  if (pathname.startsWith('/data')) return 'data';
   if (pathname.startsWith('/pendaftaran')) return 'pendaftaran';
-  if (pathname.startsWith('/penelusuran')) return 'penelusuran';
-  if (pathname.startsWith('/ruang-takon')) return 'ruang-takon';
+  if (pathname.startsWith('/data')) return 'data';
+  if (pathname.startsWith('/monetisasi')) return 'monetisasi';
+  if (pathname.startsWith('/diorama-ip')) return 'diorama-ip';
+  if (
+    pathname.startsWith('/ruang-takon') ||
+    pathname.startsWith('/penelusuran') ||
+    pathname.startsWith('/portal') ||
+    pathname.startsWith('/kontak')
+  ) {
+    return 'dukungan';
+  }
   return '';
 }
 
@@ -142,7 +153,13 @@ function openStaffDashboard(user: AuthenticatedUser) {
   window.dispatchEvent(new Event('jogja-ip:refresh-admin'));
 }
 
-export function LegacyPage({ html, openLogin = false }: LegacyPageProps) {
+export function LegacyPage({
+  html,
+  beforeMain,
+  afterMain,
+  children,
+  openLogin = false,
+}: LegacyPageProps) {
   const router = useRouter();
   const pathname = usePathname();
   const pageRef = useRef<HTMLDivElement>(null);
@@ -735,14 +752,24 @@ export function LegacyPage({ html, openLogin = false }: LegacyPageProps) {
       if (refreshTimer !== undefined) window.clearInterval(refreshTimer);
       window.jogjaIpSetBackendData?.([], []);
     };
-  }, [html, openLogin, pathname, router]);
+  }, [html, beforeMain, afterMain, openLogin, pathname, router]);
+
+  if (html !== undefined) {
+    return (
+      <div
+        key={pathname}
+        className="page-transition-stage"
+        ref={pageRef}
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    );
+  }
 
   return (
-    <div
-      key={pathname}
-      className="page-transition-stage"
-      ref={pageRef}
-      dangerouslySetInnerHTML={{ __html: html }}
-    />
+    <div key={pathname} className="page-transition-stage" ref={pageRef}>
+      <div dangerouslySetInnerHTML={{ __html: beforeMain ?? '' }} />
+      <main>{children}</main>
+      <div dangerouslySetInnerHTML={{ __html: afterMain ?? '' }} />
+    </div>
   );
 }

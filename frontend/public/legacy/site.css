@@ -19,6 +19,7 @@
 }
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 112px;
 }
 body {
   margin: 0;
@@ -35,9 +36,10 @@ button {
   cursor: pointer;
 }
 .shell {
-  max-width: 1240px;
+  width: 100%;
+  max-width: min(1680px, 94vw);
   margin: auto;
-  padding: 0 30px;
+  padding: 0 clamp(20px, 3vw, 48px);
 }
 .topline {
   background: #0e1c3d;
@@ -1305,8 +1307,8 @@ footer {
 }
 
 .flow-section {
-  padding: 62px 0 12px;
-  scroll-margin-top: 108px;
+  padding: clamp(44px, 5vw, 68px) 0 18px;
+  scroll-margin-top: 112px;
   border-top: 1px solid #eee6d8;
 }
 .flow-heading {
@@ -1325,6 +1327,9 @@ footer {
 }
 .flow-grid.three {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.flow-grid.two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .flow-card {
   scroll-margin-top: 112px;
@@ -5203,11 +5208,11 @@ body {
 }
 .shell {
   width: 100%;
-  max-width: 1240px;
+  max-width: min(1680px, 94vw);
   margin-left: auto;
   margin-right: auto;
-  padding-left: clamp(16px, 3vw, 32px);
-  padding-right: clamp(16px, 3vw, 32px);
+  padding-left: clamp(20px, 3vw, 48px);
+  padding-right: clamp(20px, 3vw, 48px);
 }
 main,
 section,
@@ -5247,8 +5252,8 @@ header {
   white-space: nowrap;
 }
 .links {
-  gap: clamp(10px, 1.35vw, 22px);
-  font-size: clamp(11.5px, 0.95vw, 13px);
+  gap: clamp(8px, 1.05vw, 18px);
+  font-size: clamp(11px, 0.88vw, 12.5px);
 }
 .nav-actions {
   margin-right: clamp(4px, 0.7vw, 10px);
@@ -5273,7 +5278,7 @@ header {
 
 /* Hero: remove negative left margin that caused text clipping at left edge */
 .hero {
-  min-height: clamp(460px, 56vh, 580px);
+  min-height: clamp(540px, 72vh, 760px);
   background-color: #10204a;
   background-position: 76% 54%;
   background-size: cover;
@@ -5289,13 +5294,13 @@ header {
   );
 }
 .hero .shell {
-  min-height: clamp(460px, 56vh, 580px);
+  min-height: clamp(540px, 72vh, 760px);
   align-items: center;
 }
 .hero-copy {
-  width: min(100%, 560px);
+  width: min(100%, 600px);
   margin-left: 0 !important;
-  padding: clamp(42px, 5vw, 72px) 0 clamp(88px, 8.5vw, 116px);
+  padding: clamp(56px, 6vw, 92px) 0 clamp(92px, 8.5vw, 124px);
 }
 .hero h1 {
   font-size: clamp(30px, 4.2vw, 56px);
@@ -5752,4 +5757,93 @@ header {
     transition: none !important;
     transform: none !important;
   }
+}
+
+.flow-grid.five {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+@media (max-width: 1120px) {
+  .flow-grid.five {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .flow-grid.two {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 640px) {
+  .flow-grid.five {
+    grid-template-columns: 1fr;
+  }
+}
+
+.filter-tab-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.filter-tab-btn {
+  appearance: none;
+  border: 1px solid #dfd3bd;
+  background: #fffdf8;
+  color: #2c3550;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+.filter-tab-btn:hover {
+  border-color: #c58a3b;
+  color: #9c632a;
+}
+.filter-tab-btn.is-active {
+  background: #10204a;
+  border-color: #10204a;
+  color: #efcc80;
+}
+
+.diorama-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.diorama-thumb {
+  height: 150px;
+  border-radius: 10px;
+  background: #fdf8ef;
+  border: 1px solid #ede2cc;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  margin-bottom: 4px;
+  padding: 12px;
+}
+.diorama-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.diorama-detail-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  margin-top: auto;
+}
+
+.kontak-map-frame {
+  margin-top: 10px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #e5dcc9;
+  height: 250px;
+}
+.kontak-map-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
 }

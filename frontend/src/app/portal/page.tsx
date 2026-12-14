@@ -1,17 +1,15 @@
-export const metadata = { title: 'Portal Pemohon | JOGJA IP' };
+import type { Metadata } from 'next';
+import { LegacyPage } from '@/components/LegacyPage';
+import { getLegacyShellParts } from '@/lib/legacy-page';
+import { PortalClient } from './PortalClient';
 
-export default function ApplicantPortalPage() {
+export const metadata: Metadata = { title: 'Portal Pemohon | JOGJA IP' };
+
+export default async function ApplicantPortalPage() {
+  const { beforeMain, afterMain } = await getLegacyShellParts('dukungan', '/portal');
   return (
-    <main className="flow-section shell">
-      <span className="section-kicker">Portal pemohon</span>
-      <h1 className="section-title">Layanan akun pemohon</h1>
-      <p className="section-sub">
-        Portal dan akses berdasarkan peran memerlukan autentikasi serta API Laravel. Data atau
-        status akun tidak ditampilkan sebelum integrasi tersedia.
-      </p>
-      <a className="btn btn-gold" href="/login">
-        Kembali ke login bersama
-      </a>
-    </main>
+    <LegacyPage beforeMain={beforeMain} afterMain={afterMain}>
+      <PortalClient />
+    </LegacyPage>
   );
 }
