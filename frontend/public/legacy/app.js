@@ -459,7 +459,12 @@
           `${item.reference || ''} ${item.applicant || ''} ${item.organization || ''} ${item.title || ''}`
             .toLowerCase()
             .includes(q)) &&
-        (!type || item.type === type) &&
+        (!type ||
+          (type === 'Fasilitasi KI'
+            ? String(item.reference || '').startsWith('FKI-DIY-')
+            : type === 'HKI'
+              ? item.type === 'HKI' && !String(item.reference || '').startsWith('FKI-DIY-')
+              : item.type === type)) &&
         (!status || item.status === status) &&
         (!from || date >= from) &&
         (!to || date <= to)

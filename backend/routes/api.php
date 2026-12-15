@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\BimtekEventController;
+use App\Http\Controllers\KikEntryController;
 use App\Http\Controllers\SubmissionController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,9 +19,11 @@ Route::post('/submissions', [SubmissionController::class, 'storeApplication'])->
 Route::get('/submissions/track', [SubmissionController::class, 'track'])->middleware('throttle:30,1');
 Route::post('/questions', [SubmissionController::class, 'storeQuestion'])->middleware('throttle:10,1');
 Route::get('/bimtek-events', [BimtekEventController::class, 'publicIndex']);
+Route::get('/kik', [KikEntryController::class, 'publicIndex']);
 
 Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(function (): void {
     Route::get('/submissions', [SubmissionController::class, 'adminIndex']);
+    Route::get('/submissions/export', [SubmissionController::class, 'exportRegister']);
     Route::patch('/submissions/{submission}', [SubmissionController::class, 'updateStatus']);
     Route::get('/submissions/{submission}/documents/{document}', [SubmissionController::class, 'downloadDocument'])
         ->name('admin.submissions.documents.show');
@@ -31,4 +34,9 @@ Route::middleware(['auth:sanctum', 'role:admin'])->prefix('admin')->group(functi
     Route::post('/bimtek-events', [BimtekEventController::class, 'store']);
     Route::put('/bimtek-events/{event}', [BimtekEventController::class, 'update']);
     Route::delete('/bimtek-events/{event}', [BimtekEventController::class, 'destroy']);
+    Route::get('/bimtek-participants', [BimtekEventController::class, 'adminParticipants']);
+    Route::get('/bimtek-evaluations', [BimtekEventController::class, 'adminEvaluations']);
+
+    Route::get('/kik', [KikEntryController::class, 'adminIndex']);
+    Route::patch('/kik/{entry}', [KikEntryController::class, 'updateStatus']);
 });

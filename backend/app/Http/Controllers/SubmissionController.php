@@ -65,6 +65,23 @@ final class SubmissionController extends Controller
             'topic' => [Rule::requiredIf($isTakon), 'nullable', 'string', 'max:100'],
             'message' => [Rule::requiredIf($isTakon), 'nullable', 'string', 'max:10000'],
             'consent' => $isApplication ? ['required', 'accepted'] : ['sometimes', 'boolean'],
+            'nik' => $isHki ? ['sometimes', 'string', 'max:16'] : ['sometimes', 'string', 'max:16'],
+            'birth_place' => $isHki ? ['sometimes', 'string', 'max:255'] : ['sometimes', 'string', 'max:255'],
+            'birth_date' => $isHki ? ['sometimes', 'date'] : ['sometimes', 'date'],
+            'business_name' => ['sometimes', 'string', 'max:255'],
+            'business_scale' => ['sometimes', 'string', 'max:255'],
+            'business_sector' => ['sometimes', 'string', 'max:255'],
+            'nib' => ['sometimes', 'string', 'max:100'],
+            'business_legalities' => ['sometimes', 'string', 'max:5000'],
+            'business_address' => ['sometimes', 'string', 'max:2000'],
+            'village' => ['sometimes', 'string', 'max:255'],
+            'district' => ['sometimes', 'string', 'max:255'],
+            'marketing_scope' => ['sometimes', 'string', 'max:255'],
+            'ip_class' => ['sometimes', 'string', 'max:255'],
+            'object_colors' => ['sometimes', 'string', 'max:255'],
+            'recommendation_number' => ['sometimes', 'string', 'max:255'],
+            'recommendation_date' => ['sometimes', 'date'],
+            'verifier_name' => ['sometimes', 'string', 'max:255'],
             'documents' => ['sometimes', 'array'],
             'documents.*' => ['file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
         ]);
@@ -183,6 +200,93 @@ final class SubmissionController extends Controller
         return response()->json([
             'data' => $submissions->map(fn (ServiceSubmission $submission): array => $this->adminRepresentation($submission))->values(),
         ]);
+    }
+
+    public function exportRegister(Request $request)
+    {
+        $type = $request->query('type');
+        $submissions = ServiceSubmission::query()
+            ->whereIn('type', ['HKI', 'Co-Branding'])
+            ->when($type, fn ($query) => $query->where('type', $type))
+            ->latest()
+            ->get();
+
+        $filename = 'register-permohonan-bpki-'.now()->format('Y-m-d').'.csv';
+        $headers = [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
+        ];
+
+        return response()->streamDownload(function () use ($submissions): void {
+            $output = fopen('php://output', 'w');
+            if ($output === false) {
+                throw new RuntimeException('Register CSV tidak dapat dibuat.');
+            }
+
+            fprintf($output, "\xEF\xBB\xBF");
+            fputcsv($output, [
+                'No. Registrasi',
+                'Tanggal Masuk',
+                'Nama Pemohon',
+                'NIK Pemohon',
+                'Email',
+                'No. WhatsApp',
+                'Nama Usaha',
+                'Skala Usaha',
+                'Sektor Ekraf',
+                'Kabupaten / Kota',
+                'Jenis KI',
+                'Nama Objek / Merek KI',
+                'Kelas / Kategori',
+                'Alamat Usaha',
+                'Kalurahan / Desa',
+                'Kapanewon / Kecamatan',
+                'NIB',
+                'Legalitas Produk',
+                'Unsur Warna',
+                'Deskripsi / Filosofi',
+                'Status Berkas',
+                'Status Rekomendasi',
+                'Petugas Verifikator',
+                'No. Surat Rekomendasi',
+                'Tanggal Terbit',
+                'Catatan Verifikasi',
+            ]);
+
+            foreach ($submissions as $submission) {
+                $payload = is_array($submission->payload) ? $submission->payload : [];
+                fputcsv($output, [
+                    $submission->reference,
+                    $submission->created_at?->format('d/m/Y') ?? '',
+                    $submission->applicant,
+                    $payload['nik'] ?? '',
+                    $submission->email,
+                    $submission->phone,
+                    $payload['organization'] ?? $payload['business_name'] ?? '',
+                    $payload['business_scale'] ?? '',
+                    $payload['business_sector'] ?? '',
+                    $payload['region'] ?? '',
+                    $payload['kind'] ?? '',
+                    $submission->title ?? '',
+                    $payload['ip_class'] ?? $payload['category'] ?? '',
+                    $payload['business_address'] ?? $payload['address'] ?? '',
+                    $payload['village'] ?? '',
+                    $payload['district'] ?? '',
+                    $payload['nib'] ?? '',
+                    $payload['business_legalities'] ?? $payload['legal'] ?? '',
+                    $payload['object_colors'] ?? '',
+                    $payload['description'] ?? '',
+                    $submission->status === 'Perlu perbaikan' ? 'Perlu Perbaikan' : $submission->status,
+                    $submission->status,
+                    $payload['verifier_name'] ?? '',
+                    $payload['recommendation_number'] ?? '',
+                    $payload['recommendation_date'] ?? '',
+                    $submission->note ?? '',
+                ]);
+            }
+
+            fclose($output);
+        }, $filename, $headers);
     }
 
     public function adminQuestions(): JsonResponse

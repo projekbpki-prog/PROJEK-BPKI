@@ -6,14 +6,22 @@ import { fetchCurrentUser, getValidationErrors, login, logout } from '@/services
 import {
   createSubmission,
   deleteBimtekEvent,
+  exportAdminSubmissions,
+  fetchAdminBimtekEvaluations,
+  fetchAdminBimtekParticipants,
   fetchAdminQuestions,
   fetchAdminSubmissions,
   fetchBimtekEvents,
+  fetchAdminKikEntries,
+  updateKikStatus,
   saveBimtekEvent,
   trackSubmissions,
   updateQuestionStatus,
   updateSubmissionStatus,
   type BimtekEvent,
+  type BimtekEvaluation,
+  type BimtekParticipant,
+  type KikEntry,
   type TakonMessage,
   type WorkflowSubmission,
 } from '@/services/api/workflows';
@@ -305,6 +313,9 @@ export function LegacyPage({
 
     let disposed = false;
     let adminEvents: BimtekEvent[] = [];
+    let adminKikEntries: KikEntry[] = [];
+    let adminBimtekParticipants: BimtekParticipant[] = [];
+    let adminBimtekEvaluations: BimtekEvaluation[] = [];
     let refreshTimer: number | undefined;
     let adminLogoutEl: HTMLButtonElement | null = null;
     const pendingSubmissions = new WeakSet<HTMLFormElement>();
@@ -336,7 +347,11 @@ export function LegacyPage({
         : 'Jadwal kegiatan akan ditampilkan saat agenda resmi tersedia.';
     };
 
-    const renderAdminEvents = (events: BimtekEvent[]) => {
+    const renderAdminEvents = (
+      events: BimtekEvent[],
+      participants: BimtekParticipant[] = [],
+      evaluations: BimtekEvaluation[] = [],
+    ) => {
       const container = page.querySelector<HTMLElement>('#adminContentBimtek');
       if (!container) return;
       const bimtekNav = page.querySelector<HTMLButtonElement>(
@@ -392,23 +407,121 @@ export function LegacyPage({
           if (idInput instanceof HTMLInputElement) idInput.value = '';
         });
       });
+
+      const participantRows = participants.length
+        ? participants
+            .map(
+              (participant) => `
+                <article class="bimtek-admin-row">
+                  <div>
+                    <strong>${escapeHtml(participant.certificate_name)}</strong>
+                    <span>${escapeHtml(participant.registration_id)} · ${escapeHtml(participant.event_external_id)} · ${escapeHtml(participant.region)}</span>
+                    <small>${escapeHtml(participant.attendance_status)} · ${escapeHtml(participant.pass_status)}${participant.certificate_number ? ` · ${escapeHtml(participant.certificate_number)}` : ''}</small>
+                  </div>
+                </article>
+              `,
+            )
+            .join('')
+        : '<div class="flow-state">Belum ada peserta BIMTEK.</div>';
+
+      const evaluationRows = evaluations.length
+        ? evaluations
+            .map(
+              (evaluation) => `
+                <article class="bimtek-admin-row">
+                  <div>
+                    <strong>${escapeHtml(evaluation.participant_name)}</strong>
+                    <span>${escapeHtml(evaluation.participant_registration_id)} · Kepuasan ${escapeHtml(evaluation.average_score)}</span>
+                    <small>${escapeHtml(evaluation.follow_up_plan)}</small>
+                  </div>
+                </article>
+              `,
+            )
+            .join('')
+        : '<div class="flow-state">Belum ada evaluasi peserta.</div>';
+
+      container.insertAdjacentHTML(
+        'beforeend',
+        `<h4>Peserta BIMTEK</h4><div class="bimtek-admin-list">${participantRows}</div>
+         <h4>Evaluasi peserta</h4><div class="bimtek-admin-list">${evaluationRows}</div>`,
+      );
+    };
+
+    const renderAdminKik = (entries: KikEntry[]) => {
+      const container = page.querySelector<HTMLElement>('#adminContentKik');
+      if (!container) return;
+      container.innerHTML = `
+        <span class="admin-content-state">${entries.length ? 'Terhubung ke MySQL' : 'Belum ada data KIK'}</span>
+        <h4>Data KIK &amp; peta</h4>
+        ${entries.length
+          ? entries
+              .map(
+                (item) => `
+                  <article class="bimtek-admin-row">
+                    <div>
+                      <strong>${escapeHtml(item.name)}</strong>
+                      <span>${escapeHtml(item.id_kik)} · ${escapeHtml(item.category)} · ${escapeHtml(item.regency)}</span>
+                      <small>${escapeHtml(item.status)}</small>
+                    </div>
+                    <select data-kik-status="${item.id}" aria-label="Status ${escapeHtml(item.name)}">
+                      ${['Draft', 'Terverifikasi', 'Dipublikasikan']
+                        .map((status) => `<option ${status === item.status ? 'selected' : ''}>${status}</option>`)
+                        .join('')}
+                    </select>
+                  </article>
+                `,
+              )
+              .join('')
+          : '<p>Belum ada entri KIK tersimpan.</p>'}
+      `;
+
+      container.querySelectorAll<HTMLSelectElement>('[data-kik-status]').forEach((select) => {
+        select.addEventListener('change', async () => {
+          const id = Number(select.dataset.kikStatus);
+          try {
+            await updateKikStatus(id, select.value as KikEntry['status']);
+            await refreshAdminData();
+            showToast('Status KIK berhasil diperbarui.');
+          } catch (error) {
+            showToast(apiErrorMessage(error, 'Status KIK tidak dapat diperbarui.'));
+          }
+        });
+      });
     };
 
     const refreshAdminData = async () => {
-      const [applications, questions, events] = await Promise.all([
+      const [applications, questions, events, kikEntries, bimtekParticipants, bimtekEvaluations] = await Promise.all([
         fetchAdminSubmissions(),
         fetchAdminQuestions(),
         fetchBimtekEvents(true),
+        fetchAdminKikEntries(),
+        fetchAdminBimtekParticipants(),
+        fetchAdminBimtekEvaluations(),
       ]);
       adminEvents = events;
+      adminKikEntries = kikEntries;
+      adminBimtekParticipants = bimtekParticipants;
+      adminBimtekEvaluations = bimtekEvaluations;
       window.jogjaIpSetBackendData?.(applications, questions);
-      renderAdminEvents(events);
+      renderAdminEvents(events, bimtekParticipants, bimtekEvaluations);
+      renderAdminKik(kikEntries);
       const questionIntro = page.querySelector<HTMLElement>(
         '#adminView-questions .admin-section-title p',
       );
       if (questionIntro)
         questionIntro.textContent =
           'Pesan TAKON tersimpan di MySQL. Petugas dapat memperbarui tindak lanjut.';
+      const applicationHeading = page.querySelector<HTMLElement>(
+        '#adminView-applications .admin-section-title',
+      );
+      if (applicationHeading && !applicationHeading.querySelector('[data-export-register]')) {
+        const exportButton = document.createElement('button');
+        exportButton.type = 'button';
+        exportButton.className = 'btn btn-gold';
+        exportButton.dataset.exportRegister = 'true';
+        exportButton.textContent = 'Ekspor Register CSV';
+        applicationHeading.appendChild(exportButton);
+      }
       setConnectionState('Pengajuan, pertanyaan, dan jadwal tersimpan di MySQL.', true);
       window.dispatchEvent(new Event('jogja-ip:refresh-admin'));
     };
@@ -584,6 +697,21 @@ export function LegacyPage({
 
     const handleAdminAction = async (event: MouseEvent) => {
       if (!(event.target instanceof Element)) return;
+      const exportButton = event.target.closest<HTMLButtonElement>('[data-export-register]');
+      if (exportButton) {
+        event.preventDefault();
+        event.stopPropagation();
+        exportButton.disabled = true;
+        try {
+          await exportAdminSubmissions();
+          showToast('Register CSV berhasil diekspor.');
+        } catch (error) {
+          showToast(apiErrorMessage(error, 'Register tidak dapat diekspor.'));
+        } finally {
+          exportButton.disabled = false;
+        }
+        return;
+      }
       const saveButton = event.target.closest<HTMLButtonElement>('[data-save-ref]');
       if (saveButton) {
         event.preventDefault();

@@ -195,6 +195,14 @@
           <input name="organization" />
         </label>
         <label class="field">
+          <span>Nama usaha / komunitas</span>
+          <input name="business_name" />
+        </label>
+        <label class="field">
+          <span>NIK pemohon</span>
+          <input name="nik" inputmode="numeric" maxlength="16" />
+        </label>
+        <label class="field">
           <span>Email *</span>
           <input name="email" type="email" required />
         </label>
@@ -224,6 +232,51 @@
             <option>Indikasi Geografis</option>
             <option>Lainnya</option>
           </select>
+        </label>
+        <label class="field">
+          <span>Skala usaha</span>
+          <select name="business_scale">
+            <option value="">Pilih skala usaha</option>
+            <option>Usaha Mikro</option>
+            <option>Usaha Kecil</option>
+            <option>Usaha Menengah</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Sektor ekonomi kreatif</span>
+          <input name="business_sector" />
+        </label>
+        <label class="field">
+          <span>Nomor Induk Berusaha (NIB)</span>
+          <input name="nib" />
+        </label>
+        <label class="field">
+          <span>Kelas atau kategori KI</span>
+          <input name="ip_class" />
+        </label>
+        <label class="field full">
+          <span>Alamat tempat usaha</span>
+          <textarea name="business_address" rows="2"></textarea>
+        </label>
+        <label class="field">
+          <span>Kalurahan / desa</span>
+          <input name="village" />
+        </label>
+        <label class="field">
+          <span>Kapanewon / kecamatan</span>
+          <input name="district" />
+        </label>
+        <label class="field">
+          <span>Wilayah pemasaran</span>
+          <input name="marketing_scope" placeholder="Lokal, nasional, atau internasional" />
+        </label>
+        <label class="field">
+          <span>Unsur warna objek KI</span>
+          <input name="object_colors" />
+        </label>
+        <label class="field full">
+          <span>Legalitas / standar produk</span>
+          <textarea name="business_legalities" rows="2" placeholder="PIRT, Halal, BPOM, SNI, atau lainnya"></textarea>
         </label>
         <label class="field full">
           <span>Alamat *</span>
@@ -611,6 +664,22 @@
         <button
           type="button"
           data-admin-view="applications"
+          title="Fasilitasi KI"
+          aria-label="Fasilitasi KI"
+          data-admin-title="Fasilitasi KI"
+          data-admin-kind="Fasilitasi KI"
+        >
+          <span class="admin-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="M7 3.5h7l4 4V20a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4.5a1 1 0 0 1 1-1Z" />
+              <path d="M14 3.5v5h5M9 12h6M9 16h6" />
+            </svg>
+          </span>
+          <span>Fasilitasi KI</span>
+        </button>
+        <button
+          type="button"
+          data-admin-view="applications"
           title="Pengajuan Co-Branding"
           aria-label="Pengajuan Co-Branding"
           data-admin-title="Pengajuan Co-Branding"
@@ -839,6 +908,7 @@
               <select id="adminTypeFilter">
                 <option value="">Semua layanan</option>
                 <option>HKI</option>
+                <option>Fasilitasi KI</option>
                 <option>Co-Branding</option>
               </select>
             </label>

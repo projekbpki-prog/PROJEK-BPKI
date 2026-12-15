@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BimtekEvaluation;
 use App\Models\BimtekEvent;
+use App\Models\BimtekParticipant;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -23,6 +25,20 @@ final class BimtekEventController extends Controller
     {
         return response()->json([
             'data' => BimtekEvent::query()->orderByDesc('starts_at')->limit(200)->get(),
+        ]);
+    }
+
+    public function adminParticipants(): JsonResponse
+    {
+        return response()->json([
+            'data' => BimtekParticipant::query()->latest()->limit(500)->get(),
+        ]);
+    }
+
+    public function adminEvaluations(): JsonResponse
+    {
+        return response()->json([
+            'data' => BimtekEvaluation::query()->latest()->limit(500)->get(),
         ]);
     }
 
