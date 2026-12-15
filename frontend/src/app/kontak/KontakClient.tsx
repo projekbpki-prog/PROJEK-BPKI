@@ -44,29 +44,29 @@ export function KontakClient() {
   return (
     <section className="flow-section shell" id="kontak-page">
       <div className="flow-heading">
-        <span className="section-kicker">Dukungan · Kontak &amp; Live Chat WA</span>
+        <span className="section-kicker">Dukungan · Kontak &amp; Pengaduan</span>
         <h2 className="section-title">Hubungi BPKI Dinas Pariwisata DIY.</h2>
         <p className="section-sub">
-          Saluran bantuan cepat melalui WhatsApp resmi, formulir pengaduan masyarakat, lokasi
-          kantor layanan, serta survei kepuasan publik.
+          Kanal konsultasi melalui WhatsApp resmi pada jam pelayanan, formulir saran dan pengaduan
+          masyarakat, alamat kantor layanan, serta indeks kepuasan publik.
         </p>
       </div>
 
       {/* Live Chat WA & Visitor/Survey */}
       <div className="flow-grid two" style={{ gap: 20, marginBottom: 24 }}>
         <article className="flow-card featured">
-          <span className="flow-index">LIVE CHAT &amp; WHATSAPP RESMI</span>
-          <h3>Konsultasi Cepat Petugas BPKI DIY</h3>
+          <span className="flow-index">KONSULTASI HARI KERJA</span>
+          <h3>Layanan WhatsApp Resmi BPKI DIY</h3>
           <p>
-            Terhubung langsung dengan tim layanan Kekayaan Intelektual &amp; Co-Branding pada hari
-            kerja (Senin–Jumat, 08.00–15.30 WIB).
+            Terhubung langsung dengan petugas layanan Kekayaan Intelektual &amp; Co-Branding pada
+            hari kerja (Senin–Jumat, 08.00–15.30 WIB).
           </p>
           <div className="pergub-meta" style={{ margin: '8px 0 12px' }}>
             <span>
               <strong>WhatsApp:</strong> +62 897-3666-886
             </span>
             <span>
-              <strong>Lokasi:</strong> Dinas Pariwisata DIY, Jl. Malioboro No. 56, Yogyakarta
+              <strong>Alamat:</strong> Dinas Pariwisata DIY, Jl. Malioboro No. 56, Yogyakarta
             </span>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
@@ -76,7 +76,7 @@ export function KontakClient() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              Chat via WhatsApp
+              Hubungi via WhatsApp
             </a>
             <a className="flow-action" href="/ruang-takon">
               Buka Ruang TAKON
@@ -85,8 +85,8 @@ export function KontakClient() {
         </article>
 
         <article className="flow-card">
-          <span className="flow-index">STATISTIK VISITOR &amp; SURVEI KEPUASAN</span>
-          <h3>Indeks Kepuasan &amp; Kunjungan Publik</h3>
+          <span className="flow-index">KUNJUNGAN &amp; PENILAIAN LAYANAN</span>
+          <h3>Indeks Kepuasan Masyarakat</h3>
           <div className="sebaran-summary-row" style={{ marginBottom: 14 }}>
             <div>
               <span>Total Kunjungan Portal</span>
@@ -192,31 +192,34 @@ export function KontakClient() {
         </article>
       </div>
 
-      {/* Tautan Eksternal */}
+      {/* Tautan Eksternal (Institutional Directory) */}
       <div className="req-section">
         <div className="req-header">
           <div>
             <span className="flow-index" style={{ marginBottom: 4 }}>
-              EKOSISTEM MITRA
+              JEJARING INSTANSI
             </span>
-            <h3>Tautan Eksternal Terkait</h3>
+            <h3>Direktori Portal Resmi Terkait</h3>
           </div>
         </div>
-        <div className="flow-grid four">
-          {EXTERNAL_LINKS.map((ext) => (
-            <article key={ext.name} className="flow-card">
-              <span className="flow-index">PORTAL RESMI</span>
-              <h3>{ext.name}</h3>
-              <p>{ext.desc}</p>
-              <a
-                className="flow-link"
-                href={ext.href}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Kunjungi Situs &rarr;
-              </a>
-            </article>
+        <div className="editorial-directory">
+          {EXTERNAL_LINKS.map((ext, index) => (
+            <a
+              key={ext.name}
+              className="editorial-dir-item"
+              href={ext.href}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <div className="editorial-dir-copy">
+                <span className="editorial-dir-num">0{index + 1} · PORTAL PEMERINTAH</span>
+                <h4>{ext.name}</h4>
+                <p>{ext.desc}</p>
+              </div>
+              <span className="editorial-dir-arrow" aria-hidden="true">
+                &#8599;
+              </span>
+            </a>
           ))}
         </div>
       </div>

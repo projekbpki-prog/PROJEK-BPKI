@@ -57,23 +57,22 @@ export function IntroOverlay() {
       return;
     }
 
+    const handleFallbackClick = () => {
+      video?.play().catch(finishIntro);
+    };
+
     video?.addEventListener('ended', finishIntro, { once: true });
     video?.addEventListener('error', finishIntro, { once: true });
 
     video?.play().catch(() => {
       overlay?.classList.add('intro-needs-play');
-      overlay?.addEventListener(
-        'click',
-        () => {
-          video.play().catch(finishIntro);
-        },
-        { once: true },
-      );
+      overlay?.addEventListener('click', handleFallbackClick, { once: true });
     });
 
     return () => {
       video?.removeEventListener('ended', finishIntro);
       video?.removeEventListener('error', finishIntro);
+      overlay?.removeEventListener('click', handleFallbackClick);
       if (timerRef.current !== undefined) {
         window.clearTimeout(timerRef.current);
       }

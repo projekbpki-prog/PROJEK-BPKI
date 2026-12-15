@@ -132,31 +132,39 @@ export function getSubpageMainHtml(key: SubpageKey): {
     </article>
   </div>
 
-  <div class="flow-grid four" style="margin-top:22px">
-    <article class="flow-card">
-      <span class="flow-index">SEJARAH</span>
-      <h3>Sejarah Pembentukan</h3>
-      <p>Pelajari perjalanan pembentukan BPKI DIY dan transformasi layanan digital JOGJA IP.</p>
-      <a class="flow-link" href="/profil/sejarah">Baca Sejarah BPKI &rarr;</a>
-    </article>
-    <article class="flow-card">
-      <span class="flow-index">REGULASI</span>
-      <h3>Dasar Hukum</h3>
-      <p>4 landasan regulasi daerah dan nasional yang menaungi BPKI DIY, KIK, serta Jogja Co-Branding.</p>
-      <a class="flow-link" href="/profil/dasar-hukum">Lihat Dasar Hukum &rarr;</a>
-    </article>
-    <article class="flow-card">
-      <span class="flow-index">TATA KELOLA</span>
-      <h3>Tugas &amp; Fungsi</h3>
-      <p>Rincian tugas pokok dan 4 fungsi operasional BPKI DIY sesuai Pergub DIY Nomor 75 Tahun 2023.</p>
-      <a class="flow-link" href="/profil/tupoksi">Lihat Tugas &amp; Fungsi &rarr;</a>
-    </article>
-    <article class="flow-card">
-      <span class="flow-index">ORGANISASI</span>
-      <h3>Struktur Organisasi</h3>
-      <p>Susunan unit kerja dan peran masing-masing seksi pengelola layanan Kekayaan Intelektual di BPKI DIY.</p>
-      <a class="flow-link" href="/profil/struktur">Lihat Bagan Struktur &rarr;</a>
-    </article>
+  <div class="editorial-directory" style="margin-top:26px">
+    <a class="editorial-dir-item" href="/profil/sejarah">
+      <div class="editorial-dir-copy">
+        <span class="editorial-dir-num">01 · SEJARAH</span>
+        <h3>Sejarah Pembentukan</h3>
+        <p>Perjalanan kelembagaan BPKI DIY sejak ditetapkannya Pergub DIY Nomor 75 Tahun 2023.</p>
+      </div>
+      <span class="editorial-dir-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+    <a class="editorial-dir-item" href="/profil/dasar-hukum">
+      <div class="editorial-dir-copy">
+        <span class="editorial-dir-num">02 · REGULASI</span>
+        <h3>Dasar Hukum</h3>
+        <p>Empat landasan regulasi daerah dan nasional yang menaungi BPKI DIY, KIK, serta Jogja Co-Branding.</p>
+      </div>
+      <span class="editorial-dir-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+    <a class="editorial-dir-item" href="/profil/tupoksi">
+      <div class="editorial-dir-copy">
+        <span class="editorial-dir-num">03 · TATA KELOLA</span>
+        <h3>Tugas Pokok &amp; Fungsi</h3>
+        <p>Rincian mandat pelayanan teknis dan empat fungsi operasional BPKI Dinas Pariwisata DIY.</p>
+      </div>
+      <span class="editorial-dir-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+    <a class="editorial-dir-item" href="/profil/struktur">
+      <div class="editorial-dir-copy">
+        <span class="editorial-dir-num">04 · ORGANISASI</span>
+        <h3>Struktur Organisasi</h3>
+        <p>Bagan susunan pimpinan balai, subbagian tata usaha, jabatan fungsional, dan seksi layanan KI.</p>
+      </div>
+      <span class="editorial-dir-arrow" aria-hidden="true">&rarr;</span>
+    </a>
   </div>
 </section>`,
       };
@@ -172,19 +180,34 @@ export function getSubpageMainHtml(key: SubpageKey): {
     <p class="section-sub">Latar belakang pembentukan Balai Pengelolaan Kekayaan Intelektual Daerah Istimewa Yogyakarta sebagai pusat layanan KI daerah.</p>
   </div>
 
-  <article class="flow-card" style="display:grid;gap:16px;padding:28px">
-    <span class="flow-index">NARASI SEJARAH · 5 PILAR PERKEMBANGAN</span>
-    <h3>Dari Inisiatif Perlindungan Karya Lokal Menuju Ekosistem JOGJA IP</h3>
-    <p>Daerah Istimewa Yogyakarta dikenal sebagai pusat kebudayaan, pendidikan, serta pertumbuhan industri kreatif dan UMKM yang sangat dinamis. Kekayaan karya cipta, merek usaha, desain produk, hingga warisan budaya komunal menuntut hadirnya sistem perlindungan hukum yang terstruktur agar nilai ekonomi dan martabat karya masyarakat lokal tetap terjaga.</p>
-    <p>Berangkat dari kebutuhan tersebut, Pemerintah Daerah Istimewa Yogyakarta melalui Dinas Pariwisata menginisiasi pembentukan unit layanan khusus yang memfasilitasi kesadaran hukum, pendampingan pendaftaran Hak Kekayaan Intelektual (HKI), serta penguatan identitas produk daerah melalui skema Jogja Co-Branding.</p>
-    <p>Tonggak kelembagaan resmi ditetapkan melalui <strong>Peraturan Gubernur DIY Nomor 75 Tahun 2023</strong> pada 29 November 2023 tentang Pembentukan, Susunan Organisasi, Tugas, Fungsi, dan Tata Kerja Unit Pelaksana Teknis pada Dinas Pariwisata DIY, yang melahirkan <strong>Balai Pengelolaan Kekayaan Intelektual (BPKI) DIY</strong>.</p>
-    <p>Dalam perkembangannya, BPKI DIY memperluas cakupan layanan dari sekadar fasilitasi pendaftaran HKI menuju inventarisasi Kekayaan Intelektual Komunal (KIK) se-DIY, penyelenggaraan bimbingan teknis (BIMTEK), penerbitan rekomendasi KI, serta penguatan kapasitas monetisasi dan akses permodalan bagi pelaku ekonomi kreatif.</p>
-    <p>Kini, seluruh layanan tersebut diintegrasikan dalam platform digital satu pintu <strong>JOGJA IP</strong> yang memudahkan masyarakat mengakses informasi regulasi, mengajukan permohonan secara daring, memantau status berkas secara real-time, hingga berinteraksi langsung dengan tim pendamping melalui Ruang TAKON.</p>
-    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:6px">
-      <a class="btn btn-gold" href="/profil/dasar-hukum">Lihat Dasar Hukum Resmi</a>
-      <a class="flow-action" href="/profil/struktur">Lihat Struktur Organisasi</a>
-    </div>
-  </article>
+  <div class="editorial-split">
+    <aside class="editorial-split-aside">
+      <span class="flow-index">TONGGAK KELEMBAGAAN</span>
+      <dl class="editorial-meta-box" style="margin-top:10px">
+        <dt>Penetapan Resmi</dt>
+        <dd>29 November 2023</dd>
+        <dt>Payung Hukum</dt>
+        <dd>Peraturan Gubernur DIY Nomor 75 Tahun 2023</dd>
+        <dt>Induk Instansi</dt>
+        <dd>Dinas Pariwisata Daerah Istimewa Yogyakarta</dd>
+        <dt>Mandat Utama</dt>
+        <dd>Fasilitasi HKI, Inventarisasi KIK &amp; Lisensi Jogja Co-Branding</dd>
+      </dl>
+    </aside>
+    <article class="editorial-prose">
+      <span class="flow-index">CATATAN SEJARAH</span>
+      <h3>Dari Inisiatif Pelindungan Karya Lokal Menuju Layanan Terpadu JOGJA IP</h3>
+      <p>Daerah Istimewa Yogyakarta tumbuh sebagai pusat kebudayaan, pendidikan, serta kegiatan usaha mikro dan ekonomi kreatif yang hidup. Keragaman karya cipta, merek usaha, desain kriya, hingga warisan budaya komunal membutuhkan pendampingan hukum yang tertata agar nilai ekonomi dan martabat karya masyarakat tetap terjaga.</p>
+      <p>Berangkat dari kebutuhan tersebut, Pemerintah Daerah Daerah Istimewa Yogyakarta melalui Dinas Pariwisata membentuk unit kerja teknis yang mendampingi masyarakat dalam penelusuran, pendaftaran Hak Kekayaan Intelektual (HKI), serta penguatan identitas produk daerah melalui skema Jogja Co-Branding.</p>
+      <p>Kelembagaan ini ditetapkan secara resmi melalui <strong>Peraturan Gubernur DIY Nomor 75 Tahun 2023</strong> pada 29 November 2023 tentang Pembentukan, Susunan Organisasi, Tugas, Fungsi, dan Tata Kerja Unit Pelaksana Teknis pada Dinas Pariwisata DIY, yang melahirkan <strong>Balai Pengelolaan Kekayaan Intelektual (BPKI) DIY</strong>.</p>
+      <p>Seiring berjalannya pelayanan, BPKI DIY memperluas jangkauan kerja meliputi inventarisasi Kekayaan Intelektual Komunal (KIK) di lima kabupaten/kota, penyelenggaraan bimbingan teknis (BIMTEK), penerbitan surat rekomendasi KI, hingga fasilitasi komersialisasi karya bagi pelaku usaha lokal.</p>
+      <p style="margin-bottom:22px">Melalui portal layanan publik <strong>JOGJA IP</strong>, masyarakat kini dapat mempelajari regulasi, mengajukan permohonan secara daring tanpa akun, memantau status berkas dengan kode referensi, serta berkonsultasi langsung bersama petugas melalui Ruang TAKON.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px">
+        <a class="btn btn-gold" href="/profil/dasar-hukum">Lihat Dasar Hukum</a>
+        <a class="flow-action" href="/profil/struktur">Bagan Struktur Organisasi</a>
+      </div>
+    </article>
+  </div>
 </section>`,
       };
 
@@ -285,29 +308,29 @@ export function getSubpageMainHtml(key: SubpageKey): {
     </div>
   </article>
 
-  <div class="flow-grid four">
-    <article class="flow-card">
-      <span class="flow-index">FUNGSI 01</span>
+  <div class="editorial-strip four">
+    <article class="editorial-strip-step">
+      <span class="editorial-strip-num">FUNGSI 01</span>
       <h3>Perencanaan &amp; Ketatausahaan</h3>
-      <p>Menyusun rencana program kerja, mengelola urusan keuangan, kepegawaian, surat-menyurat, arsip, serta evaluasi dan pelaporan kinerja balai.</p>
+      <p>Penyusunan rencana program kerja, pengelolaan keuangan, kepegawaian, persuratan, kearsipan, serta evaluasi kinerja balai.</p>
     </article>
-    <article class="flow-card featured">
-      <span class="flow-index">FUNGSI 02</span>
+    <article class="editorial-strip-step">
+      <span class="editorial-strip-num">FUNGSI 02</span>
       <h3>Layanan &amp; Fasilitasi HKI</h3>
-      <p>Menyelenggarakan layanan konsultasi, penelusuran awal pangkalan data KI, pendampingan pendaftaran Merek, Hak Cipta, Paten, Desain Industri, dan surat rekomendasi KI.</p>
-      <a class="flow-link" href="/pendaftaran/hki">Buka Pendaftaran HKI &rarr;</a>
+      <p>Konsultasi, penelusuran awal pangkalan data KI, fasilitasi pendaftaran Merek, Hak Cipta, Paten, Desain Industri, dan surat rekomendasi.</p>
+      <a class="flow-link" href="/pendaftaran/hki" style="margin-top:auto">Pendaftaran HKI &rarr;</a>
     </article>
-    <article class="flow-card">
-      <span class="flow-index">FUNGSI 03</span>
+    <article class="editorial-strip-step">
+      <span class="editorial-strip-num">FUNGSI 03</span>
       <h3>Pemberdayaan &amp; Co-Branding</h3>
-      <p>Melaksanakan sosialisasi, BIMTEK, penguatan kapasitas UKM/komunitas kreatif, serta fasilitasi lisensi dan monitoring penggunaan identitas Jogja Co-Branding.</p>
-      <a class="flow-link" href="/informasi/bimtek">Lihat Jadwal BIMTEK &rarr;</a>
+      <p>Sosialisasi, bimbingan teknis UKM, serta fasilitasi lisensi dan pemantauan penggunaan identitas resmi Jogja Co-Branding.</p>
+      <a class="flow-link" href="/informasi/bimtek" style="margin-top:auto">Jadwal BIMTEK &rarr;</a>
     </article>
-    <article class="flow-card">
-      <span class="flow-index">FUNGSI 04</span>
-      <h3>Perlindungan &amp; Data KIK</h3>
-      <p>Melaksanakan inventarisasi, pendokumentasian, dan pemetaan Kekayaan Intelektual Komunal (EBT, Pengetahuan Tradisional, dan Sumber Daya Genetik) di seluruh DIY.</p>
-      <a class="flow-link" href="/data/peta-sebaran">Jelajahi Peta Sebaran &rarr;</a>
+    <article class="editorial-strip-step">
+      <span class="editorial-strip-num">FUNGSI 04</span>
+      <h3>Pelindungan &amp; Data KIK</h3>
+      <p>Inventarisasi, pendokumentasian, dan pemetaan Kekayaan Intelektual Komunal di lima kabupaten/kota se-DIY.</p>
+      <a class="flow-link" href="/data/peta-sebaran" style="margin-top:auto">Peta Sebaran &rarr;</a>
     </article>
   </div>
 </section>`,
@@ -426,45 +449,59 @@ export function getSubpageMainHtml(key: SubpageKey): {
     <h2 class="section-title">Edukasi KI dan agenda kegiatan BPKI DIY.</h2>
     <p class="section-sub">Artikel edukasi Kekayaan Intelektual (Merek, Hak Cipta, Paten) serta pengumuman agenda sosialisasi dan fasilitasi UKM.</p>
   </div>
-  <div class="flow-grid two" style="margin-bottom:22px">
+  <div class="flow-grid two" style="margin-bottom:24px">
     <article class="flow-card featured" id="berita-edukasi">
-      <span class="flow-index">ARTIKEL EDUKASI · KI</span>
-      <h3>Merek, Hak Cipta, dan Paten untuk UKM</h3>
-      <p>Materi pengantar tentang fungsi perlindungan hukum Kekayaan Intelektual, perbedaan Merek, Hak Cipta, Paten/Paten Sederhana, Desain Industri, dan langkah awal menyiapkan pengajuan.</p>
+      <span class="flow-index">RUBRIK EDUKASI KI</span>
+      <h3>Mengenal Merek, Hak Cipta, Paten, dan Desain Industri</h3>
+      <p>Pengantar praktis mengenai bentuk pelindungan hukum Kekayaan Intelektual bagi pelaku usaha serta dokumen awal yang perlu disiapkan sebelum pengajuan.</p>
       <div class="pergub-meta" style="margin:8px 0 4px">
-        <span><strong>Tag:</strong> #Merek #HakCipta #Paten</span>
+        <span><strong>Klasifikasi:</strong> Merek · Hak Cipta · Paten · Desain Industri</span>
       </div>
-      <a class="flow-link" href="/pendaftaran/alur">Pelajari Alur Permohonan &rarr;</a>
+      <a class="flow-link" href="/pendaftaran/alur">Alur Permohonan &rarr;</a>
     </article>
     <article class="flow-card" id="berita-agenda">
-      <span class="flow-index">PENGUMUMAN · AGENDA</span>
-      <h3>Agenda Sosialisasi &amp; Pendampingan</h3>
-      <p>Pengumuman jadwal sosialisasi keliling kabupaten/kota se-DIY, klinik konsultasi KI, dan pendampingan pendaftaran massal bagi pelaku ekraf dan komunitas budaya.</p>
+      <span class="flow-index">AGENDA KEGIATAN</span>
+      <h3>Sosialisasi Wilayah &amp; Klinik Konsultasi KI</h3>
+      <p>Informasi jadwal sosialisasi di kabupaten/kota se-DIY, bimbingan teknis pengemasan dan merek, serta pendampingan pemberkasan bagi pelaku UKM.</p>
       <div class="pergub-meta" style="margin:8px 0 4px">
-        <span><strong>Tag:</strong> #AgendaSosialisasi #BIMTEK</span>
+        <span><strong>Program:</strong> Sosialisasi Daerah &amp; BIMTEK</span>
       </div>
-      <a class="flow-link" href="/informasi/bimtek">Lihat Kalender BIMTEK &rarr;</a>
+      <a class="flow-link" href="/informasi/bimtek">Kalender BIMTEK &rarr;</a>
     </article>
   </div>
-  <div class="flow-grid three">
-    <article class="flow-card" id="berita-galeri">
-      <span class="flow-index">GALERI DOKUMENTASI</span>
-      <h3>Foto &amp; Video Kegiatan</h3>
-      <p>Dokumentasi kegiatan fasilitasi UKM, pameran Co-Branding, dan sosialisasi KI di seluruh wilayah DIY.</p>
-      <a class="flow-link" href="/informasi/galeri">Buka Galeri Foto &amp; Video &rarr;</a>
-    </article>
-    <article class="flow-card" id="berita-dokumen">
-      <span class="flow-index">DOKUMEN PUBLIK</span>
-      <h3>Regulasi &amp; User Manual</h3>
-      <p>Unduh kumpulan regulasi daerah dan nasional terkait KI serta User Manual penggunaan layanan JOGJA IP.</p>
-      <a class="flow-link" href="/informasi/regulasi">Buka Regulasi &amp; Panduan &rarr;</a>
-    </article>
-    <article class="flow-card" id="berita-faq">
-      <span class="flow-index">BANTUAN CEPAT</span>
-      <h3>Pertanyaan Umum (FAQ)</h3>
-      <p>Jawaban ringkas seputar pendaftaran tanpa login, kode referensi penelusuran, dan program Co-Branding.</p>
-      <a class="flow-link" href="/informasi/faq">Baca FAQ Layanan &rarr;</a>
-    </article>
+  <div class="editorial-directory">
+    <a class="editorial-dir-item" id="berita-galeri" href="/informasi/galeri">
+      <div class="editorial-dir-copy">
+        <span class="editorial-dir-num">01 · ARSIP VISUAL</span>
+        <h3>Galeri Foto &amp; Video Kegiatan</h3>
+        <p>Dokumentasi kegiatan fasilitasi UKM, pameran produk Co-Branding, dan sosialisasi KI di wilayah DIY.</p>
+      </div>
+      <span class="editorial-dir-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+    <a class="editorial-dir-item" id="berita-dokumen" href="/informasi/regulasi">
+      <div class="editorial-dir-copy">
+        <span class="editorial-dir-num">02 · PUSTAKA REGULASI</span>
+        <h3>Regulasi &amp; Panduan Pengguna</h3>
+        <p>Kumpulan peraturan daerah, peraturan nasional Kekayaan Intelektual, serta panduan penggunaan portal JOGJA IP.</p>
+      </div>
+      <span class="editorial-dir-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+    <a class="editorial-dir-item" id="berita-faq" href="/informasi/faq">
+      <div class="editorial-dir-copy">
+        <span class="editorial-dir-num">03 · TANYA JAWAB</span>
+        <h3>Pertanyaan yang Sering Diajukan (FAQ)</h3>
+        <p>Penjelasan ringkas mengenai pengajuan tanpa akun, pelacakan kode referensi, dan ketentuan lisensi Co-Branding.</p>
+      </div>
+      <span class="editorial-dir-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+    <a class="editorial-dir-item" href="/ruang-takon">
+      <div class="editorial-dir-copy">
+        <span class="editorial-dir-num">04 · KONSULTASI</span>
+        <h3>Tanya Petugas di Ruang TAKON</h3>
+        <p>Ajukan pertanyaan langsung kepada petugas BPKI DIY apabila membutuhkan arahan spesifik atas karya atau merek Anda.</p>
+      </div>
+      <span class="editorial-dir-arrow" aria-hidden="true">&rarr;</span>
+    </a>
   </div>
 </section>`,
       };
@@ -1072,31 +1109,31 @@ export function getSubpageMainHtml(key: SubpageKey): {
     <p class="section-sub">Panduan lengkap alur pengajuan layanan Rekomendasi KI, Fasilitasi HKI, dan Jogja Co-Branding di BPKI DIY.</p>
   </div>
 
-  <div class="flow-grid five" style="margin-bottom:26px">
-    <article class="flow-card">
-      <span class="flow-index">TAHAP 01</span>
-      <h3>Akses Kanal</h3>
-      <p>Pemohon mengakses portal layanan JOGJA IP dan memilih jenis layanan (Rekomendasi KI, HKI, atau Co-Branding).</p>
+  <div class="editorial-strip five" style="margin-bottom:26px">
+    <article class="editorial-strip-step">
+      <span class="editorial-strip-num">TAHAP 01</span>
+      <h3>Pemilihan Kanal</h3>
+      <p>Pemohon memilih jenis layanan pada portal JOGJA IP: Rekomendasi KI, Fasilitasi HKI, atau Lisensi Co-Branding.</p>
     </article>
-    <article class="flow-card">
-      <span class="flow-index">TAHAP 02</span>
-      <h3>Verifikasi Awal</h3>
-      <p>Petugas memeriksa kelengkapan identitas, kesesuaian domisili DIY, serta penelusuran awal pangkalan data KI.</p>
+    <article class="editorial-strip-step">
+      <span class="editorial-strip-num">TAHAP 02</span>
+      <h3>Penelusuran Awal</h3>
+      <p>Pemeriksaan kesesuaian domisili DIY, klasifikasi objek KI, serta pengecekan kemiripan pada pangkalan data KI.</p>
     </article>
-    <article class="flow-card featured">
-      <span class="flow-index">TAHAP 03</span>
-      <h3>Unggah Dokumen</h3>
-      <p>Pemohon mengisi formulir dan mengunggah seluruh dokumen persyaratan wajib dalam format PDF/JPG/PNG.</p>
+    <article class="editorial-strip-step">
+      <span class="editorial-strip-num">TAHAP 03</span>
+      <h3>Pengajuan Berkas</h3>
+      <p>Pengisian formulir permohonan daring dan pengunggahan dokumen persyaratan dalam format PDF, JPG, atau PNG.</p>
     </article>
-    <article class="flow-card">
-      <span class="flow-index">TAHAP 04</span>
-      <h3>Pemantauan Verifikasi</h3>
-      <p>Pemohon memantau status verifikasi berkas dan catatan petugas secara real-time menggunakan kode referensi di Penelusuran.</p>
+    <article class="editorial-strip-step">
+      <span class="editorial-strip-num">TAHAP 04</span>
+      <h3>Verifikasi Petugas</h3>
+      <p>Pemeriksaan kelengkapan administrasi dan substansi berkas; perkembangan dapat dipantau melalui kode referensi.</p>
     </article>
-    <article class="flow-card">
-      <span class="flow-index">TAHAP 05</span>
-      <h3>Penerbitan Rekomendasi</h3>
-      <p>Setelah berkas dinyatakan lengkap, BPKI DIY menerbitkan Surat Rekomendasi KI atau persetujuan lisensi Co-Branding.</p>
+    <article class="editorial-strip-step">
+      <span class="editorial-strip-num">TAHAP 05</span>
+      <h3>Penerbitan Dokumen</h3>
+      <p>Penerbitan Surat Rekomendasi KI, fasilitasi pendaftaran DJKI, atau persetujuan hak penggunaan logo Co-Branding.</p>
     </article>
   </div>
 

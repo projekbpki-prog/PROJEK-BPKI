@@ -35,6 +35,7 @@
   if (nav) {
     const drops = $$('details.nav-drop', nav);
     const closeTimers = new WeakMap();
+    const activeDropTimerIds = new Set();
     const isDesktop = () => window.matchMedia('(min-width: 1081px)').matches;
     const closeAllDrops = (except = null) => {
       drops.forEach((d) => {
@@ -48,6 +49,7 @@
         const t = closeTimers.get(drop);
         if (t) {
           clearTimeout(t);
+          activeDropTimerIds.delete(t);
           closeTimers.delete(drop);
         }
         closeAllDrops(drop);
@@ -57,8 +59,10 @@
         if (!isDesktop()) return;
         const t = setTimeout(() => {
           drop.open = false;
+          activeDropTimerIds.delete(t);
           closeTimers.delete(drop);
         }, 140);
+        activeDropTimerIds.add(t);
         closeTimers.set(drop, t);
       });
       summary?.addEventListener('click', (e) => {
@@ -92,15 +96,28 @@
     cleanupCallbacks.push(() => {
       document.removeEventListener('click', onDocClick);
       document.removeEventListener('keydown', onDocKeydown);
+      activeDropTimerIds.forEach((id) => clearTimeout(id));
+      activeDropTimerIds.clear();
     });
   }
   const toast = $('#toast');
+  let toastTimer = null;
   function showToast(msg) {
     if (!toast) return;
+    if (toastTimer) clearTimeout(toastTimer);
     toast.textContent = msg;
     toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 4200);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+      toastTimer = null;
+    }, 4200);
   }
+  cleanupCallbacks.push(() => {
+    if (toastTimer) {
+      clearTimeout(toastTimer);
+      toastTimer = null;
+    }
+  });
   const loginModal = $('#loginModal'),
     loginForm = $('#loginForm'),
     adminDashboard = $('#adminDashboard'),
@@ -877,7 +894,19 @@
     });
     let mapInstance = null;
     let resizeHandler = null;
+    let activeHideTimer = null;
+    let flyPopupTimer = null;
+    let mapDisposed = false;
     window.jogjaIpDestroyMap = () => {
+      mapDisposed = true;
+      if (activeHideTimer) {
+        clearTimeout(activeHideTimer);
+        activeHideTimer = null;
+      }
+      if (flyPopupTimer) {
+        clearTimeout(flyPopupTimer);
+        flyPopupTimer = null;
+      }
       if (resizeHandler) {
         window.removeEventListener('resize', resizeHandler);
         resizeHandler = null;
@@ -891,7 +920,7 @@
     };
     import('https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs')
       .then((maplibregl) => {
-        if (!document.body.contains(kikMapEl)) return;
+        if (mapDisposed || !document.body.contains(kikMapEl)) return;
         const defaultMapStyle = 'https://tiles.openfreemap.org/styles/liberty';
         const satelliteMapStyle = {
           version: 8,
@@ -964,11 +993,10 @@
         });
 
         let activePopup = null;
-        let hideTimer = null;
         const cancelHide = () => {
-          if (hideTimer) {
-            clearTimeout(hideTimer);
-            hideTimer = null;
+          if (activeHideTimer) {
+            clearTimeout(activeHideTimer);
+            activeHideTimer = null;
           }
         };
         const hideActivePopup = (immediate = false) => {
@@ -982,17 +1010,18 @@
             return;
           }
           el.classList.remove('is-visible');
-          hideTimer = setTimeout(() => {
+          activeHideTimer = setTimeout(() => {
             popupToClose.remove();
             if (activePopup === popupToClose) activePopup = null;
-            hideTimer = null;
+            activeHideTimer = null;
           }, 220);
         };
         const scheduleHide = () => {
           cancelHide();
-          hideTimer = setTimeout(() => hideActivePopup(false), 160);
+          activeHideTimer = setTimeout(() => hideActivePopup(false), 160);
         };
         const showRegionPopup = (r) => {
+          if (mapDisposed || !mapInstance) return;
           cancelHide();
           if (activePopup) activePopup.remove();
           const point = map.project([r.lng, r.lat]);
@@ -1063,36 +1092,50 @@
 
         const regionSelect = $('#kikRegion');
         regionSelect?.addEventListener('change', () => {
+          if (mapDisposed || !mapInstance) return;
+          if (flyPopupTimer) {
+            clearTimeout(flyPopupTimer);
+            flyPopupTimer = null;
+          }
           const view = regionViews[regionSelect.value] || diyView;
           map.flyTo({ center: view.center, zoom: view.zoom, duration: 900, essential: true });
           const selected = diyRegions.find((r) => r.name === regionSelect.value);
           if (selected) {
-            setTimeout(() => showRegionPopup(selected), 450);
+            flyPopupTimer = setTimeout(() => {
+              flyPopupTimer = null;
+              showRegionPopup(selected);
+            }, 450);
           } else {
             hideActivePopup(false);
           }
         });
-        resizeHandler = () => map.resize();
+        resizeHandler = () => {
+          if (!mapDisposed && mapInstance) map.resize();
+        };
         window.addEventListener('resize', resizeHandler);
       })
       .catch((error) => {
+        if (mapDisposed) return;
         console.error('Map failed to load', error);
         kikMapEl.innerHTML =
           '<div class="map-fallback"><strong>Peta tidak dapat dimuat.</strong><span>Periksa koneksi internet, atau buka wilayah DIY di Google Maps.</span><a href="https://www.google.com/maps/search/?api=1&query=Daerah+Istimewa+Yogyakarta" target="_blank" rel="noopener">Buka Google Maps</a></div>';
       });
   }
+  // Toggle the short explanation attached to each Jogja Co-Branding logo.
+  const cobrandButtons = $$('.cobrand-logo-button');
+  cobrandButtons.forEach((button) =>
+    button.addEventListener('click', () => {
+      const panelId = button.getAttribute('aria-controls');
+      const panel = panelId ? document.getElementById(panelId) : null;
+      const opening = button.getAttribute('aria-expanded') !== 'true';
+      cobrandButtons.forEach((other) => {
+        other.setAttribute('aria-expanded', 'false');
+        const otherId = other.getAttribute('aria-controls');
+        const otherPanel = otherId ? document.getElementById(otherId) : null;
+        if (otherPanel) otherPanel.hidden = true;
+      });
+      button.setAttribute('aria-expanded', String(opening));
+      if (panel) panel.hidden = !opening;
+    }),
+  );
 })();
-// Toggle the short explanation attached to each Jogja Co-Branding logo.
-document.querySelectorAll('.cobrand-logo-button').forEach((button) =>
-  button.addEventListener('click', () => {
-    const panel = document.getElementById(button.getAttribute('aria-controls'));
-    const opening = button.getAttribute('aria-expanded') !== 'true';
-    document.querySelectorAll('.cobrand-logo-button').forEach((other) => {
-      other.setAttribute('aria-expanded', 'false');
-      const otherPanel = document.getElementById(other.getAttribute('aria-controls'));
-      if (otherPanel) otherPanel.hidden = true;
-    });
-    button.setAttribute('aria-expanded', String(opening));
-    if (panel) panel.hidden = !opening;
-  }),
-);

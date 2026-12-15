@@ -105,13 +105,19 @@ function syncNavbarActiveState(root: HTMLElement, pathname: string) {
   });
 }
 
+let toastHideTimer: number | undefined;
+
 /** Show a transient message using the legacy toast element. */
 function showToast(message: string) {
   const toast = document.querySelector<HTMLElement>('#toast');
   if (!toast) return;
+  if (toastHideTimer !== undefined) window.clearTimeout(toastHideTimer);
   toast.textContent = message;
   toast.classList.add('show');
-  window.setTimeout(() => toast.classList.remove('show'), 4200);
+  toastHideTimer = window.setTimeout(() => {
+    toast.classList.remove('show');
+    toastHideTimer = undefined;
+  }, 4200);
 }
 
 function escapeHtml(value: string) {
@@ -180,13 +186,45 @@ export function LegacyPage({
     mainEl?.classList.remove('is-exiting');
     syncNavbarActiveState(page, pathname);
 
-    // Staggered entrance for above-the-fold elements & IntersectionObserver for below-the-fold
+    // Staggered entrance for above-the-fold elements, IntersectionObserver for below-the-fold,
+    // and smooth count-up for numeric statistics
     let revealObserver: IntersectionObserver | null = null;
+    let counterObserver: IntersectionObserver | null = null;
+    let revealFallbackTimer: number | undefined;
+    const activeRafIds = new Set<number>();
+
+    const animateCounter = (el: HTMLElement) => {
+      if (el.dataset.counted === 'true') return;
+      const rawText = (el.textContent ?? '').trim();
+      if (!/^\d[\d.]*$/.test(rawText)) return;
+      const targetValue = Number(rawText.replace(/\./g, ''));
+      if (!Number.isFinite(targetValue) || targetValue <= 0) return;
+
+      el.dataset.counted = 'true';
+      const durationMs = 760;
+      const startTime = performance.now();
+      const useThousandsSep = rawText.includes('.');
+
+      const tick = (now: number) => {
+        const progress = Math.min(1, (now - startTime) / durationMs);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(targetValue * eased);
+        el.textContent = useThousandsSep ? current.toLocaleString('id-ID') : String(current);
+        if (progress < 1) {
+          const id = window.requestAnimationFrame(tick);
+          activeRafIds.add(id);
+        }
+      };
+
+      const id = window.requestAnimationFrame(tick);
+      activeRafIds.add(id);
+    };
+
     const prefersReducedMotionInit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (mainEl && !prefersReducedMotionInit) {
       const revealTargets = Array.from(
         mainEl.querySelectorAll<HTMLElement>(
-          '.flow-heading, .service-card, .flow-card, .tile, .map-two-col, .pergub-card, .req-section, .org-chart-card, .org-unit-card, .cobrand-logo-card',
+          '.section-head, .flow-heading, .service-card, .flow-card, .diorama-card, .tile, .metric, .cta-box, .map-two-col, .pergub-card, .req-section, .org-chart-card, .org-unit-card, .cobrand-logo-card, .editorial-split, .editorial-strip, .editorial-ledger, .editorial-feed, .editorial-directory',
         ),
       );
       const foldLine = window.innerHeight * 0.94;
@@ -196,11 +234,15 @@ export function LegacyPage({
       revealTargets.forEach((el) => {
         const rect = el.getBoundingClientRect();
         if (rect.top < foldLine) {
-          const delay = Math.min(aboveIndex, 5) * 58;
+          const delay = Math.min(aboveIndex, 5) * 55;
           el.style.setProperty('--reveal-delay', `${delay}ms`);
           el.classList.add('reveal-stagger');
           aboveIndex += 1;
         } else {
+          const parent = el.parentElement;
+          const siblingIndex = parent ? Array.from(parent.children).indexOf(el) : 0;
+          const scrollDelay = Math.max(0, Math.min(siblingIndex, 4)) * 55;
+          el.style.setProperty('--reveal-delay', `${scrollDelay}ms`);
           el.classList.add('reveal-on-scroll');
           belowFold.push(el);
         }
@@ -216,11 +258,39 @@ export function LegacyPage({
               }
             });
           },
-          { rootMargin: '0px 0px -36px 0px', threshold: 0.08 },
+          { rootMargin: '0px 0px -36px 0px', threshold: 0.06 },
         );
         belowFold.forEach((el) => revealObserver?.observe(el));
+
+        // Safety fallback so elements never stay hidden if observer does not fire
+        revealFallbackTimer = window.setTimeout(() => {
+          belowFold.forEach((el) => {
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight * 1.15) {
+              el.classList.add('is-revealed');
+            }
+          });
+        }, 1200);
       } else {
         belowFold.forEach((el) => el.classList.add('is-revealed'));
+      }
+
+      const counterTargets = Array.from(
+        mainEl.querySelectorAll<HTMLElement>('.metric strong, .sebaran-summary-row strong'),
+      );
+      if (counterTargets.length > 0 && 'IntersectionObserver' in window) {
+        counterObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting && entry.target instanceof HTMLElement) {
+                animateCounter(entry.target);
+                counterObserver?.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.25 },
+        );
+        counterTargets.forEach((el) => counterObserver?.observe(el));
       }
     }
 
@@ -256,7 +326,12 @@ export function LegacyPage({
       const href = link.getAttribute('href');
       if (!href || href.startsWith('#')) return;
 
-      const destination = new URL(href, window.location.href);
+      let destination: URL;
+      try {
+        destination = new URL(href, window.location.href);
+      } catch {
+        return;
+      }
       if (
         destination.origin !== window.location.origin ||
         destination.pathname.startsWith('/legacy/')
@@ -498,6 +573,7 @@ export function LegacyPage({
         fetchAdminBimtekParticipants(),
         fetchAdminBimtekEvaluations(),
       ]);
+      if (disposed) return;
       adminEvents = events;
       adminKikEntries = kikEntries;
       adminBimtekParticipants = bimtekParticipants;
@@ -814,8 +890,11 @@ export function LegacyPage({
         loginFootnote.textContent = 'Autentikasi dilakukan melalui server JOGJA IP.';
 
       fetchBimtekEvents()
-        .then(renderPublicEvents)
+        .then((events) => {
+          if (!disposed) renderPublicEvents(events);
+        })
         .catch(() => {
+          if (disposed) return;
           const container = page.querySelector<HTMLElement>('#bimtek-kalender .flow-state');
           if (container)
             container.textContent =
@@ -825,6 +904,7 @@ export function LegacyPage({
       if (sessionStorage.getItem('jogjaIpAdminSession')) {
         fetchCurrentUser()
           .then(async (user) => {
+            if (disposed) return;
             if (user?.roles.includes(AUTHORITATIVE_ROLE)) {
               sessionStorage.setItem('jogjaIpAdminSession', JSON.stringify(user));
               await refreshAdminData();
@@ -834,6 +914,7 @@ export function LegacyPage({
             }
           })
           .catch(() => {
+            if (disposed) return;
             sessionStorage.removeItem('jogjaIpAdminSession');
             window.jogjaIpSetBackendData?.([], []);
             setConnectionState('Tidak dapat memuat data admin. Periksa koneksi server.', false);
@@ -867,7 +948,11 @@ export function LegacyPage({
     return () => {
       disposed = true;
       if (navTimer !== undefined) window.clearTimeout(navTimer);
+      if (revealFallbackTimer !== undefined) window.clearTimeout(revealFallbackTimer);
+      activeRafIds.forEach((id) => window.cancelAnimationFrame(id));
+      activeRafIds.clear();
       revealObserver?.disconnect();
+      counterObserver?.disconnect();
       window.jogjaIpCleanupApp?.();
       window.jogjaIpDestroyMap?.();
       script.onload = null;

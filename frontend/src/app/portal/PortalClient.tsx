@@ -76,11 +76,11 @@ export function PortalClient() {
   return (
     <section className="flow-section shell" id="portal-pemohon">
       <div className="flow-heading">
-        <span className="section-kicker">Dukungan · Portal Pemohon (User Area)</span>
-        <h2 className="section-title">Dashboard Layanan Pemohon &amp; UKM.</h2>
+        <span className="section-kicker">Dukungan · Portal Pemohon</span>
+        <h2 className="section-title">Ruang Layanan Pemohon &amp; Pelaku Usaha.</h2>
         <p className="section-sub">
-          Kelola profil UKM, pantau riwayat pengajuan, unduh dokumen rekomendasi/e-sertifikat, dan
-          baca notifikasi resmi dari petugas BPKI DIY.
+          Pantau riwayat permohonan, unduh surat rekomendasi atau e-sertifikat pelatihan, serta
+          periksa pemberitahuan berkala dari petugas BPKI DIY.
         </p>
       </div>
 
@@ -90,25 +90,25 @@ export function PortalClient() {
           <span className="pergub-badge">
             {authChecked
               ? user
-                ? 'SESI TERAUTENTIKASI'
-                : 'BELUM MASUK AKUN'
-              : 'MEMERIKSA SESI...'}
+                ? 'SESI AKTIF'
+                : 'MODE PRATINJAU PUBLIK'
+              : 'MEMERIKSA SESI'}
           </span>
           <h3>
             {user
               ? `Selamat datang, ${user.name}`
-              : 'Masuk untuk Mengakses Data Akun Pemohon Anda'}
+              : 'Masuk untuk Mengakses Berkas Permohonan Anda'}
           </h3>
           <p>
             {user
-              ? `Terhubung sebagai ${user.email}. Anda dapat memantau riwayat pengajuan, mengunduh dokumen resmi, dan melihat notifikasi admin.`
-              : 'Untuk melihat data permohonan pribadi dan mengunduh dokumen resmi, silakan masuk melalui halaman login bersama. Di bawah ini adalah pratinjau struktur Dashboard User Area.'}
+              ? `Terhubung sebagai ${user.email}. Anda dapat memantau riwayat permohonan, mengunduh dokumen resmi, dan membaca pemberitahuan petugas.`
+              : 'Silakan masuk menggunakan akun terdaftar untuk mengunduh dokumen resmi usaha Anda. Tampilan di bawah memperlihatkan struktur layanan pada akun pemohon.'}
           </p>
         </div>
         <div className="pergub-card-actions">
           {!user ? (
             <a className="btn btn-gold" href="/login">
-              Masuk ke Akun (/login)
+              Masuk Akun
             </a>
           ) : (
             <a className="btn btn-gold" href="/penelusuran">
@@ -116,7 +116,7 @@ export function PortalClient() {
             </a>
           )}
           <a className="flow-link" href="/pendaftaran/hki">
-            Ajukan Layanan Baru &rarr;
+            Ajukan Permohonan Baru &rarr;
           </a>
         </div>
       </article>
@@ -156,35 +156,35 @@ export function PortalClient() {
         <div className="flow-grid two" style={{ gap: 20 }}>
           <article className="flow-card">
             <span className="flow-index">IDENTITAS USAHA</span>
-            <h3>{user ? user.name : 'Contoh UKM: Roastery Lereng Merapi'}</h3>
+            <h3>{user ? user.name : 'Roastery Lereng Merapi (Ilustrasi Profil UKM)'}</h3>
             <div className="pergub-meta" style={{ marginTop: 8 }}>
               <span>
-                <strong>Email:</strong> {user ? user.email : 'umkm@jogjaip.example'}
+                <strong>Surel:</strong> {user ? user.email : 'kontak@roasterylerengmerapi.id'}
               </span>
               <span>
-                <strong>NIB:</strong> 0220102938475 (Contoh)
+                <strong>NIB:</strong> 0220102938475
               </span>
               <span>
                 <strong>Wilayah:</strong> Kabupaten Sleman, DIY
               </span>
               <span>
-                <strong>Status Lisensi:</strong> Jogja Mark (Berlaku 3 Tahun)
+                <strong>Lisensi Aktif:</strong> Jogja Mark (Masa Berlaku 3 Tahun)
               </span>
             </div>
           </article>
-          <article className="flow-card featured">
-            <span className="flow-index">AKSES CEPAT</span>
-            <h3>Layanan Pemohon Terintegrasi</h3>
+          <article className="flow-card">
+            <span className="flow-index">TINDAK LANJUT BERKALA</span>
+            <h3>Pelaporan &amp; Dokumen Pelatihan</h3>
             <p>
-              Lengkapi dokumen legalitas usaha Anda atau laporkan perkembangan berkala Co-Branding
-              setiap 6 bulan / 1 tahun.
+              Sampaikan laporan perkembangan usaha pemegang lisensi Co-Branding setiap 6 bulan atau
+              1 tahun, serta periksa kelulusan evaluasi BIMTEK.
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 12 }}>
               <a className="flow-action" href="/pendaftaran/cobranding">
                 Pelaporan Co-Branding
               </a>
               <a className="flow-link" href="/informasi/bimtek">
-                Cek E-Sertifikat BIMTEK &rarr;
+                Informasi E-Sertifikat BIMTEK &rarr;
               </a>
             </div>
           </article>
@@ -192,39 +192,43 @@ export function PortalClient() {
       )}
 
       {activeTab === 'riwayat' && (
-        <div className="flow-grid three">
+        <div className="editorial-ledger" role="region" aria-label="Riwayat pengajuan permohonan">
+          <div className="editorial-ledger-head" aria-hidden="true">
+            <span>Kode Referensi</span>
+            <span>Objek Permohonan &amp; Layanan</span>
+            <span>Tanggal &amp; Status</span>
+            <span>Dokumen Keluaran</span>
+          </div>
           {SAMPLE_SUBMISSIONS.map((sub) => (
-            <article key={sub.ref} className="flow-card">
-              <span className="flow-index">{sub.ref}</span>
-              <h3>{sub.title}</h3>
-              <p>{sub.service}</p>
-              <div className="pergub-meta" style={{ marginTop: 6 }}>
-                <span>
-                  <strong>Tanggal:</strong> {sub.date}
-                </span>
-                <span>
-                  <strong>Status:</strong> {sub.status}
-                </span>
+            <article key={sub.ref} className="editorial-ledger-row">
+              <div className="editorial-ledger-code">{sub.ref}</div>
+              <div className="editorial-ledger-main">
+                <h4>{sub.title}</h4>
+                <p>{sub.service}</p>
               </div>
-              <a
-                className="flow-link"
-                href={user ? '/penelusuran' : '/login'}
-                style={{ marginTop: 10 }}
-              >
-                {user ? `Unduh ${sub.docLabel}` : `Masuk untuk unduh ${sub.docLabel}`} &rarr;
-              </a>
+              <div className="editorial-ledger-meta">
+                <strong>{sub.status}</strong>
+                <small>{sub.date}</small>
+              </div>
+              <div className="editorial-ledger-meta">
+                <a className="flow-link" href={user ? '/penelusuran' : '/login'}>
+                  {user ? `Unduh ${sub.docLabel}` : 'Masuk untuk mengunduh'} &rarr;
+                </a>
+              </div>
             </article>
           ))}
         </div>
       )}
 
       {activeTab === 'notifikasi' && (
-        <div className="flow-grid three">
+        <div className="editorial-feed" role="region" aria-label="Pemberitahuan petugas BPKI DIY">
           {SAMPLE_NOTIFICATIONS.map((notif) => (
-            <article key={notif.title} className="flow-card">
-              <span className="flow-index">{notif.time.toUpperCase()}</span>
-              <h3>{notif.title}</h3>
-              <p>{notif.body}</p>
+            <article key={notif.title} className="editorial-feed-item">
+              <span className="editorial-feed-time">{notif.time}</span>
+              <div className="editorial-feed-body">
+                <h4>{notif.title}</h4>
+                <p>{notif.body}</p>
+              </div>
             </article>
           ))}
         </div>

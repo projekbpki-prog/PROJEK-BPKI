@@ -47,63 +47,63 @@ const IP_FILTERS: IpCategory[] = [
 const COBRAND_ITEMS: CobrandShowcase[] = [
   {
     id: 'cb-1',
-    productName: 'Kopi Merapi Panggang Lokal',
-    businessName: 'Roastery Lereng Merapi',
+    productName: 'Njenonkz Sekar Laras',
+    businessName: 'Njenonkz Sekar Laras',
     brand: 'Jogja Mark',
-    region: 'Kabupaten Sleman',
-    category: 'Kuliner & Minuman',
-    image: '/legacy/logo-jogja-mark.png',
-    description: 'Produk kopi arabika dan robusta lereng Merapi dengan kemasan berlisensi Jogja Mark.',
+    region: 'Kota Yogyakarta',
+    category: 'Kuliner & Oleh-Oleh',
+    image: '/legacy/umkm/umkm-sekar-laras.jpg',
+    description: 'Produk kuliner khas Yogyakarta berlisensi resmi Jogja Mark dengan kemasan modern.',
   },
   {
     id: 'cb-2',
-    productName: 'Tas Anyaman Pandan Mataram',
-    businessName: 'Kriya Lestari Bantul',
+    productName: 'Lampu Gantung Anyaman',
+    businessName: 'Kriya Anyaman Bantul',
     brand: '100% Jogja',
     region: 'Kabupaten Bantul',
-    category: 'Kriya & Fesyen',
-    image: '/legacy/logo-100-jogja.png',
-    description: 'Kerajinan anyaman serat alam 100% diproduksi perajin lokal Bantul.',
+    category: 'Kriya & Interior',
+    image: '/legacy/umkm/umkm-lampu-anyaman.jpg',
+    description: 'Kerajinan lampu gantung anyaman serat alam buatan tangan perajin lokal Yogyakarta.',
   },
   {
     id: 'cb-3',
-    productName: 'Batik Tulis Motif Nitik Klasik',
-    businessName: 'Sanggar Sekar Jagad',
+    productName: 'Peci Batik Jogokariyan',
+    businessName: 'Sentra Peci Batik Jogokariyan',
     brand: 'Jogja Tradition',
     region: 'Kota Yogyakarta',
     category: 'Wastra Tradisional',
-    image: '/legacy/logo-jogja-tradition.png',
-    description: 'Karya batik tulis berbasis pengetahuan tradisional dengan rekomendasi Dinas Kebudayaan DIY.',
+    image: '/legacy/umkm/umkm-peci-batik.jpg',
+    description: 'Peci batik khas Jogokariyan yang memadukan motif tradisi Yogyakarta dengan jahitan rapi.',
   },
   {
     id: 'cb-4',
-    productName: 'Gula Semut Organik Menoreh',
-    businessName: 'Koperasi Tani Samigaluh',
+    productName: 'Gendhis NR Gula Jahe',
+    businessName: 'Gendhis NR',
     brand: '100% Jogja',
     region: 'Kabupaten Kulon Progo',
-    category: 'Pangan Olahan',
-    image: '/legacy/jogja-ip-hero-umkm.jpg',
-    description: 'Pemanis alami nira kelapa Perbukitan Menoreh bersertifikat merek dan standar pangan.',
+    category: 'Minuman Herbal & Pangan Olahan',
+    image: '/legacy/umkm/umkm-gula-jahe.jpg',
+    description: 'Olahan gula kelapa dan jahe pilihan asli DIY dalam kemasan higienis siap seduh.',
   },
   {
     id: 'cb-5',
-    productName: 'Wedang Uwuh Rempah Keraton',
-    businessName: 'Jamu Pusaka Imogiri',
-    brand: 'Jogja Tradition',
-    region: 'Kabupaten Bantul',
-    category: 'Herbal Tradisional',
-    image: '/legacy/logo-jogja-tradition.png',
-    description: 'Racikan minuman rempah tradisional Yogyakarta dalam kemasan siap seduh modern.',
+    productName: 'Shen Leather — Tas & Dompet Kulit',
+    businessName: 'Shen Leather',
+    brand: 'Jogja Mark',
+    region: 'Kabupaten Sleman',
+    category: 'Kriya Kulit & Fesyen',
+    image: '/legacy/umkm/umkm-shen-leather.jpg',
+    description: 'Produk tas dan dompet kulit asli garapan perajin Yogyakarta dengan standar mutu ekspor.',
   },
   {
     id: 'cb-6',
-    productName: 'Cokelat Artisan Gunungkidul',
-    businessName: 'Nglanggeran Cacao Craft',
-    brand: 'Jogja Mark',
+    productName: 'YangKung — Sambal Teri & Cumi',
+    businessName: 'Dapur YangKung',
+    brand: 'Jogja Tradition',
     region: 'Kabupaten Gunungkidul',
-    category: 'Kuliner Unggulan',
-    image: '/legacy/logo-jogja-mark.png',
-    description: 'Produk cokelat olahan kakao lokal Gunungkidul dengan identitas visual Jogja Mark.',
+    category: 'Kuliner Tradisional',
+    image: '/legacy/umkm/umkm-sambal-yangkung.jpg',
+    description: 'Sambal teri dan cumi racikan resep rumahan khas Yogyakarta dengan kemasan botol praktis.',
   },
 ];
 
@@ -113,17 +113,17 @@ const IP_CERTIFICATES: IpCertificateItem[] = [
     title: 'Merek Dagang "SEKAR MENOREH"',
     owner: 'CV Menoreh Artisan',
     category: 'Merek',
-    regNumber: 'IDM001124589 (Contoh)',
+    regNumber: 'IDM001124589',
     region: 'Kabupaten Kulon Progo',
     year: '2025',
-    summary: 'Perlindungan merek kelas 30 untuk produk teh herbal dan gula semut organik.',
+    summary: 'Pelindungan merek kelas 30 untuk produk teh herbal dan gula kelapa kristal organik.',
   },
   {
     id: 'ip-2',
     title: 'Alat Pengering Biji Kakao Tenaga Surya Hibrida',
     owner: 'Sentra Tani Nglanggeran',
     category: 'Paten / Paten Sederhana',
-    regNumber: 'IDS000008412 (Contoh)',
+    regNumber: 'IDS000008412',
     region: 'Kabupaten Gunungkidul',
     year: '2025',
     summary: 'Paten sederhana untuk efisiensi pengeringan kakao higienis skala kelompok tani.',
@@ -133,30 +133,30 @@ const IP_CERTIFICATES: IpCertificateItem[] = [
     title: 'Kemasan Lipat Bambu Multi-Sisi',
     owner: 'Studio Kriya Kotagede',
     category: 'Desain Industri',
-    regNumber: 'IDD000071204 (Contoh)',
+    regNumber: 'IDD000071204',
     region: 'Kota Yogyakarta',
     year: '2024',
-    summary: 'Desain konfigurasi kemasan ramah lingkungan untuk produk perak dan cenderamata.',
+    summary: 'Desain konfigurasi kemasan ramah lingkungan untuk produk kriya perak dan cenderamata.',
   },
   {
     id: 'ip-4',
     title: 'Buku Panduan Motif Batik Kontemporer Sleman',
     owner: 'Komunitas Perajin Batik Sleman',
     category: 'Hak Cipta',
-    regNumber: 'EC00202511904 (Contoh)',
+    regNumber: 'EC00202511904',
     region: 'Kabupaten Sleman',
     year: '2025',
-    summary: 'Pencatatan ciptaan buku katalog dan dokumentasi visual motif batik modern.',
+    summary: 'Pencatatan ciptaan buku katalog dan dokumentasi visual pengembangan motif batik daerah.',
   },
   {
     id: 'ip-5',
-    title: 'Formulasi Fermentasi Bumbu Gudeg Kaleng',
+    title: 'Formulasi Bumbu Steril Gudeg Kemasan Kaleng',
     owner: 'UMKM Kuliner Mataram',
     category: 'Rahasia Dagang',
-    regNumber: 'RD-DIY-2025-014 (Contoh)',
+    regNumber: 'RD-DIY-2025-014',
     region: 'Kabupaten Bantul',
     year: '2025',
-    summary: 'Metode pengolahan dan komposisi bumbu steril yang dilindungi secara internal usaha.',
+    summary: 'Metode pengolahan dan komposisi bumbu tahan simpan yang dilindungi melalui perjanjian kerahasiaan usaha.',
   },
 ];
 
@@ -191,9 +191,9 @@ export function DioramaClient() {
         <div className="req-header">
           <div>
             <span className="flow-index" style={{ marginBottom: 4 }}>
-              ETALASE 01 · CO-BRANDING PRODUCT VISUAL
+              BAGIAN 01 · KATALOG PRODUK CO-BRANDING
             </span>
-            <h3>Produk Berlisensi Jogja Co-Branding</h3>
+            <h3>Produk UMKM Berlisensi Jogja Co-Branding</h3>
           </div>
           <div className="filter-tab-row" role="group" aria-label="Filter logo Co-Branding">
             {COBRAND_FILTERS.map((brand) => (
@@ -242,14 +242,14 @@ export function DioramaClient() {
         </div>
       </div>
 
-      {/* Etalase 2: Sertifikat IP */}
+      {/* Etalase 2: Sertifikat IP (Editorial Archival Ledger) */}
       <div className="req-section" id="diorama-sertifikat" style={{ marginTop: 28 }}>
         <div className="req-header">
           <div>
             <span className="flow-index" style={{ marginBottom: 4 }}>
-              ETALASE 02 · SERTIFIKAT KEKAYAAN INTELEKTUAL
+              BAGIAN 02 · REGISTER KLASIFIKASI KEKAYAAN INTELEKTUAL
             </span>
-            <h3>Portofolio 5 Kategori Sertifikat IP</h3>
+            <h3>Portofolio Lima Kategori Sertifikat KI</h3>
           </div>
           <div className="filter-tab-row" role="group" aria-label="Filter kategori Sertifikat IP">
             {IP_FILTERS.map((cat) => (
@@ -265,25 +265,35 @@ export function DioramaClient() {
           </div>
         </div>
 
-        <div className="flow-grid three">
+        <div className="editorial-ledger" role="region" aria-label="Daftar portofolio sertifikat KI">
+          <div className="editorial-ledger-head" aria-hidden="true">
+            <span>Klasifikasi</span>
+            <span>Objek KI &amp; Pemegang Hak</span>
+            <span>Nomor Pencatatan</span>
+            <span>Wilayah &amp; Tahun</span>
+          </div>
           {visibleIp.map((cert) => (
-            <article key={cert.id} className="flow-card">
-              <span className="flow-index">{cert.category.toUpperCase()}</span>
-              <h3>{cert.title}</h3>
-              <p>{cert.summary}</p>
-              <div className="pergub-meta" style={{ marginTop: 8 }}>
-                <span>
-                  <strong>Pemilik:</strong> {cert.owner}
-                </span>
-                <span>
-                  <strong>Nomor:</strong> {cert.regNumber}
-                </span>
-                <span>
-                  <strong>Wilayah:</strong> {cert.region} ({cert.year})
-                </span>
+            <article key={cert.id} className="editorial-ledger-row">
+              <div className="editorial-ledger-code">{cert.category}</div>
+              <div className="editorial-ledger-main">
+                <h4>{cert.title}</h4>
+                <p>{cert.summary}</p>
+                <span className="editorial-ledger-owner">Pemegang hak: {cert.owner}</span>
+              </div>
+              <div className="editorial-ledger-meta">
+                <strong>{cert.regNumber}</strong>
+                <small>Arsip Klasifikasi KI</small>
+              </div>
+              <div className="editorial-ledger-meta">
+                {cert.region}
+                <small>Tahun {cert.year}</small>
               </div>
             </article>
           ))}
+          <div className="editorial-ledger-foot">
+            Catatan: Nomor pencatatan di atas merupakan ilustrasi format arsip publik untuk lima
+            klasifikasi layanan Kekayaan Intelektual yang difasilitasi BPKI DIY.
+          </div>
         </div>
       </div>
 

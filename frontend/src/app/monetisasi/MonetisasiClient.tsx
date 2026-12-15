@@ -96,58 +96,58 @@ export function MonetisasiClient() {
   return (
     <section className="flow-section shell" id="monetisasi-page">
       <div className="flow-heading">
-        <span className="section-kicker">Monetisasi · UKM Ekonomi Kreatif</span>
-        <h2 className="section-title">Akselerasi Nilai Ekonomi Kekayaan Intelektual.</h2>
+        <span className="section-kicker">Monetisasi · Pengembangan Usaha</span>
+        <h2 className="section-title">Penguatan Nilai Ekonomi Kekayaan Intelektual.</h2>
         <p className="section-sub">
-          Empat pilar pendampingan BPKI DIY untuk mengubah aset Kekayaan Intelektual dan produk
-          Co-Branding menjadi pertumbuhan bisnis yang berkelanjutan.
+          Empat skema pendampingan BPKI Dinas Pariwisata DIY bagi pelaku UKM pemilik sertifikat HKI
+          dan lisensi Jogja Co-Branding agar karya terlindungi sekaligus berkembang secara komersial.
         </p>
       </div>
 
-      {/* Pilar 1: Inkubasi */}
+      {/* Pilar 1: Inkubasi (Connected Architectural Strip) */}
       <div className="req-section" id="pilar-inkubasi">
         <div className="req-header">
           <div>
             <span className="flow-index" style={{ marginBottom: 4 }}>
-              PILAR 01 · INKUBASI BISNIS KI
+              PILAR 01 · INKUBASI USAHA BERBASIS KI
             </span>
-            <h3>4 Fokus Pendampingan Inkubasi</h3>
+            <h3>Empat Tahap Pendampingan Inkubasi</h3>
           </div>
           <a className="flow-link" href="/ruang-takon">
-            Daftar Konsultasi Inkubasi &rarr;
+            Konsultasi Program Inkubasi &rarr;
           </a>
         </div>
-        <div className="flow-grid four">
-          <article className="flow-card">
-            <span className="flow-index">01 · VALIDASI</span>
-            <h3>Validasi Nilai &amp; Model Pendapatan</h3>
+        <div className="editorial-strip four">
+          <article className="editorial-strip-step">
+            <span className="editorial-strip-num">01 · VALIDASI</span>
+            <h4>Pemetaan Nilai &amp; Model Usaha</h4>
             <p>
-              Pemetaan proposisi nilai produk berbasis KI, segmen pelanggan, serta strategi aliran
-              pendapatan yang berkelanjutan.
+              Penajaman keunggulan produk berbasis KI, sasaran pasar, serta sumber pendapatan usaha
+              yang berkelanjutan.
             </p>
           </article>
-          <article className="flow-card">
-            <span className="flow-index">02 · KEUANGAN</span>
-            <h3>Struktur Biaya, Harga &amp; Unit Economics</h3>
+          <article className="editorial-strip-step">
+            <span className="editorial-strip-num">02 · KEUANGAN</span>
+            <h4>Struktur Biaya &amp; Penetapan Harga</h4>
             <p>
-              Perhitungan HPP, penetapan harga jual kompetitif, margin keuntungan, dan proyeksi titik
-              impas usaha kreatif.
+              Perhitungan harga pokok produksi, penentuan harga jual yang sehat, margin usaha, dan
+              proyeksi titik impas.
             </p>
           </article>
-          <article className="flow-card featured">
-            <span className="flow-index">03 · BRANDING &amp; KI</span>
-            <h3>Pengemasan, Pemasaran &amp; Proteksi KI</h3>
+          <article className="editorial-strip-step">
+            <span className="editorial-strip-num">03 · JENAMA &amp; KI</span>
+            <h4>Standar Kemasan &amp; Pelindungan KI</h4>
             <p>
-              Peningkatan standar kemasan, narasi jenama, pemasaran digital, serta pengamanan Merek
-              dan Desain Industri.
+              Penyempurnaan desain kemasan, identitas visual jenama, serta pengamanan Merek dan
+              Desain Industri.
             </p>
           </article>
-          <article className="flow-card">
-            <span className="flow-index">04 · EKSPANSI</span>
-            <h3>Aspek Pasar, Kontrak &amp; Ekspansi</h3>
+          <article className="editorial-strip-step">
+            <span className="editorial-strip-num">04 · PEMASARAN</span>
+            <h4>Kemitraan Ritel &amp; Perluasan Pasar</h4>
             <p>
-              Penyusunan perjanjian kemitraan, kesiapan ritel modern, serta perluasan jaringan pasar
-              regional hingga ekspor.
+              Penyusunan perjanjian kerja sama dagang, kurasi ritel modern, serta kesiapan pameran
+              lintas daerah.
             </p>
           </article>
         </div>
@@ -229,7 +229,7 @@ export function MonetisasiClient() {
           </a>
         </article>
 
-        <article className="flow-card featured" id="pilar-lisensi">
+        <article className="flow-card" id="pilar-lisensi">
           <span className="flow-index">PILAR 04 · HAK PENGGUNAAN KARYA</span>
           <h3>Pendampingan Skema Lisensi &amp; Royalti</h3>
           <p>
