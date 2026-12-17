@@ -1,6 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
+import * as Dialog from '@radix-ui/react-dialog';
+import { X } from 'lucide-react';
+import { ActionIcon } from '@/components/ActionIcon';
 
 type CobrandBrand = 'Semua' | 'Jogja Mark' | '100% Jogja' | 'Jogja Tradition';
 type IpCategory =
@@ -163,7 +167,7 @@ const IP_CERTIFICATES: IpCertificateItem[] = [
 export function DioramaClient() {
   const [brandFilter, setBrandFilter] = useState<CobrandBrand>('Semua');
   const [ipFilter, setIpFilter] = useState<IpCategory>('Semua');
-  const [selectedTitle, setSelectedTitle] = useState<string | null>(null);
+  const [selectedItem, setSelectedItem] = useState<CobrandShowcase | null>(null);
 
   const visibleCobrand =
     brandFilter === 'Semua'
@@ -213,7 +217,13 @@ export function DioramaClient() {
           {visibleCobrand.map((item) => (
             <article key={item.id} className="flow-card diorama-card">
               <div className="diorama-thumb">
-                <img src={item.image} alt={item.productName} />
+                <Image
+                  src={item.image}
+                  alt={item.productName}
+                  width={720}
+                  height={480}
+                  sizes="(max-width: 720px) 100vw, (max-width: 1100px) 50vw, 33vw"
+                />
               </div>
               <span className="flow-index">{item.brand.toUpperCase()}</span>
               <h3>{item.productName}</h3>
@@ -229,13 +239,9 @@ export function DioramaClient() {
               <button
                 type="button"
                 className="flow-link diorama-detail-btn"
-                onClick={() =>
-                  setSelectedTitle(
-                    selectedTitle === item.id ? null : `${item.productName} — ${item.brand} (${item.businessName}, ${item.region})`,
-                  )
-                }
+                onClick={() => setSelectedItem(item)}
               >
-                Lihat ringkasan etalase &rarr;
+                Lihat ringkasan etalase <ActionIcon name="guide" />
               </button>
             </article>
           ))}
@@ -274,17 +280,19 @@ export function DioramaClient() {
           </div>
           {visibleIp.map((cert) => (
             <article key={cert.id} className="editorial-ledger-row">
-              <div className="editorial-ledger-code">{cert.category}</div>
-              <div className="editorial-ledger-main">
+              <div className="editorial-ledger-code" data-label="Klasifikasi">
+                {cert.category}
+              </div>
+              <div className="editorial-ledger-main" data-label="Objek KI & Pemegang Hak">
                 <h4>{cert.title}</h4>
                 <p>{cert.summary}</p>
                 <span className="editorial-ledger-owner">Pemegang hak: {cert.owner}</span>
               </div>
-              <div className="editorial-ledger-meta">
+              <div className="editorial-ledger-meta" data-label="Nomor Pencatatan">
                 <strong>{cert.regNumber}</strong>
                 <small>Arsip Klasifikasi KI</small>
               </div>
-              <div className="editorial-ledger-meta">
+              <div className="editorial-ledger-meta" data-label="Wilayah & Tahun">
                 {cert.region}
                 <small>Tahun {cert.year}</small>
               </div>
@@ -297,11 +305,63 @@ export function DioramaClient() {
         </div>
       </div>
 
-      {selectedTitle && (
-        <div className="flow-state" style={{ marginTop: 20 }} role="status">
-          <strong>Detail Etalase:</strong> {selectedTitle}
-        </div>
-      )}
+      <Dialog.Root
+        open={selectedItem !== null}
+        onOpenChange={(open) => {
+          if (!open) setSelectedItem(null);
+        }}
+      >
+        <Dialog.Portal>
+          <Dialog.Overlay className="diorama-dialog-overlay">
+            <Dialog.Content className="diorama-dialog-content">
+              <Dialog.Close className="diorama-dialog-close" aria-label="Tutup ringkasan etalase">
+                <X size={20} aria-hidden="true" />
+              </Dialog.Close>
+              {selectedItem && (
+                <>
+                  <div className="diorama-dialog-media">
+                    <Image
+                      src={selectedItem.image}
+                      alt={selectedItem.productName}
+                      width={960}
+                      height={600}
+                      sizes="(max-width: 680px) 92vw, 600px"
+                    />
+                  </div>
+                  <span className="flow-index">{selectedItem.brand.toUpperCase()}</span>
+                  <Dialog.Title className="diorama-dialog-title">
+                    {selectedItem.productName}
+                  </Dialog.Title>
+                  <Dialog.Description className="diorama-dialog-desc">
+                    {selectedItem.description}
+                  </Dialog.Description>
+                  <div className="pergub-meta">
+                    <span>
+                      <strong>Pelaku Usaha:</strong> {selectedItem.businessName}
+                    </span>
+                    <span>
+                      <strong>Kategori:</strong> {selectedItem.category}
+                    </span>
+                    <span>
+                      <strong>Wilayah:</strong> {selectedItem.region}
+                    </span>
+                  </div>
+                  <div className="diorama-dialog-actions">
+                    <a className="btn btn-gold" href="/pendaftaran/cobranding">
+                      Ajukan Lisensi Co-Branding
+                    </a>
+                    <Dialog.Close asChild>
+                      <button type="button" className="flow-action">
+                        Tutup
+                      </button>
+                    </Dialog.Close>
+                  </div>
+                </>
+              )}
+            </Dialog.Content>
+          </Dialog.Overlay>
+        </Dialog.Portal>
+      </Dialog.Root>
 
       <div className="location-note" style={{ marginTop: 22 }}>
         <span>Ingin produk atau sertifikat KI Anda tampil di Diorama IP Online BPKI DIY?</span>

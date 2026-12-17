@@ -70,7 +70,7 @@ function resolveNavCategory(pathname: string): string {
 
 function syncNavbarActiveState(root: HTMLElement, pathname: string) {
   const activeCat = resolveNavCategory(pathname);
-  root.querySelectorAll<HTMLElement>('#navlinks > a[data-nav-key]').forEach((anchor) => {
+  root.querySelectorAll<HTMLElement>('#navlinks a[data-nav-key]').forEach((anchor) => {
     const isActive = anchor.dataset.navKey === activeCat;
     if (isActive) {
       anchor.setAttribute('aria-current', 'page');
@@ -81,7 +81,7 @@ function syncNavbarActiveState(root: HTMLElement, pathname: string) {
     }
   });
 
-  root.querySelectorAll<HTMLDetailsElement>('#navlinks > details.nav-drop').forEach((drop) => {
+  root.querySelectorAll<HTMLDetailsElement>('#navlinks details.nav-drop').forEach((drop) => {
     const isActive = drop.dataset.navKey === activeCat;
     const summary = drop.querySelector('summary');
     if (isActive) {
@@ -228,20 +228,14 @@ export function LegacyPage({
         ),
       );
       const foldLine = window.innerHeight * 0.94;
-      let aboveIndex = 0;
       const belowFold: HTMLElement[] = [];
 
       revealTargets.forEach((el) => {
         const rect = el.getBoundingClientRect();
-        if (rect.top < foldLine) {
-          const delay = Math.min(aboveIndex, 5) * 55;
-          el.style.setProperty('--reveal-delay', `${delay}ms`);
-          el.classList.add('reveal-stagger');
-          aboveIndex += 1;
-        } else {
+        if (rect.top >= foldLine) {
           const parent = el.parentElement;
           const siblingIndex = parent ? Array.from(parent.children).indexOf(el) : 0;
-          const scrollDelay = Math.max(0, Math.min(siblingIndex, 4)) * 55;
+          const scrollDelay = Math.max(0, Math.min(siblingIndex, 2)) * 24;
           el.style.setProperty('--reveal-delay', `${scrollDelay}ms`);
           el.classList.add('reveal-on-scroll');
           belowFold.push(el);
@@ -304,7 +298,6 @@ export function LegacyPage({
       '/ruang-takon.html': '/ruang-takon',
     };
 
-    let navTimer: number | undefined;
     const handleInternalNavigation = (event: MouseEvent) => {
       if (
         event.defaultPrevented ||
@@ -354,28 +347,20 @@ export function LegacyPage({
       const menuBtn = page.querySelector<HTMLButtonElement>('#menu');
       if (navLinksEl?.classList.contains('open')) {
         navLinksEl.classList.remove('open');
+        document.documentElement.classList.remove('nav-drawer-open');
+        document.body.classList.remove('nav-drawer-open');
+        document.querySelector('.nav-backdrop')?.classList.remove('is-open');
         if (menuBtn) {
           menuBtn.setAttribute('aria-expanded', 'false');
+          menuBtn.setAttribute('aria-label', 'Buka menu');
           menuBtn.textContent = '☰';
         }
       }
 
       const nextPath = legacyRoutes[destination.pathname] ?? destination.pathname;
       const targetUrl = `${nextPath}${destination.search}${destination.hash}`;
-      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      if (prefersReducedMotion) {
-        router.push(targetUrl);
-        return;
-      }
-
       window.dispatchEvent(new Event('jogja-ip:route-start'));
-      const currentMain = page.querySelector<HTMLElement>('main');
-      currentMain?.classList.add('is-exiting');
-      if (navTimer !== undefined) window.clearTimeout(navTimer);
-      navTimer = window.setTimeout(() => {
-        router.push(targetUrl);
-      }, 180);
+      router.push(targetUrl);
     };
 
     page.addEventListener('click', handleInternalNavigation);
@@ -388,9 +373,6 @@ export function LegacyPage({
 
     let disposed = false;
     let adminEvents: BimtekEvent[] = [];
-    let adminKikEntries: KikEntry[] = [];
-    let adminBimtekParticipants: BimtekParticipant[] = [];
-    let adminBimtekEvaluations: BimtekEvaluation[] = [];
     let refreshTimer: number | undefined;
     let adminLogoutEl: HTMLButtonElement | null = null;
     const pendingSubmissions = new WeakSet<HTMLFormElement>();
@@ -575,9 +557,6 @@ export function LegacyPage({
       ]);
       if (disposed) return;
       adminEvents = events;
-      adminKikEntries = kikEntries;
-      adminBimtekParticipants = bimtekParticipants;
-      adminBimtekEvaluations = bimtekEvaluations;
       window.jogjaIpSetBackendData?.(applications, questions);
       renderAdminEvents(events, bimtekParticipants, bimtekEvaluations);
       renderAdminKik(kikEntries);
@@ -947,7 +926,6 @@ export function LegacyPage({
     document.body.append(script);
     return () => {
       disposed = true;
-      if (navTimer !== undefined) window.clearTimeout(navTimer);
       if (revealFallbackTimer !== undefined) window.clearTimeout(revealFallbackTimer);
       activeRafIds.forEach((id) => window.cancelAnimationFrame(id));
       activeRafIds.clear();
@@ -955,6 +933,9 @@ export function LegacyPage({
       counterObserver?.disconnect();
       window.jogjaIpCleanupApp?.();
       window.jogjaIpDestroyMap?.();
+      document.documentElement.classList.remove('nav-drawer-open');
+      document.body.classList.remove('nav-drawer-open');
+      document.querySelector('.nav-backdrop')?.classList.remove('is-open');
       script.onload = null;
       script.remove();
       page.removeEventListener('click', handleInternalNavigation);
@@ -980,9 +961,9 @@ export function LegacyPage({
 
   return (
     <div key={pathname} className="page-transition-stage" ref={pageRef}>
-      <div dangerouslySetInnerHTML={{ __html: beforeMain ?? '' }} />
+      <div className="legacy-shell-fragment" dangerouslySetInnerHTML={{ __html: beforeMain ?? '' }} />
       <main>{children}</main>
-      <div dangerouslySetInnerHTML={{ __html: afterMain ?? '' }} />
+      <div className="legacy-shell-fragment" dangerouslySetInnerHTML={{ __html: afterMain ?? '' }} />
     </div>
   );
 }

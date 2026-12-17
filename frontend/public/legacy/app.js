@@ -12,36 +12,199 @@
   const $ = (s, r = document) => r.querySelector(s),
     $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const nav = $('#navlinks'),
-    menu = $('#menu');
-  if (nav && menu)
-    menu.addEventListener('click', () => {
-      const open = nav.classList.toggle('open');
-      menu.setAttribute('aria-expanded', open);
+    menu = $('#menu'),
+    drawerClose = $('#drawerClose');
+  let navBackdrop = $('.nav-backdrop');
+  if (nav && !navBackdrop) {
+    navBackdrop = document.createElement('div');
+    navBackdrop.className = 'nav-backdrop';
+    navBackdrop.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(navBackdrop);
+  }
+  const setDrawerOpen = (open, { restoreFocus = false } = {}) => {
+    if (!nav) return;
+    nav.classList.toggle('open', open);
+    navBackdrop?.classList.toggle('is-open', open);
+    document.documentElement.classList.toggle('nav-drawer-open', open);
+    document.body.classList.toggle('nav-drawer-open', open);
+    if (menu) {
+      menu.setAttribute('aria-expanded', String(open));
+      menu.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
       menu.textContent = open ? '×' : '☰';
+    }
+    if (open) {
+      drawerClose?.focus();
+    } else if (restoreFocus) {
+      menu?.focus();
+    }
+  };
+  if (nav && menu) {
+    const onMenuClick = (e) => {
+      e.stopPropagation();
+      setDrawerOpen(!nav.classList.contains('open'));
+    };
+    menu.addEventListener('click', onMenuClick);
+    cleanupCallbacks.push(() => menu.removeEventListener('click', onMenuClick));
+  }
+  if (nav && drawerClose) {
+    const onDrawerCloseClick = (e) => {
+      e.stopPropagation();
+      setDrawerOpen(false, { restoreFocus: true });
+    };
+    drawerClose.addEventListener('click', onDrawerCloseClick);
+    cleanupCallbacks.push(() => drawerClose.removeEventListener('click', onDrawerCloseClick));
+  }
+  const loginTriggers = $$('.nav .login');
+  loginTriggers.forEach((btn) => {
+    const onLoginTriggerClick = () => {
+      if (nav?.classList.contains('open')) setDrawerOpen(false);
+    };
+    btn.addEventListener('click', onLoginTriggerClick);
+    cleanupCallbacks.push(() => btn.removeEventListener('click', onLoginTriggerClick));
+  });
+  if (navBackdrop) {
+    const onBackdropClick = () => setDrawerOpen(false, { restoreFocus: true });
+    navBackdrop.addEventListener('click', onBackdropClick);
+    cleanupCallbacks.push(() => {
+      navBackdrop?.removeEventListener('click', onBackdropClick);
+      document.documentElement.classList.remove('nav-drawer-open');
+      document.body.classList.remove('nav-drawer-open');
+      navBackdrop?.classList.remove('is-open');
     });
+  }
   if (nav)
     $$('a', nav).forEach((a) =>
       a.addEventListener('click', () => {
-        nav.classList.remove('open');
+        setDrawerOpen(false);
         $$('details.nav-drop', nav).forEach((d) => {
           d.open = false;
         });
-        if (menu) {
-          menu.setAttribute('aria-expanded', 'false');
-          menu.textContent = '☰';
-        }
       }),
     );
   if (nav) {
     const drops = $$('details.nav-drop', nav);
     const closeTimers = new WeakMap();
+    const dropAnimations = new WeakMap();
     const activeDropTimerIds = new Set();
     const isDesktop = () => window.matchMedia('(min-width: 1081px)').matches;
-    const closeAllDrops = (except = null) => {
+    const prefersReducedMotion = () =>
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const resetDropStyles = (drop) => {
+      const menuEl = $('.drop-menu', drop);
+      if (menuEl) {
+        menuEl.style.height = '';
+        menuEl.style.opacity = '';
+        menuEl.style.overflow = '';
+      }
+      delete drop.dataset.closing;
+      delete drop.dataset.opening;
+    };
+
+    const cancelDropAnimation = (drop) => {
+      const anim = dropAnimations.get(drop);
+      if (anim) {
+        anim.cancel();
+        dropAnimations.delete(drop);
+      }
+      resetDropStyles(drop);
+    };
+
+    const animateDropClose = (drop) => {
+      if (!drop.open) return;
+      const menuEl = $('.drop-menu', drop);
+      if (isDesktop() || prefersReducedMotion() || !menuEl || typeof menuEl.animate !== 'function') {
+        cancelDropAnimation(drop);
+        drop.open = false;
+        return;
+      }
+      cancelDropAnimation(drop);
+      const startHeight = menuEl.offsetHeight;
+      drop.dataset.closing = 'true';
+      menuEl.style.overflow = 'hidden';
+      const anim = menuEl.animate(
+        [
+          { height: `${startHeight}px`, opacity: 1 },
+          { height: '0px', opacity: 0 },
+        ],
+        { duration: 220, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' },
+      );
+      dropAnimations.set(drop, anim);
+      anim.onfinish = () => {
+        if (dropAnimations.get(drop) !== anim) return;
+        dropAnimations.delete(drop);
+        drop.open = false;
+        resetDropStyles(drop);
+      };
+      anim.oncancel = () => {
+        if (dropAnimations.get(drop) === anim) dropAnimations.delete(drop);
+      };
+    };
+
+    const animateDropOpen = (drop) => {
+      const menuEl = $('.drop-menu', drop);
+      if (isDesktop() || prefersReducedMotion() || !menuEl || typeof menuEl.animate !== 'function') {
+        cancelDropAnimation(drop);
+        drop.open = true;
+        return;
+      }
+      cancelDropAnimation(drop);
+      drop.open = true;
+      drop.dataset.opening = 'true';
+      const targetHeight = menuEl.scrollHeight;
+      menuEl.style.overflow = 'hidden';
+      const anim = menuEl.animate(
+        [
+          { height: '0px', opacity: 0 },
+          { height: `${targetHeight}px`, opacity: 1 },
+        ],
+        { duration: 260, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+      );
+      dropAnimations.set(drop, anim);
+      $$('a', menuEl).forEach((link, idx) => {
+        link.animate(
+          [
+            { opacity: 0, transform: 'translateY(-4px)' },
+            { opacity: 1, transform: 'translateY(0)' },
+          ],
+          {
+            duration: 210,
+            delay: Math.min(idx, 5) * 18,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            fill: 'backwards',
+          },
+        );
+      });
+      anim.onfinish = () => {
+        if (dropAnimations.get(drop) !== anim) return;
+        dropAnimations.delete(drop);
+        resetDropStyles(drop);
+      };
+      anim.oncancel = () => {
+        if (dropAnimations.get(drop) === anim) dropAnimations.delete(drop);
+      };
+    };
+
+    const closeAllDrops = (except = null, { immediate = false } = {}) => {
       drops.forEach((d) => {
-        if (d !== except) d.open = false;
+        if (d === except) return;
+        if (immediate || isDesktop()) {
+          cancelDropAnimation(d);
+          d.open = false;
+        } else {
+          animateDropClose(d);
+        }
       });
     };
+
+    const onResize = () => {
+      if (isDesktop() && nav.classList.contains('open')) {
+        closeAllDrops(null, { immediate: true });
+        setDrawerOpen(false);
+      }
+    };
+    window.addEventListener('resize', onResize);
+    window.addEventListener('orientationchange', onResize);
     drops.forEach((drop) => {
       const summary = $('summary', drop);
       drop.addEventListener('mouseenter', () => {
@@ -52,7 +215,7 @@
           activeDropTimerIds.delete(t);
           closeTimers.delete(drop);
         }
-        closeAllDrops(drop);
+        closeAllDrops(drop, { immediate: true });
         drop.open = true;
       });
       drop.addEventListener('mouseleave', () => {
@@ -66,40 +229,65 @@
         closeTimers.set(drop, t);
       });
       summary?.addEventListener('click', (e) => {
+        e.preventDefault();
         if (isDesktop()) {
-          e.preventDefault();
           const next = !drop.open;
-          closeAllDrops(drop);
+          closeAllDrops(drop, { immediate: true });
           drop.open = next;
         } else {
-          if (!drop.open) closeAllDrops(drop);
+          const isClosing = drop.dataset.closing === 'true';
+          if (drop.open && !isClosing) {
+            animateDropClose(drop);
+          } else {
+            closeAllDrops(drop);
+            animateDropOpen(drop);
+          }
         }
       });
     });
     const onDocClick = (e) => {
-      if (!nav.contains(e.target) && e.target !== menu) closeAllDrops();
+      if (!nav.contains(e.target) && e.target !== menu) closeAllDrops(null, { immediate: true });
     };
     const onDocKeydown = (e) => {
       if (e.key === 'Escape') {
-        closeAllDrops();
+        closeAllDrops(null, { immediate: true });
         if (nav.classList.contains('open')) {
-          nav.classList.remove('open');
-          if (menu) {
-            menu.setAttribute('aria-expanded', 'false');
-            menu.textContent = '☰';
-          }
+          setDrawerOpen(false, { restoreFocus: true });
         }
       }
     };
     document.addEventListener('click', onDocClick);
     document.addEventListener('keydown', onDocKeydown);
     cleanupCallbacks.push(() => {
+      drops.forEach((d) => cancelDropAnimation(d));
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
       document.removeEventListener('click', onDocClick);
       document.removeEventListener('keydown', onDocKeydown);
       activeDropTimerIds.forEach((id) => clearTimeout(id));
       activeDropTimerIds.clear();
     });
   }
+  // Interactive zoom controls for Organization Chart on mobile & desktop
+  $$('.org-chart-card').forEach((card) => {
+    const stage = $('.org-chart-stage', card);
+    const label = $('[data-org-zoom-label]', card);
+    if (!stage) return;
+    let zoom = 100;
+    const applyZoom = (next) => {
+      zoom = Math.max(100, Math.min(200, next));
+      stage.style.width = `${zoom}%`;
+      if (label) label.textContent = `${zoom}%`;
+    };
+    $$('[data-org-zoom]', card).forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.orgZoom;
+        if (action === 'in') applyZoom(zoom + 25);
+        else if (action === 'out') applyZoom(zoom - 25);
+        else applyZoom(100);
+      });
+    });
+  });
   const toast = $('#toast');
   let toastTimer = null;
   function showToast(msg) {
@@ -1042,7 +1230,7 @@
           <div><span>Jumlah HKI</span><strong>${escapeHtml(r.hki)}</strong></div>
           <div><span>Co-Branding</span><strong>${escapeHtml(r.cobranding)}</strong></div>
         </div>
-        <a class="diy-popup-detail" href="/data/hki?kab=${encodeURIComponent(r.code)}">Detail <span>&rarr;</span></a>
+        <a class="diy-popup-detail" href="/data/hki?kab=${encodeURIComponent(r.code)}">Detail <svg class="flow-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8m-8 4h8"/></svg></a>
       </div>`;
           const popup = new maplibregl.Popup({
             closeButton: false,

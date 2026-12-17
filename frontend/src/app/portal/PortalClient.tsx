@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { fetchCurrentUser } from '@/services/api/auth';
 import type { AuthenticatedUser } from '@/features/auth/types';
+import { ActionIcon } from '@/components/ActionIcon';
 
 type PortalTab = 'profil' | 'riwayat' | 'notifikasi';
 
@@ -116,7 +117,7 @@ export function PortalClient() {
             </a>
           )}
           <a className="flow-link" href="/pendaftaran/hki">
-            Ajukan Permohonan Baru &rarr;
+            Ajukan Permohonan Baru <ActionIcon name="new" />
           </a>
         </div>
       </article>
@@ -184,7 +185,7 @@ export function PortalClient() {
                 Pelaporan Co-Branding
               </a>
               <a className="flow-link" href="/informasi/bimtek">
-                Informasi E-Sertifikat BIMTEK &rarr;
+                Informasi E-Sertifikat BIMTEK <ActionIcon name="file" />
               </a>
             </div>
           </article>
@@ -201,18 +202,20 @@ export function PortalClient() {
           </div>
           {SAMPLE_SUBMISSIONS.map((sub) => (
             <article key={sub.ref} className="editorial-ledger-row">
-              <div className="editorial-ledger-code">{sub.ref}</div>
-              <div className="editorial-ledger-main">
+              <div className="editorial-ledger-code" data-label="Kode Referensi">
+                {sub.ref}
+              </div>
+              <div className="editorial-ledger-main" data-label="Objek Permohonan & Layanan">
                 <h4>{sub.title}</h4>
                 <p>{sub.service}</p>
               </div>
-              <div className="editorial-ledger-meta">
+              <div className="editorial-ledger-meta" data-label="Tanggal & Status">
                 <strong>{sub.status}</strong>
                 <small>{sub.date}</small>
               </div>
-              <div className="editorial-ledger-meta">
+              <div className="editorial-ledger-meta" data-label="Dokumen Keluaran">
                 <a className="flow-link" href={user ? '/penelusuran' : '/login'}>
-                  {user ? `Unduh ${sub.docLabel}` : 'Masuk untuk mengunduh'} &rarr;
+                  {user ? `Unduh ${sub.docLabel}` : 'Masuk untuk mengunduh'} <ActionIcon name={user ? 'download' : 'external'} />
                 </a>
               </div>
             </article>

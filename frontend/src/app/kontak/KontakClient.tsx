@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { ActionIcon } from '@/components/ActionIcon';
 
 const EXTERNAL_LINKS = [
   {
@@ -103,6 +104,8 @@ export function KontakClient() {
               <button
                 key={star}
                 type="button"
+                aria-pressed={rating === star}
+                aria-label={`Beri nilai ${star} dari 5 bintang`}
                 className={`filter-tab-btn${rating === star ? ' is-active' : ''}`}
                 onClick={() => handleSurvey(star)}
               >
@@ -187,7 +190,7 @@ export function KontakClient() {
             rel="noopener noreferrer"
             style={{ marginTop: 10 }}
           >
-            Buka di Google Maps &rarr;
+            Buka di Google Maps <ActionIcon name="location" />
           </a>
         </article>
       </div>
@@ -216,9 +219,7 @@ export function KontakClient() {
                 <h4>{ext.name}</h4>
                 <p>{ext.desc}</p>
               </div>
-              <span className="editorial-dir-arrow" aria-hidden="true">
-                &#8599;
-              </span>
+              <ActionIcon name="external" />
             </a>
           ))}
         </div>

@@ -43,6 +43,20 @@ export function renderNavbarHtml(activeCategory: NavCategory, activePath = ''): 
   const summaryAttr = (cat: NavCategory) => (is(cat) ? ' aria-current="page"' : '');
 
   return `<nav class="links" id="navlinks" aria-label="Navigasi utama">
+<div class="nav-drawer-header">
+  <a href="/" class="brand drawer-brand" aria-label="Jogja IP beranda">
+    <span class="brandmark"><img src="/legacy/jogja-ip-logo.png" alt="Emblem JOGJA IP" /></span>
+    <span class="brandname">
+      jogja IP
+      <small>KEKAYAAN INTELEKTUAL</small>
+    </span>
+  </a>
+  <div class="drawer-header-actions">
+    <a class="login drawer-login" href="/login">Masuk</a>
+    <button class="drawer-close" id="drawerClose" type="button" aria-label="Tutup menu">&times;</button>
+  </div>
+</div>
+<div class="nav-drawer-menu">
 <a href="/" data-nav-key="beranda"${linkAttr('beranda')}>Beranda</a>
 <details class="nav-drop" data-nav-key="profil"${dropAttr('profil')}>
   <summary${summaryAttr('profil')}><span>Profil</span>${CHEVRON_SVG}</summary>
@@ -93,6 +107,7 @@ export function renderNavbarHtml(activeCategory: NavCategory, activePath = ''): 
     ${menuLink('/kontak', 'Kontak &amp; Live Chat WA', activePath)}
   </div>
 </details>
+</div>
 </nav>`;
 }
 
@@ -348,7 +363,17 @@ export function getSubpageMainHtml(key: SubpageKey): {
   </div>
 
   <div class="org-chart-card" aria-label="Bagan Struktur Organisasi BPKI DIY">
-    <svg class="org-chart-svg" viewBox="0 0 960 430" role="img" aria-labelledby="orgChartTitle orgChartDesc" xmlns="http://www.w3.org/2000/svg">
+    <div class="org-chart-toolbar">
+      <span class="org-chart-hint">Geser atau perbesar bagan untuk melihat detail unit organisasi.</span>
+      <div class="org-chart-controls" role="group" aria-label="Kontrol perbesaran bagan organisasi">
+        <button class="org-zoom-btn" type="button" data-org-zoom="out" aria-label="Perkecil bagan">&minus;</button>
+        <button class="org-zoom-btn" type="button" data-org-zoom="reset" data-org-zoom-label aria-label="Reset ukuran bagan">100%</button>
+        <button class="org-zoom-btn" type="button" data-org-zoom="in" aria-label="Perbesar bagan">+</button>
+      </div>
+    </div>
+    <div class="org-chart-viewport">
+      <div class="org-chart-stage">
+        <svg class="org-chart-svg" viewBox="0 0 960 430" role="img" aria-labelledby="orgChartTitle orgChartDesc" xmlns="http://www.w3.org/2000/svg">
       <title id="orgChartTitle">Bagan Struktur Organisasi Balai Pengelolaan Kekayaan Intelektual DIY</title>
       <desc id="orgChartDesc">Kepala Balai memimpin dengan garis koordinasi putus-putus ke Jabatan Fungsional, garis komando ke Subbagian Tata Usaha, serta cabang bawah ke Seksi Pemberdayaan dan Pengembangan Kekayaan Intelektual dan Seksi Layanan Kekayaan Intelektual.</desc>
 
@@ -407,6 +432,8 @@ export function getSubpageMainHtml(key: SubpageKey): {
         <text x="710" y="391" text-anchor="middle" fill="#677084" font-family="DM Sans, sans-serif" font-size="11" font-weight="500">Konsultasi, Fasilitasi Pendaftaran HKI &amp; Data KIK</text>
       </g>
     </svg>
+      </div>
+    </div>
   </div>
 
   <div class="org-cards-grid" aria-label="Penjelasan ringkas unit organisasi">

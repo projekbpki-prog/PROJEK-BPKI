@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { ActionIcon } from '@/components/ActionIcon';
 
 type EventRegion = 'dalam-daerah' | 'luar-daerah' | 'luar-negeri';
 
@@ -114,7 +115,7 @@ export function MonetisasiClient() {
             <h3>Empat Tahap Pendampingan Inkubasi</h3>
           </div>
           <a className="flow-link" href="/ruang-takon">
-            Konsultasi Program Inkubasi &rarr;
+            Konsultasi Program Inkubasi <ActionIcon name="consultation" />
           </a>
         </div>
         <div className="editorial-strip four">
@@ -198,7 +199,7 @@ export function MonetisasiClient() {
                 </span>
               </div>
               <a className="flow-link" href="/ruang-takon" style={{ marginTop: 10 }}>
-                Ajukan Partisipasi ({ev.scheme}) &rarr;
+                Ajukan Partisipasi ({ev.scheme}) <ActionIcon name="new" />
               </a>
             </article>
           ))}

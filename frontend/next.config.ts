@@ -1,6 +1,8 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  // Support the 127.0.0.1 URL used by the local browser as well as localhost.
+  allowedDevOrigins: ['127.0.0.1', 'localhost'],
   outputFileTracingRoot: process.cwd(),
   turbopack: { root: process.cwd() },
   async rewrites() {

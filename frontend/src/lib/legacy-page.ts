@@ -28,6 +28,33 @@ const legacyPageCategory: Record<LegacyPageName, { category: NavCategory; path: 
   'ruang-takon': { category: 'dukungan', path: '/ruang-takon' },
 };
 
+function actionIconMarkup(label: string): string {
+  const text = label.toLocaleLowerCase('id');
+  const paths = /peta|maps|lokasi|sebaran/.test(text)
+    ? '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>'
+    : /jadwal|kalender|bimtek|kegiatan/.test(text)
+      ? '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17"/>'
+      : /takon|tanya|konsultasi|faq|pengaduan/.test(text)
+        ? '<path d="M20 11.5a8 8 0 0 1-8 8 8.4 8.4 0 0 1-3.7-.9L4 20l1.4-3.5a8 8 0 1 1 14.6-5Z"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 .5c0 1.7-2.5 2-2.5 3.5M12 16.5h.01"/>'
+        : /status|lacak|cek|telusur|riwayat|masa berlaku/.test(text)
+          ? '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5M8 10.8l1.8 1.8 3.8-4"/>'
+          : /daftar|ajukan|permohonan|partisipasi|rekomendasi|layanan baru/.test(text)
+            ? '<path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10Z"/><path d="M13 3v7h7M12 13v6m-3-3h6"/>'
+            : /unduh|download|sertifikat|dokumen|sumber resmi|prosedur|panduan|hukum|laporan/.test(text)
+              ? '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8m-8 4h8"/>'
+              : /sejarah|perjalanan|profil|visi|misi|tupoksi|struktur|organisasi/.test(text)
+                ? '<path d="M4 20V5l8-3 8 3v15M2 20h20M8 9h.01M12 9h.01M16 9h.01M8 13h.01M12 13h.01M16 13h.01M10 20v-3h4v3"/>'
+                : '<path d="M5 4h14a2 2 0 0 1 2 2v14H7a3 3 0 0 1-3-3V6a2 2 0 0 1 2-2Z"/><path d="M4 17a3 3 0 0 1 3-3h14M8 8h8m-8 4h5"/>';
+  return `<span class="flow-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${paths}</svg></span>`;
+}
+
+function replaceActionArrow(_match: string, opening: string, content: string, closing: string): string {
+  if (!/(?:&(?:rarr|#8594|#x2192);|→)\s*$/i.test(content)) return `${opening}${content}${closing}`;
+  const label = content.replace(/<[^>]*>/g, ' ').replace(/&(?:rarr|#8594|#x2192);|→/gi, ' ');
+  const cleanContent = content.replace(/\s*(?:&(?:rarr|#8594|#x2192);|→)\s*$/i, '').trimEnd();
+  return `${opening}${cleanContent}${actionIconMarkup(label)}${closing}`;
+}
+
 function normalizeLegacyHtml(html: string, category: NavCategory, activePath: string): string {
   let result = html;
   result = result.replace(/<div class="intro-screen" id="introScreen">[\s\S]*?<\/div>/, '');
@@ -75,6 +102,25 @@ function normalizeLegacyHtml(html: string, category: NavCategory, activePath: st
   for (const [pattern, replacement] of linkReplacements) {
     result = result.replace(pattern, replacement);
   }
+
+  // Replace decorative direction arrows with action-specific cues.
+  result = result.replace(
+    /(<a\b[^>]*class="[^"]*(?:flow-link|editorial-pillar-link)[^"]*"[^>]*>)([\s\S]*?)(<\/a>)/gi,
+    replaceActionArrow,
+  );
+  result = result.replace(/(<a\b[^>]*class="editorial-dir-item"[^>]*>[\s\S]*?)<span class="editorial-dir-arrow"[^>]*>[\s\S]*?<\/span>([\s\S]*?<\/a>)/gi,
+    (_match, before: string, after: string) => {
+      const label = `${before} ${after}`.replace(/<[^>]*>/g, ' ');
+      const icon = /target="_blank"|https?:/i.test(before) ? '<span class="flow-link-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6m0-6-9 9"/><path d="M18 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h5"/></svg></span>' : actionIconMarkup(label);
+      return `${before}${icon}${after}`;
+    },
+  );
+
+  // Add lazy loading and async decoding to below-the-fold images (keep navbar logo eager)
+  result = result.replace(/<img\b([^>]*?)>/gi, (match, attrs: string) => {
+    if (/loading=/i.test(attrs) || /jogja-ip-logo\.png/i.test(attrs)) return match;
+    return `<img${attrs} loading="lazy" decoding="async">`;
+  });
 
   return result;
 }

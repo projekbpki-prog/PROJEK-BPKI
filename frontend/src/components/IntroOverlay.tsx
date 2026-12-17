@@ -3,7 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 const INTRO_STORAGE_KEY = 'jogjaIpIntroPlayed';
-const DISSOLVE_DURATION_MS = 1400;
+const DISSOLVE_DURATION_MS = 560;
+const INTRO_START_TIMEOUT_MS = 2600;
+const INTRO_STALL_TIMEOUT_MS = 2800;
+// Always release the page even if the browser reports playback but the video
+// is visually frozen (for example, during a decode or GPU hiccup).
+const INTRO_HARD_TIMEOUT_MS = 10000;
 
 export function IntroOverlay() {
   const [visible, setVisible] = useState(true);
@@ -37,6 +42,7 @@ export function IntroOverlay() {
     const overlay = overlayRef.current;
     const video = videoRef.current;
     if (shouldPlayRef.current === null) {
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const navigationEntry = performance.getEntriesByType('navigation')[0] as
         PerformanceNavigationTiming | undefined;
       const navigationType = navigationEntry?.type ?? 'navigate';
@@ -49,7 +55,7 @@ export function IntroOverlay() {
         // Playback still works when browser storage is unavailable.
       }
 
-      shouldPlayRef.current = !introSeen || navigationType === 'reload';
+      shouldPlayRef.current = !prefersReducedMotion && (!introSeen || navigationType === 'reload');
     }
 
     if (!shouldPlayRef.current) {
@@ -57,22 +63,67 @@ export function IntroOverlay() {
       return;
     }
 
+    const startTimer: number | undefined = window.setTimeout(finishIntro, INTRO_START_TIMEOUT_MS);
+    let stallTimer: number | undefined;
+    let playbackTimer: number | undefined;
+    let playbackStarted = false;
+
+    const clearTimer = (timer: number | undefined) => {
+      if (timer !== undefined) window.clearTimeout(timer);
+    };
+
+    const handlePlaying = () => {
+      if (playbackStarted) return;
+      playbackStarted = true;
+      clearTimer(startTimer);
+      clearTimer(stallTimer);
+
+      const duration = video?.duration;
+      const naturalEndTimeout = Number.isFinite(duration)
+        ? Math.max((duration as number) * 1000 + 1800, 6500)
+        : INTRO_HARD_TIMEOUT_MS;
+      playbackTimer = window.setTimeout(
+        finishIntro,
+        Math.min(naturalEndTimeout, INTRO_HARD_TIMEOUT_MS),
+      );
+    };
+
+    const handleStall = () => {
+      clearTimer(stallTimer);
+      stallTimer = window.setTimeout(finishIntro, INTRO_STALL_TIMEOUT_MS);
+    };
+
     const handleFallbackClick = () => {
       video?.play().catch(finishIntro);
     };
 
+    video?.addEventListener('playing', handlePlaying);
+    video?.addEventListener('timeupdate', handlePlaying);
+    video?.addEventListener('waiting', handleStall);
+    video?.addEventListener('stalled', handleStall);
     video?.addEventListener('ended', finishIntro, { once: true });
     video?.addEventListener('error', finishIntro, { once: true });
 
+    // This timer is deliberately independent of `playing` and `timeupdate`.
+    // Those events can continue firing even when a frame is stuck on screen.
+    const hardStopTimer = window.setTimeout(finishIntro, INTRO_HARD_TIMEOUT_MS);
     video?.play().catch(() => {
       overlay?.classList.add('intro-needs-play');
       overlay?.addEventListener('click', handleFallbackClick, { once: true });
     });
 
     return () => {
+      video?.removeEventListener('playing', handlePlaying);
+      video?.removeEventListener('timeupdate', handlePlaying);
+      video?.removeEventListener('waiting', handleStall);
+      video?.removeEventListener('stalled', handleStall);
       video?.removeEventListener('ended', finishIntro);
       video?.removeEventListener('error', finishIntro);
       overlay?.removeEventListener('click', handleFallbackClick);
+      clearTimer(startTimer);
+      clearTimer(stallTimer);
+      clearTimer(playbackTimer);
+      clearTimer(hardStopTimer);
       if (timerRef.current !== undefined) {
         window.clearTimeout(timerRef.current);
       }
@@ -89,9 +140,10 @@ export function IntroOverlay() {
     >
       <video
         aria-label="Video intro JOGJA IP"
+        autoPlay
         muted
         playsInline
-        preload="auto"
+        preload="metadata"
         ref={videoRef}
         src="/legacy/JOGJA_IP_logo_intro.mp4"
       />
