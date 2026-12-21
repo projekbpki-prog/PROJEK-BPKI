@@ -205,6 +205,10 @@
     };
     window.addEventListener('resize', onResize);
     window.addEventListener('orientationchange', onResize);
+    cleanupCallbacks.push(() => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
+    });
     drops.forEach((drop) => {
       const summary = $('summary', drop);
       drop.addEventListener('mouseenter', () => {
@@ -484,104 +488,16 @@
     }
     return true;
   }
-  function submitApplication(form, type) {
-    form?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!validateDocuments(form)) return;
-      const data = {};
-      for (const [k, v] of new FormData(form).entries()) {
-        if (v instanceof File) {
-          if (v.name) (data.documents ||= []).push(v.name);
-        } else if (k !== 'consent') data[k] = String(v).trim();
-      }
-      const submittedAt = new Date().toISOString();
-      const app = {
-        ...data,
-        type,
-        reference: makeRef(type === 'HKI' ? 'JIP-HKI' : 'JIP-CB'),
-        status: 'Diterima',
-        createdAt: submittedAt,
-        updatedAt: submittedAt,
-        note: 'Pengajuan diterima dan menunggu verifikasi petugas.',
-        history: [
-          { status: 'Diterima', note: 'Pengajuan diterima pada pratinjau lokal.', at: submittedAt },
-        ],
-      };
-      const rows = getApplications();
-      rows.unshift(app);
-      try {
-        saveApplications(rows);
-      } catch {
-        showToast('Penyimpanan lokal penuh. Coba kirim ulang tanpa lampiran besar.');
-        return;
-      }
-      refreshStats();
-      renderPublicData();
-      form.reset();
-      showConfirmation(app);
-    });
-  }
-  submitApplication($('#formHki'), 'HKI');
-  submitApplication($('#formCobrand'), 'Co-Branding');
+  // Form submission & tracking handlers (#formHki, #formCobrand, #takonForm, #trackForm)
+  // are handled authoritatively by LegacyPage.tsx via Laravel Sanctum API (no localStorage dummy fallback).
   $('#confirmTrack')?.addEventListener('click', () => {
     sessionStorage.setItem('jogjaIpTrackQuery', $('#referenceCode').textContent);
   });
-  const trackForm = $('#trackForm'),
-    trackResults = $('#trackResults');
-  if (trackForm) {
-    const qInput = $('#trackQuery');
-    if (qInput && sessionStorage.getItem('jogjaIpTrackQuery')) {
-      qInput.value = sessionStorage.getItem('jogjaIpTrackQuery');
-      sessionStorage.removeItem('jogjaIpTrackQuery');
-    }
-    trackForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const q = $('#trackQuery').value.trim().toLowerCase(),
-        found = getApplications().filter((a) =>
-          [a.reference, a.title, a.organization].some((v) =>
-            String(v || '')
-              .toLowerCase()
-              .includes(q),
-          ),
-        );
-      trackResults.innerHTML = '';
-      if (!found.length) {
-        trackResults.innerHTML =
-          '<div class="flow-state">Data tidak ditemukan. Periksa kembali kode referensi atau nama karya/produk.</div>';
-        return;
-      }
-      for (const a of found) {
-        const card = document.createElement('article');
-        card.className = 'flow-card';
-        card.innerHTML = `<span class="flow-index">${a.type === 'HKI' ? 'PENGAJUAN HKI' : 'CO-BRANDING'}</span><h3>${escapeHtml(a.title || 'Pengajuan')}</h3><p>Kode referensi: <strong>${escapeHtml(a.reference)}</strong></p><p>Wilayah: ${escapeHtml(a.region || '—')} · Status: <strong>${escapeHtml(a.status)}</strong></p><p>Pembaruan: ${new Date(a.updatedAt).toLocaleString('id-ID')}</p><div class="flow-state">${escapeHtml(a.note || '')}</div>`;
-        trackResults.appendChild(card);
-      }
-    });
+  const qInput = $('#trackQuery');
+  if (qInput && sessionStorage.getItem('jogjaIpTrackQuery')) {
+    qInput.value = sessionStorage.getItem('jogjaIpTrackQuery');
+    sessionStorage.removeItem('jogjaIpTrackQuery');
   }
-  const takonForm = $('#takonForm');
-  takonForm?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const data = Object.fromEntries(new FormData(takonForm).entries());
-    try {
-      const messages = JSON.parse(localStorage.getItem('jogjaIpQuestions') || '[]');
-      messages.unshift({
-        ...data,
-        id: makeRef('JIP-TAKON'),
-        state: 'Baru',
-        createdAt: new Date().toISOString(),
-      });
-      localStorage.setItem('jogjaIpQuestions', JSON.stringify(messages));
-      refreshStats();
-      takonForm.reset();
-      $('#takonNotice').textContent =
-        'Pertanyaan tersimpan pada pratinjau ini. Untuk penerusan kepada petugas diperlukan backend layanan.';
-      showToast('Pertanyaan berhasil dicatat di pratinjau.');
-    } catch {
-      showToast(
-        'Pertanyaan tidak dapat disimpan di browser ini. Coba lagi atau hubungi kanal resmi.',
-      );
-    }
-  });
   const statuses = [
     'Diterima',
     'Menunggu verifikasi',
@@ -735,7 +651,11 @@
               `<li><strong>${escapeHtml(h.status || 'Status')}</strong><span>${formatDate(h.at)} · ${escapeHtml(h.note || 'Tanpa catatan')}</span></li>`,
           )
           .join('');
-        return `<article class="admin-row"><div class="admin-row-main"><div><span class="flow-index">${escapeHtml(item.type || 'LAYANAN')} · ${escapeHtml(item.status || 'Diterima')}</span><strong>${escapeHtml(item.title || 'Pengajuan tanpa judul')}</strong><small>${ref} · ${escapeHtml(item.applicant || 'Pemohon tidak tercatat')} · Masuk ${formatDate(item.createdAt || item.updatedAt)}</small></div><details class="admin-detail"><summary>Lihat detail &amp; riwayat</summary><dl>${fields || '<div><dt>Detail</dt><dd>Informasi detail tidak tersedia.</dd></div>'}</dl><h4>Dokumen</h4><ul>${docs}</ul><h4>Riwayat status</h4><ol>${history}</ol></details></div><div class="admin-row-controls"><label class="field"><span>Perbarui status</span><select data-status-ref="${ref}" data-submission-id="${escapeHtml(String(item.id || ''))}">${statuses.map((st) => `<option ${st === (item.status || 'Diterima') ? 'selected' : ''}>${st}</option>`).join('')}</select></label><label class="field"><span>Catatan verifikasi / alasan revisi atau penolakan</span><textarea data-note-ref="${ref}" rows="2" placeholder="Wajib diisi untuk revisi atau penolakan">${escapeHtml(item.note || '')}</textarea></label><button type="button" class="btn btn-gold admin-save" data-save-ref="${ref}">Simpan pembaruan</button></div></article>`;
+        const waReminderNote =
+          item.type === 'Co-Branding'
+            ? `<div class="flow-state" style="margin-top:8px;font-size:12px"><strong>Pengingat WA Otomatis (3 Tahun):</strong> ${escapeHtml(item.phone || 'Nomor WA belum diisi')} · Jadwal: Periode 1 Tahun · H-1 Bulan Sebelum Berakhir · Periode 3 Tahun.</div>`
+            : '';
+        return `<article class="admin-row"><div class="admin-row-main"><div><span class="flow-index">${escapeHtml(item.type || 'LAYANAN')} · ${escapeHtml(item.status || 'Diterima')}</span><strong>${escapeHtml(item.title || 'Pengajuan tanpa judul')}</strong><small>${ref} · ${escapeHtml(item.applicant || 'Pemohon tidak tercatat')} · Masuk ${formatDate(item.createdAt || item.updatedAt)}</small>${waReminderNote}</div><details class="admin-detail"><summary>Lihat detail &amp; riwayat</summary><dl>${fields || '<div><dt>Detail</dt><dd>Informasi detail tidak tersedia.</dd></div>'}</dl><h4>Dokumen</h4><ul>${docs}</ul><h4>Riwayat status</h4><ol>${history}</ol></details></div><div class="admin-row-controls"><label class="field"><span>Perbarui status</span><select data-status-ref="${ref}" data-submission-id="${escapeHtml(String(item.id || ''))}">${statuses.map((st) => `<option ${st === (item.status || 'Diterima') ? 'selected' : ''}>${st}</option>`).join('')}</select></label><label class="field"><span>Catatan verifikasi / alasan revisi atau penolakan</span><textarea data-note-ref="${ref}" rows="2" placeholder="Wajib diisi untuk revisi atau penolakan">${escapeHtml(item.note || '')}</textarea></label><button type="button" class="btn btn-gold admin-save" data-save-ref="${ref}">Simpan pembaruan</button></div></article>`;
       })
       .join('')}</div>`;
     box.querySelectorAll('[data-save-ref]').forEach((button) =>
@@ -1075,6 +995,20 @@
   if (window.jogjaIpDestroyMap) window.jogjaIpDestroyMap();
   const kikMapEl = $('#kikMap');
   if (kikMapEl) {
+    if (!document.getElementById('jogja-maplibre-css')) {
+      const mapCss = document.createElement('link');
+      mapCss.id = 'jogja-maplibre-css';
+      mapCss.rel = 'stylesheet';
+      mapCss.href = 'https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.css';
+      document.head.appendChild(mapCss);
+    }
+    if (!document.getElementById('jogja-maplibre-css')) {
+      const mapCss = document.createElement('link');
+      mapCss.id = 'jogja-maplibre-css';
+      mapCss.rel = 'stylesheet';
+      mapCss.href = 'https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.css';
+      document.head.appendChild(mapCss);
+    }
     const diyView = { center: [110.35, -7.83], zoom: 9.6 };
     const regionViews = { 'Semua wilayah DIY': diyView };
     diyRegions.forEach((r) => {
@@ -1301,6 +1235,9 @@
           if (!mapDisposed && mapInstance) map.resize();
         };
         window.addEventListener('resize', resizeHandler);
+        cleanupCallbacks.push(() => {
+          if (resizeHandler) window.removeEventListener('resize', resizeHandler);
+        });
       })
       .catch((error) => {
         if (mapDisposed) return;

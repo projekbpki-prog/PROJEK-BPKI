@@ -22,7 +22,7 @@ const SAMPLE_SUBMISSIONS = [
     title: 'Kemasan Kopi Panggang 250g',
     date: '03 Feb 2026',
     status: 'Aktif (Masa 3 Tahun)',
-    docLabel: 'Sertifikat Lisensi Jogja Mark.pdf',
+    docLabel: 'Surat Rekomendasi Co-Branding Jogja Mark.pdf',
   },
   {
     ref: 'BIMTEK-2026-031',
@@ -36,19 +36,19 @@ const SAMPLE_SUBMISSIONS = [
 
 const SAMPLE_NOTIFICATIONS = [
   {
-    time: 'Hari ini · 09:15 WIB',
-    title: 'Pengingat Laporan Berkala Co-Branding (6 Bulan)',
-    body: 'Mohon unggah laporan perkembangan omzet dan foto kemasan terbaru sebelum periode semester berakhir.',
+    time: 'Jadwal WA Otomatis · Periode 1 Tahun',
+    title: 'Pengingat WhatsApp Pelaporan Berkala Co-Branding (Periode 1 Tahun)',
+    body: 'Notifikasi otomatis dikirim ke nomor WhatsApp terdaftar pada tahun ke-1 untuk pelaporan perkembangan usaha & foto kemasan terbaru.',
   },
   {
-    time: '3 hari lalu',
-    title: 'Surat Rekomendasi KI Siap Diunduh',
-    body: 'Berkas permohonan HKI-2026-0142 telah selesai diverifikasi oleh petugas BPKI DIY.',
+    time: 'Jadwal WA Otomatis · H-1 Bulan',
+    title: 'Pengingat Perpanjangan Rekomendasi Co-Branding (1 Bulan Sebelum Berakhir)',
+    body: 'Sistem mengirim pengingat otomatis via WhatsApp 1 bulan sebelum masa berlaku 3 tahun Rekomendasi Co-Branding berakhir.',
   },
   {
-    time: '1 minggu lalu',
-    title: 'Pengingat Perpanjangan Lisensi (H-1 Bulan)',
-    body: 'Sistem akan mengirim pengingat otomatis 1 bulan sebelum masa berlaku 3 tahun Co-Branding berakhir.',
+    time: 'Jadwal WA Otomatis · Periode 3 Tahun',
+    title: 'Evaluasi Akhir & Pembaruan Rekomendasi Co-Branding (Periode 3 Tahun)',
+    body: 'Notifikasi WhatsApp otomatis pada akhir periode 3 tahun guna memastikan perpanjangan dan keberlanjutan penggunaan logo Jogja Co-Branding.',
   },
 ];
 
@@ -169,16 +169,20 @@ export function PortalClient() {
                 <strong>Wilayah:</strong> Kabupaten Sleman, DIY
               </span>
               <span>
-                <strong>Lisensi Aktif:</strong> Jogja Mark (Masa Berlaku 3 Tahun)
+                <strong>Rekomendasi Co-Branding Aktif:</strong> Jogja Mark (Masa Berlaku 3 Tahun)
+              </span>
+              <span>
+                <strong>Pengingat WA Otomatis:</strong> Aktif (Periode 1 Tahun · H-1 Bulan · Periode 3 Tahun)
               </span>
             </div>
           </article>
           <article className="flow-card">
-            <span className="flow-index">TINDAK LANJUT BERKALA</span>
-            <h3>Pelaporan &amp; Dokumen Pelatihan</h3>
+            <span className="flow-index">PENGINGAT WHATSAPP OTOMATIS (3 TAHUN)</span>
+            <h3>Pelaporan Berkala &amp; Pengingat Masa Berlaku</h3>
             <p>
-              Sampaikan laporan perkembangan usaha pemegang lisensi Co-Branding setiap 6 bulan atau
-              1 tahun, serta periksa kelulusan evaluasi BIMTEK.
+              Penerima rekomendasi co-branding mendapatkan pengingat otomatis via WhatsApp pada{' '}
+              <strong>periode 1 tahun</strong>, <strong>1 bulan sebelum berakhir</strong>, dan{' '}
+              <strong>periode 3 tahun</strong>.
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 12 }}>
               <a className="flow-action" href="/pendaftaran/cobranding">

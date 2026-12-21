@@ -2,6 +2,8 @@
 
 import { useState, type FormEvent } from 'react';
 import { ActionIcon } from '@/components/ActionIcon';
+import { createSubmission } from '@/services/api/workflows';
+import { getValidationErrors } from '@/services/api/auth';
 
 const EXTERNAL_LINKS = [
   {
@@ -27,19 +29,67 @@ const EXTERNAL_LINKS = [
 ];
 
 export function KontakClient() {
-  const [complaintSubmitted, setComplaintSubmitted] = useState(false);
+  const [complaintRef, setComplaintRef] = useState<string | null>(null);
+  const [complaintError, setComplaintError] = useState<string | null>(null);
+  const [complaintPending, setComplaintPending] = useState(false);
   const [rating, setRating] = useState<number | null>(null);
-  const [surveySent, setSurveySent] = useState(false);
+  const [surveyPending, setSurveyPending] = useState(false);
+  const [surveyRef, setSurveyRef] = useState<string | null>(null);
+  const [surveyError, setSurveyError] = useState<string | null>(null);
 
-  const handleComplaint = (event: FormEvent<HTMLFormElement>) => {
+  const handleComplaint = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setComplaintSubmitted(true);
-    event.currentTarget.reset();
+    const form = event.currentTarget;
+    setComplaintPending(true);
+    setComplaintError(null);
+    setComplaintRef(null);
+
+    try {
+      const formData = new FormData(form);
+      const rawTopic = String(formData.get('topic') ?? 'Pengaduan Umum');
+      formData.set('topic', `Pengaduan: ${rawTopic}`);
+      const submission = await createSubmission(formData, 'TAKON');
+      setComplaintRef(submission.reference);
+      form.reset();
+    } catch (error) {
+      const fieldErrors = getValidationErrors(error);
+      const firstError = Object.values(fieldErrors)[0]?.[0];
+      setComplaintError(
+        firstError ?? 'Pengaduan belum dapat dikirim ke server. Periksa koneksi lalu coba lagi.',
+      );
+    } finally {
+      setComplaintPending(false);
+    }
   };
 
-  const handleSurvey = (score: number) => {
+  const handleSurvey = async (score: number) => {
+    if (surveyPending) return;
     setRating(score);
-    setSurveySent(true);
+    setSurveyPending(true);
+    setSurveyError(null);
+    setSurveyRef(null);
+
+    try {
+      const formData = new FormData();
+      formData.set('name', 'Responden Survei Kepuasan');
+      formData.set('email', 'survei@jogjaip.go.id');
+      formData.set('phone', '0274562682');
+      formData.set('topic', 'Survei Kepuasan');
+      formData.set(
+        'message',
+        `Penilaian Indeks Kepuasan Masyarakat Portal JOGJA IP: ${score}/5 bintang.`,
+      );
+      const result = await createSubmission(formData, 'TAKON');
+      setSurveyRef(result.reference);
+    } catch (error) {
+      const fieldErrors = getValidationErrors(error);
+      const firstError = Object.values(fieldErrors)[0]?.[0];
+      setSurveyError(
+        firstError ?? 'Penilaian belum dapat tersimpan ke server. Periksa koneksi lalu coba lagi.',
+      );
+    } finally {
+      setSurveyPending(false);
+    }
   };
 
   return (
@@ -104,6 +154,7 @@ export function KontakClient() {
               <button
                 key={star}
                 type="button"
+                disabled={surveyPending}
                 aria-pressed={rating === star}
                 aria-label={`Beri nilai ${star} dari 5 bintang`}
                 className={`filter-tab-btn${rating === star ? ' is-active' : ''}`}
@@ -113,10 +164,15 @@ export function KontakClient() {
               </button>
             ))}
           </div>
-          {surveySent && (
+          {surveyError && (
+            <div className="flow-state" style={{ marginTop: 10 }} role="alert">
+              {surveyError}
+            </div>
+          )}
+          {surveyRef && (
             <div className="flow-state" style={{ marginTop: 10 }} role="status">
-              Terima kasih atas penilaian Anda ({rating}/5). Masukan Anda membantu peningkatan
-              layanan BPKI DIY.
+              Terima kasih atas penilaian Anda ({rating}/5). Penilaian telah tersimpan ke server
+              BPKI DIY (<strong>{surveyRef}</strong>).
             </div>
           )}
         </article>
@@ -134,10 +190,14 @@ export function KontakClient() {
                 <input name="name" required placeholder="Nama Anda" />
               </label>
               <label className="field">
-                <span>Email / WhatsApp *</span>
-                <input name="contact" required placeholder="Email atau nomor WA" />
+                <span>Email Aktif *</span>
+                <input name="email" type="email" required placeholder="nama@email.com" />
               </label>
-              <label className="field full">
+              <label className="field">
+                <span>Nomor WhatsApp *</span>
+                <input name="phone" type="tel" required placeholder="08xxxxxxxxxx" />
+              </label>
+              <label className="field">
                 <span>Kategori Pengaduan *</span>
                 <select name="topic" required>
                   <option value="">Pilih kategori</option>
@@ -157,13 +217,23 @@ export function KontakClient() {
                 />
               </label>
             </div>
-            <button className="btn btn-gold" type="submit" style={{ marginTop: 10 }}>
-              Kirim Pengaduan
+            <button
+              className="btn btn-gold"
+              type="submit"
+              disabled={complaintPending}
+              style={{ marginTop: 10 }}
+            >
+              {complaintPending ? 'Mengirim Pengaduan...' : 'Kirim Pengaduan'}
             </button>
-            {complaintSubmitted && (
+            {complaintError && (
+              <div className="flow-state" style={{ marginTop: 12 }} role="alert">
+                {complaintError}
+              </div>
+            )}
+            {complaintRef && (
               <div className="flow-state" style={{ marginTop: 12 }} role="status">
-                Pengaduan Anda telah tercatat. Tim BPKI DIY akan menindaklanjuti melalui kontak yang
-                dicantumkan.
+                Pengaduan berhasil dikirim ke server BPKI DIY dengan nomor tiket{' '}
+                <strong>{complaintRef}</strong>. Tim kami akan menindaklanjuti melalui kontak Anda.
               </div>
             )}
           </form>

@@ -4489,20 +4489,65 @@ footer {
 }
 
 .page-transition-stage main {
-  animation: pageMainEnter 180ms ease-out both;
+  animation: pageMainEnter 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  will-change: opacity, transform;
 }
 .page-transition-stage main.is-exiting {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 120ms cubic-bezier(0.4, 0, 1, 1),
+    transform 120ms cubic-bezier(0.4, 0, 1, 1);
   pointer-events: none;
 }
 @keyframes pageMainEnter {
   from {
-    opacity: 0.9;
-    transform: translateY(4px);
+    opacity: 0;
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
   }
+}
+@keyframes pageMainExit {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+/* Native View Transitions API (60fps GPU-only, header locked static) */
+html.vt-navigating .route-progress-bar {
+  view-transition-name: route-progress;
+}
+html.vt-navigating header:not(.admin-top-panel) {
+  view-transition-name: site-header;
+}
+html.vt-navigating .page-transition-stage main {
+  view-transition-name: page-main;
+  animation: none;
+}
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-old(site-header),
+::view-transition-new(site-header),
+::view-transition-old(route-progress),
+::view-transition-new(route-progress) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(page-main) {
+  animation: pageMainExit 120ms cubic-bezier(0.4, 0, 1, 1) both;
+  mix-blend-mode: normal;
+}
+::view-transition-new(page-main) {
+  animation: pageMainEnter 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  mix-blend-mode: normal;
 }
 
 /* Staggered Reveal (above the fold) & Scroll Reveal (below the fold) */
@@ -5095,6 +5140,11 @@ ol.req-list li::marker {
   }
   .reveal-on-scroll {
     opacity: 1 !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 
@@ -7119,6 +7169,11 @@ main li a[href]:not(.btn):not(.flow-link):not(.flow-action):hover,
   .reveal-on-scroll {
     opacity: 1 !important;
   }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 
 
@@ -8376,5 +8431,34 @@ footer#kontak {
     transition: none !important;
     animation: none !important;
     transform: none !important;
+  }
+}
+
+
+/* Fase 4 — Kerapian responsif minor mobile (360px) & tablet (768px) tanpa mengubah tampilan desktop asli */
+html,
+body {
+  overflow-x: clip;
+}
+
+@media (max-width: 768px) {
+  .flow-card,
+  .pergub-card,
+  .req-card,
+  .admin-row,
+  .editorial-ledger-row,
+  .editorial-dir-item {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .flow-section table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .filter-tab-row {
+    flex-wrap: wrap;
   }
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { fetchCurrentUser, getValidationErrors, login, logout } from '@/services/api/auth';
 import {
@@ -49,19 +49,65 @@ declare global {
   }
 }
 
+type ViewTransitionHandle = {
+  finished: Promise<void>;
+  ready: Promise<void>;
+  updateCallbackDone: Promise<void>;
+};
+
+type DocumentWithViewTransition = Document & {
+  startViewTransition?: (callback: () => Promise<void> | void) => ViewTransitionHandle;
+};
+
+let pendingViewTransitionResolve: (() => void) | null = null;
+const MAPLIBRE_CSS_ID = 'jogja-maplibre-css';
+const MAPLIBRE_CSS_HREF = 'https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.css';
+
+function ensureMapLibreCss() {
+  if (typeof document === 'undefined' || document.getElementById(MAPLIBRE_CSS_ID)) return;
+  const link = document.createElement('link');
+  link.id = MAPLIBRE_CSS_ID;
+  link.rel = 'stylesheet';
+  link.href = MAPLIBRE_CSS_HREF;
+  document.head.appendChild(link);
+}
+
+function splitLegacyHtml(rawHtml: string): {
+  shellBefore: string;
+  mainInner: string;
+  shellAfter: string;
+} {
+  const match = rawHtml.match(/^([\s\S]*?)<main[^>]*>([\s\S]*?)<\/main>([\s\S]*)$/i);
+  if (!match) {
+    return { shellBefore: '', mainInner: rawHtml, shellAfter: '' };
+  }
+  return {
+    shellBefore: match[1] ?? '',
+    mainInner: match[2] ?? '',
+    shellAfter: match[3] ?? '',
+  };
+}
+
+function normalizePath(pathname: string): string {
+  if (!pathname || pathname === '/') return '/';
+  return pathname.replace(/\/+$/, '') || '/';
+}
+
 function resolveNavCategory(pathname: string): string {
-  if (pathname === '/' || pathname === '/index.html') return 'beranda';
-  if (pathname.startsWith('/profil')) return 'profil';
-  if (pathname.startsWith('/informasi')) return 'informasi';
-  if (pathname.startsWith('/pendaftaran')) return 'pendaftaran';
-  if (pathname.startsWith('/data')) return 'data';
-  if (pathname.startsWith('/monetisasi')) return 'monetisasi';
-  if (pathname.startsWith('/diorama-ip')) return 'diorama-ip';
+  const clean = normalizePath(pathname);
+  if (clean === '/' || clean === '/index.html') return 'beranda';
+  if (clean.startsWith('/profil')) return 'profil';
+  if (clean.startsWith('/informasi')) return 'informasi';
+  if (clean.startsWith('/pendaftaran')) return 'pendaftaran';
+  if (clean.startsWith('/data')) return 'data';
+  if (clean.startsWith('/monetisasi')) return 'monetisasi';
+  if (clean.startsWith('/diorama-ip')) return 'diorama-ip';
   if (
-    pathname.startsWith('/ruang-takon') ||
-    pathname.startsWith('/penelusuran') ||
-    pathname.startsWith('/portal') ||
-    pathname.startsWith('/kontak')
+    clean.startsWith('/ruang-takon') ||
+    clean.startsWith('/takon') ||
+    clean.startsWith('/penelusuran') ||
+    clean.startsWith('/portal') ||
+    clean.startsWith('/kontak')
   ) {
     return 'dukungan';
   }
@@ -69,7 +115,10 @@ function resolveNavCategory(pathname: string): string {
 }
 
 function syncNavbarActiveState(root: HTMLElement, pathname: string) {
-  const activeCat = resolveNavCategory(pathname);
+  const cleanPath = normalizePath(pathname);
+  const activePathForMenu = cleanPath === '/takon' ? '/ruang-takon' : cleanPath;
+  const activeCat = resolveNavCategory(cleanPath);
+
   root.querySelectorAll<HTMLElement>('#navlinks a[data-nav-key]').forEach((anchor) => {
     const isActive = anchor.dataset.navKey === activeCat;
     if (isActive) {
@@ -93,8 +142,9 @@ function syncNavbarActiveState(root: HTMLElement, pathname: string) {
     }
 
     drop.querySelectorAll<HTMLAnchorElement>('.drop-menu a[href]').forEach((item) => {
-      const href = item.getAttribute('href') ?? '';
-      if (href === pathname) {
+      const href = normalizePath(item.getAttribute('href') ?? '');
+      // Highlight matching submenu item primarily inside its active parent category
+      if (isActive && href === activePathForMenu) {
         item.setAttribute('aria-current', 'page');
         item.setAttribute('data-active', 'true');
       } else {
@@ -178,6 +228,24 @@ export function LegacyPage({
   const pathname = usePathname();
   const pageRef = useRef<HTMLDivElement>(null);
 
+  const parsedParts = useMemo(() => {
+    if (html === undefined) return null;
+    return splitLegacyHtml(html);
+  }, [html]);
+
+  const headerHtml = useMemo(
+    () => ({ __html: parsedParts ? parsedParts.shellBefore : (beforeMain ?? '') }),
+    [beforeMain, parsedParts],
+  );
+  const mainHtml = useMemo(
+    () => (parsedParts ? { __html: parsedParts.mainInner } : null),
+    [parsedParts],
+  );
+  const footerHtml = useMemo(
+    () => ({ __html: parsedParts ? parsedParts.shellAfter : (afterMain ?? '') }),
+    [afterMain, parsedParts],
+  );
+
   useEffect(() => {
     const page = pageRef.current;
     if (!page) return;
@@ -185,6 +253,18 @@ export function LegacyPage({
     const mainEl = page.querySelector<HTMLElement>('main');
     mainEl?.classList.remove('is-exiting');
     syncNavbarActiveState(page, pathname);
+
+    // Release any awaiting View Transition snapshot as soon as the new route DOM commits
+    if (pendingViewTransitionResolve) {
+      const resolveVt = pendingViewTransitionResolve;
+      pendingViewTransitionResolve = null;
+      resolveVt();
+    }
+
+    // Conditionally inject MapLibre CSS only on pages that actually mount #kikMap
+    if (page.querySelector('#kikMap')) {
+      ensureMapLibreCss();
+    }
 
     // Staggered entrance for above-the-fold elements, IntersectionObserver for below-the-fold,
     // and smooth count-up for numeric statistics
@@ -360,9 +440,53 @@ export function LegacyPage({
       const nextPath = legacyRoutes[destination.pathname] ?? destination.pathname;
       const targetUrl = `${nextPath}${destination.search}${destination.hash}`;
       window.dispatchEvent(new Event('jogja-ip:route-start'));
+
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const docWithVt = document as DocumentWithViewTransition;
+
+      if (!reducedMotion && typeof docWithVt.startViewTransition === 'function') {
+        document.documentElement.classList.add('vt-navigating');
+        try {
+          const transition = docWithVt.startViewTransition(
+            () =>
+              new Promise<void>((resolve) => {
+                const safetyTimer = window.setTimeout(() => {
+                  if (pendingViewTransitionResolve === done) {
+                    pendingViewTransitionResolve = null;
+                  }
+                  resolve();
+                }, 420);
+                const done = () => {
+                  window.clearTimeout(safetyTimer);
+                  resolve();
+                };
+                pendingViewTransitionResolve = done;
+                router.push(targetUrl);
+              }),
+          );
+          transition.finished
+            .catch(() => undefined)
+            .finally(() => {
+              document.documentElement.classList.remove('vt-navigating');
+            });
+          return;
+        } catch {
+          document.documentElement.classList.remove('vt-navigating');
+        }
+      }
+
+      if (!reducedMotion && mainEl) {
+        mainEl.classList.add('is-exiting');
+        exitNavTimer = window.setTimeout(() => {
+          router.push(targetUrl);
+        }, 115);
+        return;
+      }
+
       router.push(targetUrl);
     };
 
+    let exitNavTimer: number | undefined;
     page.addEventListener('click', handleInternalNavigation);
 
     document.querySelectorAll('script[data-jogja-app="true"]').forEach((el) => el.remove());
@@ -613,6 +737,7 @@ export function LegacyPage({
         'formHki',
         'formCobrand',
         'takonForm',
+        'complaintForm',
         'trackForm',
         'bimtekEventForm',
       ];
@@ -620,7 +745,12 @@ export function LegacyPage({
       event.preventDefault();
       event.stopImmediatePropagation();
 
-      if (form.id === 'formHki' || form.id === 'formCobrand' || form.id === 'takonForm') {
+      if (
+        form.id === 'formHki' ||
+        form.id === 'formCobrand' ||
+        form.id === 'takonForm' ||
+        form.id === 'complaintForm'
+      ) {
         if (pendingSubmissions.has(form)) return;
         pendingSubmissions.add(form);
         const type =
@@ -631,10 +761,19 @@ export function LegacyPage({
           const submission = await createSubmission(new FormData(form), type);
           form.reset();
           if (type === 'TAKON') {
-            const notice = page.querySelector<HTMLElement>('#takonNotice');
+            const noticeSelector =
+              form.id === 'complaintForm' ? '#complaintNotice' : '#takonNotice';
+            const notice = page.querySelector<HTMLElement>(noticeSelector);
             if (notice)
-              notice.textContent = `Pertanyaan tercatat dengan kode ${submission.reference}.`;
-            showToast('Pertanyaan berhasil dikirim ke server.');
+              notice.textContent =
+                form.id === 'complaintForm'
+                  ? `Pengaduan berhasil dikirim dengan kode ${submission.reference}.`
+                  : `Pertanyaan tercatat dengan kode ${submission.reference}.`;
+            showToast(
+              form.id === 'complaintForm'
+                ? `Pengaduan terkirim (${submission.reference}).`
+                : 'Pertanyaan berhasil dikirim ke server.',
+            );
           } else {
             const modal = page.querySelector<HTMLElement>('#confirmModal');
             const confirmText = page.querySelector<HTMLElement>('#confirmText');
@@ -858,6 +997,29 @@ export function LegacyPage({
       }
     };
 
+    // Attach form & admin listeners immediately (do NOT wait for /legacy/app.js script.onload)
+    // so form submissions can never race into a native browser HTML reload.
+    document.addEventListener('submit', handleSubmit, true);
+    document.addEventListener('click', handleAdminAction, true);
+    document.addEventListener('change', handleQuestionStatus, true);
+    adminLogoutEl = page.querySelector<HTMLButtonElement>('#adminLogout');
+    adminLogoutEl?.addEventListener('click', handleLogout);
+
+    // Fetch public BIMTEK events ONLY when #bimtek-kalender is actually present on the active page
+    if (page.querySelector('#bimtek-kalender')) {
+      fetchBimtekEvents()
+        .then((events) => {
+          if (!disposed) renderPublicEvents(events);
+        })
+        .catch(() => {
+          if (disposed) return;
+          const container = page.querySelector<HTMLElement>('#bimtek-kalender .flow-state');
+          if (container)
+            container.textContent =
+              'Jadwal BIMTEK tidak dapat dimuat. Periksa koneksi lalu coba lagi.';
+        });
+    }
+
     script.onload = () => {
       if (disposed) return;
       window.jogjaIpSetBackendData?.([], []);
@@ -900,12 +1062,6 @@ export function LegacyPage({
           });
       }
 
-      document.addEventListener('submit', handleSubmit, true);
-      document.addEventListener('click', handleAdminAction, true);
-      document.addEventListener('change', handleQuestionStatus, true);
-      adminLogoutEl = page.querySelector<HTMLButtonElement>('#adminLogout');
-      adminLogoutEl?.addEventListener('click', handleLogout);
-
       refreshTimer = window.setInterval(() => {
         const hasAdminSession = Boolean(sessionStorage.getItem('jogjaIpAdminSession'));
         const dashboardIsOpen = page.querySelector('#adminDashboard')?.classList.contains('open');
@@ -926,6 +1082,7 @@ export function LegacyPage({
     document.body.append(script);
     return () => {
       disposed = true;
+      if (exitNavTimer !== undefined) window.clearTimeout(exitNavTimer);
       if (revealFallbackTimer !== undefined) window.clearTimeout(revealFallbackTimer);
       activeRafIds.forEach((id) => window.cancelAnimationFrame(id));
       activeRafIds.clear();
@@ -948,22 +1105,15 @@ export function LegacyPage({
     };
   }, [html, beforeMain, afterMain, openLogin, pathname, router]);
 
-  if (html !== undefined) {
-    return (
-      <div
-        key={pathname}
-        className="page-transition-stage"
-        ref={pageRef}
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
-    );
-  }
-
   return (
     <div key={pathname} className="page-transition-stage" ref={pageRef}>
-      <div className="legacy-shell-fragment" dangerouslySetInnerHTML={{ __html: beforeMain ?? '' }} />
-      <main>{children}</main>
-      <div className="legacy-shell-fragment" dangerouslySetInnerHTML={{ __html: afterMain ?? '' }} />
+      <div className="legacy-shell-fragment" dangerouslySetInnerHTML={headerHtml} />
+      {mainHtml !== null ? (
+        <main key={pathname} dangerouslySetInnerHTML={mainHtml} />
+      ) : (
+        <main key={pathname}>{children}</main>
+      )}
+      <div className="legacy-shell-fragment" dangerouslySetInnerHTML={footerHtml} />
     </div>
   );
 }

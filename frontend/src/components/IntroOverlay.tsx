@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { usePathname } from 'next/navigation';
 
 const INTRO_STORAGE_KEY = 'jogjaIpIntroPlayed';
 const DISSOLVE_DURATION_MS = 560;
@@ -10,8 +11,18 @@ const INTRO_STALL_TIMEOUT_MS = 2800;
 // is visually frozen (for example, during a decode or GPU hiccup).
 const INTRO_HARD_TIMEOUT_MS = 10000;
 
+/** Tracks whether the intro has already been evaluated in the current JS document load. */
+let introHandledForCurrentDocumentLoad = false;
+
 export function IntroOverlay() {
-  const [visible, setVisible] = useState(true);
+  const pathname = usePathname();
+  const isHome = pathname === '/' || pathname === '/index.html';
+  const [visible, setVisible] = useState(
+    () =>
+      isHome &&
+      !introHandledForCurrentDocumentLoad &&
+      (typeof window === 'undefined' || !window.__jogjaIpNavigatedFromOtherPage),
+  );
   const [dissolving, setDissolving] = useState(false);
   const overlayRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -41,11 +52,17 @@ export function IntroOverlay() {
   useEffect(() => {
     const overlay = overlayRef.current;
     const video = videoRef.current;
+    if (!isHome) {
+      return;
+    }
+
     if (shouldPlayRef.current === null) {
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const navigationEntry = performance.getEntriesByType('navigation')[0] as
         PerformanceNavigationTiming | undefined;
       const navigationType = navigationEntry?.type ?? 'navigate';
+      const cameFromOtherPageInSpa =
+        introHandledForCurrentDocumentLoad || Boolean(window.__jogjaIpNavigatedFromOtherPage);
       let introSeen = false;
 
       try {
@@ -55,7 +72,13 @@ export function IntroOverlay() {
         // Playback still works when browser storage is unavailable.
       }
 
-      shouldPlayRef.current = !prefersReducedMotion && (!introSeen || navigationType === 'reload');
+      introHandledForCurrentDocumentLoad = true;
+
+      // Play ONLY on Beranda (/) on first visit or real F5/reload; never when returning from another page.
+      shouldPlayRef.current =
+        !prefersReducedMotion &&
+        !cameFromOtherPageInSpa &&
+        (!introSeen || navigationType === 'reload');
     }
 
     if (!shouldPlayRef.current) {
@@ -128,9 +151,9 @@ export function IntroOverlay() {
         window.clearTimeout(timerRef.current);
       }
     };
-  }, [finishIntro]);
+  }, [finishIntro, isHome]);
 
-  if (!visible) return null;
+  if (!isHome || !visible) return null;
 
   return (
     <div
