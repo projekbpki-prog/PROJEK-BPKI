@@ -28,7 +28,7 @@ const EVENT_TABS: Array<{ id: EventRegion; label: string; summary: string }> = [
   {
     id: 'luar-negeri',
     label: 'Luar Negeri',
-    summary: 'Pameran internasional dan business matching ekspor bagi produk berlisensi KI & Co-Branding.',
+    summary: 'Pameran internasional dan business matching ekspor bagi produk bersertifikat KI & rekomendasi co-branding.',
   },
 ];
 
@@ -40,7 +40,7 @@ const EVENT_DATA: Record<EventRegion, EventItem[]> = {
       location: 'Jogja Expo Center (JEC)',
       scheme: 'Partisipasi Langsung',
       quota: '30 UKM terkurasi',
-      notes: 'Stan pameran langsung bagi UKM berlisensi Jogja Mark, 100% Jogja, dan Jogja Tradition.',
+      notes: 'Stan pameran langsung bagi UKM penerima rekomendasi co-branding Jogja Mark, 100% Jogja, dan Jogja Tradition.',
     },
     {
       title: 'Pojok Etalase Produk Co-Branding DIY',
@@ -84,7 +84,7 @@ const EVENT_DATA: Record<EventRegion, EventItem[]> = {
       location: 'Paviliun Indonesia',
       scheme: 'Partisipasi Langsung',
       quota: '10 jenama terkurasi',
-      notes: 'Business matching langsung dengan buyer internasional dan mitra lisensi desain.',
+      notes: 'Business matching langsung dengan buyer internasional dan mitra rekomendasi co-branding desain.',
     },
   ],
 };
@@ -101,7 +101,7 @@ export function MonetisasiClient() {
         <h2 className="section-title">Penguatan Nilai Ekonomi Kekayaan Intelektual.</h2>
         <p className="section-sub">
           Empat skema pendampingan BPKI Dinas Pariwisata DIY bagi pelaku UKM pemilik sertifikat HKI
-          dan lisensi Jogja Co-Branding agar karya terlindungi sekaligus berkembang secara komersial.
+          dan rekomendasi co-branding agar karya terlindungi sekaligus berkembang secara komersial.
         </p>
       </div>
 
@@ -114,7 +114,7 @@ export function MonetisasiClient() {
             </span>
             <h3>Empat Tahap Pendampingan Inkubasi</h3>
           </div>
-          <a className="flow-link" href="/ruang-takon">
+          <a className="flow-link" href="/takon">
             Konsultasi Program Inkubasi <ActionIcon name="consultation" />
           </a>
         </div>
@@ -198,7 +198,7 @@ export function MonetisasiClient() {
                   <strong>Kuota:</strong> {ev.quota}
                 </span>
               </div>
-              <a className="flow-link" href="/ruang-takon" style={{ marginTop: 10 }}>
+              <a className="flow-link" href="/takon" style={{ marginTop: 10 }}>
                 Ajukan Partisipasi ({ev.scheme}) <ActionIcon name="new" />
               </a>
             </article>
@@ -212,7 +212,7 @@ export function MonetisasiClient() {
           <span className="flow-index">PILAR 03 · FASILITASI PEMBIAYAAN &amp; SARANA</span>
           <h3>Akses Kredit Bank Pemerintah &amp; Hibah Alat/Barang</h3>
           <p>
-            BPKI DIY menjembatani pelaku UKM pemilik sertifikat KI dan lisensi Co-Branding untuk
+            BPKI DIY menjembatani pelaku UKM pemilik sertifikat KI dan rekomendasi co-branding untuk
             mengakses skema pembiayaan perbankan pemerintah serta program hibah peralatan produksi.
           </p>
           <ul className="req-list" style={{ marginTop: 8 }}>
@@ -225,30 +225,30 @@ export function MonetisasiClient() {
               produksi dari pemerintah daerah maupun kementerian terkait.
             </li>
           </ul>
-          <a className="flow-action" href="/ruang-takon" style={{ marginTop: 14 }}>
+          <a className="flow-action" href="/takon" style={{ marginTop: 14 }}>
             Konsultasi Akses Fasilitasi
           </a>
         </article>
 
-        <article className="flow-card" id="pilar-lisensi">
+        <article className="flow-card" id="pilar-hak-guna">
           <span className="flow-index">PILAR 04 · HAK PENGGUNAAN KARYA</span>
-          <h3>Pendampingan Skema Lisensi &amp; Royalti</h3>
+          <h3>Pendampingan Rekomendasi Co-Branding &amp; Royalti</h3>
           <p>
             Optimalkan nilai komersial karya cipta, merek, paten, maupun desain industri melalui
             perjanjian pemanfaatan hak yang adil dan tercatat secara hukum.
           </p>
           <ul className="req-list" style={{ marginTop: 8 }}>
             <li>
-              <strong>Skema Lisensi:</strong> Bimbingan penyusunan perjanjian izin penggunaan merek
-              atau karya kepada pihak ketiga/mitra produksi.
+              <strong>Hak Penggunaan:</strong> Pendampingan rekomendasi co-branding dan penyusunan
+              perjanjian rekomendasi co-branding penggunaan merek atau karya kepada pihak ketiga/mitra produksi.
             </li>
             <li>
               <strong>Skema Royalti:</strong> Edukasi mekanisme perhitungan royalti, pencatatan
-              perjanjian lisensi di DJKI, dan perlindungan hak ekonomi kreator.
+              perjanjian rekomendasi co-branding di DJKI, dan perlindungan hak ekonomi kreator.
             </li>
           </ul>
-          <a className="flow-action" href="/ruang-takon" style={{ marginTop: 14 }}>
-            Konsultasi Lisensi &amp; Royalti
+          <a className="flow-action" href="/takon" style={{ marginTop: 14 }}>
+            Konsultasi Rekomendasi Co-Branding &amp; Royalti
           </a>
         </article>
       </div>

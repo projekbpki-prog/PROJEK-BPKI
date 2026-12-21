@@ -51,7 +51,7 @@ header {
   top: 0;
   z-index: 20;
   padding: 28px 0 0;
-  background: #86512e url('bg-kayu-header-polos.png') center 55% / cover no-repeat;
+  background: #86512e url('bg-kayu-header-polos.webp') center 55% / cover no-repeat;
   box-shadow: 0 4px 16px #24160d30;
 }
 .shell.nav {
@@ -311,7 +311,7 @@ header {
 .hero {
   position: relative;
   overflow: hidden;
-  background: #17244d url('jogja-ip-hero.png') center 48% / cover no-repeat;
+  background: #17244d url('jogja-ip-hero.webp') center 48% / cover no-repeat;
   color: #fff;
   min-height: 580px;
 }
@@ -4477,27 +4477,28 @@ footer {
 .intro-screen {
   background: #09132b;
   transition:
-    opacity 0.56s ease,
-    filter 0.56s ease,
+    opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
     visibility 0.56s ease;
-  will-change: opacity, filter;
+  will-change: opacity, transform;
 }
 .intro-screen.intro-dissolve {
   opacity: 0;
-  filter: blur(6px);
+  transform: scale(1.015);
   pointer-events: none;
 }
 
-.page-transition-stage main {
-  animation: pageMainEnter 180ms ease-out both;
+header:not(.admin-top-panel) {
+  view-transition-name: site-header;
 }
-.page-transition-stage main.is-exiting {
-  pointer-events: none;
+
+.page-transition-stage main {
+  animation: pageMainEnter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 @keyframes pageMainEnter {
   from {
-    opacity: 0.9;
-    transform: translateY(4px);
+    opacity: 0;
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -5095,6 +5096,11 @@ ol.req-list li::marker {
   }
   .reveal-on-scroll {
     opacity: 1 !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }
 
@@ -5754,7 +5760,7 @@ header {
   position: relative;
   overflow: hidden;
   min-height: clamp(500px, 46vw, 760px);
-  background: #23160e url('jogja-ip-hero-background.png?v=1') center center / cover no-repeat;
+  background: #23160e url('jogja-ip-hero-background.webp?v=1') center center / cover no-repeat;
   color: #fdf8ef;
 }
 
@@ -7119,6 +7125,11 @@ main li a[href]:not(.btn):not(.flow-link):not(.flow-action):hover,
   .reveal-on-scroll {
     opacity: 1 !important;
   }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }
 
 
@@ -7576,8 +7587,8 @@ html.nav-drawer-open header:not(.admin-top-panel) {
     position: sticky;
     top: 0;
     z-index: 1020;
-    padding-top: var(--safe-top);
-    background: #fbf7ed;
+    padding-top: calc(10px + var(--safe-top));
+    background: #86512e url('bg-kayu-header-polos.webp') center 55% / cover no-repeat;
   }
 
   header:not(.admin-top-panel) > .nav {
@@ -7853,6 +7864,21 @@ html.nav-drawer-open header:not(.admin-top-panel) {
       color var(--motion-fast, 160ms) ease;
   }
 
+  .nav-drawer-menu > .nav-drop > summary .nav-chevron {
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .nav-drawer-menu > .nav-drop[open] > summary .nav-chevron {
+    transform: rotate(180deg);
+  }
+
+  .nav-drawer-menu .drop-menu a[aria-current='page'],
+  .nav-drawer-menu .drop-menu a[data-active='true'] {
+    background: #f8f2e4;
+    color: var(--navy);
+    font-weight: 700;
+  }
+
   .nav-drawer-menu .drop-menu a:active {
     background: #f3ead8;
   }
@@ -7899,9 +7925,37 @@ html.nav-drawer-open header:not(.admin-top-panel) {
   }
 }
 
+@media (max-width: 1024px) {
+  .nav-actions .login,
+  .drawer-header-actions .login {
+    min-height: 44px;
+    min-width: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  header:not(.admin-top-panel) {
+    padding-top: calc(8px + var(--safe-top));
+  }
+}
+
+@media (max-width: 480px) {
+  .nav > .brand {
+    overflow: hidden;
+  }
+
+  .nav > .brand .brandname {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
 @media (max-width: 360px) {
   .nav-drawer-header .drawer-brand {
-    max-width: calc(100% - 116px);
+    max-width: calc(100% - 124px);
     padding: 0 28px 0 10px;
     gap: 7px;
   }
@@ -7922,8 +7976,8 @@ html.nav-drawer-open header:not(.admin-top-panel) {
 
 @media (max-width: 420px) {
   .nav > .brand {
-    max-width: calc(100% - 122px);
-    padding: 0 36px 0 12px;
+    max-width: calc(100% - 130px);
+    padding: 0 34px 0 12px;
     gap: 8px;
   }
 
@@ -7949,16 +8003,31 @@ html.nav-drawer-open header:not(.admin-top-panel) {
 
 @media (max-width: 350px) {
   .nav > .brand {
-    max-width: calc(100% - 114px);
-    padding: 0 28px 0 10px;
+    max-width: calc(100% - 122px);
+    padding: 0 26px 0 10px;
+    gap: 6px;
+  }
+
+  .nav > .brand .brandmark {
+    width: 32px;
+    height: 32px;
   }
 
   .nav > .brand .brandname {
-    font-size: 15px;
+    font-size: 14.5px;
   }
 
   .nav > .brand .brandname small {
     display: none;
+  }
+
+  .nav-actions {
+    gap: 6px;
+  }
+
+  .login {
+    padding: 0 10px;
+    font-size: 12px;
   }
 }
 
@@ -8376,5 +8445,573 @@ footer#kontak {
     transition: none !important;
     animation: none !important;
     transform: none !important;
+  }
+}
+
+
+/* Fase 4 — Kerapian responsif minor mobile (360px) & tablet (768px) tanpa mengubah tampilan desktop asli */
+html,
+body {
+  overflow-x: clip;
+}
+
+@media (max-width: 768px) {
+  .flow-card,
+  .pergub-card,
+  .req-card,
+  .admin-row,
+  .editorial-ledger-row,
+  .editorial-dir-item {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .flow-section table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .filter-tab-row {
+    flex-wrap: wrap;
+  }
+}
+
+/* ==========================================================================
+   FASE 03 — Optimasi Homepage (/) Mobile & Tablet (PRD v1.1)
+   Terisolasi 100% dalam @media (0% perubahan layout desktop > 1024px)
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .hero.hero-heritage .shell.hero-inner {
+    padding: 44px 24px 72px;
+  }
+
+  .hero.hero-heritage .hero-copy {
+    margin-left: 0 !important;
+    max-width: min(100%, 560px);
+  }
+
+  .service-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .metric-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 16px;
+  }
+
+  .metric {
+    padding: 14px 12px;
+    border-right: 0;
+    border-bottom: 1px solid #e4dccb;
+    min-width: 0;
+  }
+
+  .metric:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+
+  .map-two-col {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .map-col-left,
+  .map-col-right {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero.hero-heritage {
+    min-height: 440px;
+  }
+
+  .hero.hero-heritage .shell.hero-inner {
+    min-height: 440px;
+    padding: 36px 18px 60px;
+  }
+
+  .hero.hero-heritage h1 {
+    font-size: clamp(27px, 6.8vw, 38px);
+    line-height: 1.14;
+  }
+
+  .hero.hero-heritage .hero-copy p {
+    font-size: 14.5px;
+    line-height: 1.62;
+  }
+
+  .service-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .service-card {
+    min-width: 0;
+    padding: 20px 18px;
+  }
+
+  .metric-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .metric strong {
+    font-size: clamp(22px, 5.5vw, 30px);
+    line-height: 1.15;
+    word-break: break-word;
+  }
+
+  .metric span {
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  .batik-section-divider {
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  footer#kontak .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  footer#kontak .footer-brand {
+    max-width: 100%;
+  }
+
+  footer#kontak .footer-grid > div:not(.footer-brand) a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+  }
+
+  footer#kontak .copyright {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    line-height: 1.5;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero.hero-heritage {
+    min-height: 400px;
+  }
+
+  .hero.hero-heritage .shell.hero-inner {
+    min-height: 400px;
+    padding: 28px 16px 48px;
+  }
+
+  .hero.hero-heritage .eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.22em;
+  }
+
+  .hero.hero-heritage h1 {
+    font-size: clamp(25px, 7.6vw, 34px);
+    line-height: 1.14;
+  }
+
+  .hero.hero-heritage .hero-copy p {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .hero.hero-heritage .hero-ctas {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+    margin-top: 20px;
+  }
+
+  .hero.hero-heritage .hero-ctas .btn {
+    width: 100%;
+    min-height: 46px;
+    justify-content: center;
+    padding: 12px 16px;
+    font-size: 13.5px;
+  }
+
+  .cta-box {
+    padding: 22px 16px;
+    gap: 14px;
+  }
+
+  .cta-box .btn {
+    width: 100%;
+    min-height: 46px;
+    justify-content: center;
+  }
+
+  footer#kontak .footer-brand .brand {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  footer#kontak .footer-brand .brandname {
+    font-size: 18px;
+  }
+}
+
+@media (max-width: 430px) {
+  .service-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .metric-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .metric {
+    padding: 12px 8px;
+  }
+
+  .metric strong {
+    font-size: clamp(20px, 6vw, 26px);
+  }
+
+  .metric span {
+    font-size: 12px;
+  }
+}
+
+/* ==========================================================================
+   FASE 04 — Optimasi Seluruh Subpages Mobile & Tablet (PRD v1.1)
+   Terisolasi 100% dalam @media (0% perubahan layout desktop > 1024px)
+   ========================================================================== */
+@media (max-width: 1024px) {
+  /* Pastikan modal Diorama KI Online selalu berada di atas sticky header (z-index: 1020) */
+  .diorama-dialog-overlay {
+    z-index: 2100;
+  }
+
+  .visi-misi-grid,
+  .req-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .org-chart-viewport {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 768px) {
+  /* Anti-zoom iOS Safari pada seluruh kontrol form tersisa */
+  .admin-row select,
+  .admin-row-controls textarea,
+  .admin-question select,
+  .admin-note input {
+    font-size: 16px;
+    min-height: 46px;
+  }
+
+  .field input[type='file'] {
+    max-width: 100%;
+    font-size: 14px;
+  }
+
+  /* Touch target >= 44x44px untuk seluruh elemen interaktif subpages */
+  .close {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+  }
+
+  .flow-action {
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+
+  .map-style-button {
+    min-height: 44px;
+  }
+
+  .maplibregl-ctrl-group button {
+    width: 44px !important;
+    height: 44px !important;
+  }
+
+  .faq-item summary {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 0;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+
+  .faq-item p {
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+
+  .consent {
+    min-height: 44px;
+    align-items: center;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .consent input {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+  }
+
+  /* Resolusi konflik .filter-tab-row: wrap rapi dengan touch target >= 44px */
+  .filter-tab-row {
+    display: flex;
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 8px;
+    max-width: 100%;
+  }
+
+  .filter-tab-btn {
+    min-height: 44px;
+    padding: 8px 14px;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+
+  /* Grid, header seksi, katalog, & tipografi subpages */
+  .flow-grid.two,
+  .flow-grid.three,
+  .flow-grid.four,
+  .data-filters {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .req-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .location-note {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .flow-state,
+  .flow-note {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .field small,
+  .flow-label {
+    font-size: 12px;
+  }
+
+  .pergub-meta {
+    flex-wrap: wrap;
+    gap: 6px 14px;
+  }
+
+  /* Galeri: rasio konsisten di mobile */
+  #informasi-galeri .flow-card img,
+  #informasi-galeri .flow-card video {
+    aspect-ratio: 16 / 10;
+    height: auto !important;
+  }
+
+  /* Peta KIK API preview list touch target */
+  #kikApiPreview button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 480px) {
+  .flow-heading .section-title {
+    font-size: clamp(23px, 6.8vw, 30px);
+    line-height: 1.18;
+  }
+
+  .flow-heading .section-sub {
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .sebaran-summary-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .editorial-ledger-row,
+  .editorial-ledger-code,
+  .editorial-ledger-main,
+  .editorial-ledger-meta {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .diorama-dialog-content {
+    max-height: 88dvh;
+    padding: 18px 16px;
+  }
+
+  .kontak-map-frame iframe {
+    min-height: 240px;
+  }
+}
+
+/* ==========================================================================
+   FASE 05 — Form, Tabel/Ledger & Peta Touchscreen Mobile (PRD v1.1)
+   Terisolasi 100% dalam @media (0% perubahan layout desktop > 1024px)
+   ========================================================================== */
+@media (max-width: 768px) {
+  /* 1. Formulir Mobile: cegah auto-zoom iOS Safari (16px) & pastikan touch target >= 44px */
+  form input:not([type='checkbox']):not([type='radio']):not([type='hidden']),
+  form select,
+  form textarea,
+  .login-modal input:not([type='checkbox']):not([type='radio']) {
+    font-size: 16px;
+    min-height: 46px;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .field {
+    margin: 12px 0;
+  }
+
+  .field span {
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+
+  .public-form button[type='submit'],
+  .track-form button[type='submit'],
+  .login-modal button[type='submit'] {
+    min-height: 46px;
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* 2. Katalog, Tabel & Ledger Mobile: 0px horizontal overflow & label terbaca jelas */
+  #hkiResults .flow-card,
+  #cbResults .flow-card,
+  #trackResults .flow-card {
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .editorial-ledger-row [data-label]::before {
+    font-size: 11.5px;
+    margin-bottom: 4px;
+  }
+
+  .editorial-ledger-row .flow-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* 3. Peta Interaktif Touchscreen (#kikMap) */
+  .map-col-left {
+    width: 100%;
+    min-width: 0;
+  }
+
+  #kikMap {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .map-style-switch {
+    position: static;
+    margin-bottom: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .diy-map-marker {
+    min-width: 44px;
+    min-height: 44px;
+    display: grid;
+    place-items: center;
+  }
+
+  .diy-map-popup {
+    max-width: min(260px, calc(100vw - 36px)) !important;
+  }
+
+  .diy-map-popup .maplibregl-popup-close-button {
+    min-width: 44px;
+    min-height: 44px;
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+    line-height: 1;
+    color: var(--navy);
+    background: transparent;
+    border-radius: 999px;
+    top: 2px;
+    right: 2px;
+    display: grid;
+    place-items: center;
+  }
+
+  .diy-popup-card {
+    padding-right: 28px;
+  }
+
+  .diy-popup-detail {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .diy-map-popup {
+    max-width: min(230px, calc(100vw - 32px)) !important;
+  }
+
+  .diy-popup-card h4 {
+    font-size: 15px;
+    line-height: 1.25;
+  }
+
+  .diy-popup-stats {
+    gap: 8px;
+  }
+}
+
+/* ==========================================================================
+   FASE 06 — Intro Skip Safe-Area & Touch Comfort (PRD v1.1)
+   ========================================================================== */
+@media (max-width: 768px) {
+  .intro-skip {
+    min-width: 120px;
+    min-height: 46px;
+    padding: 12px 20px;
+    font-size: 14px;
+    right: max(18px, env(safe-area-inset-right));
+    bottom: max(28px, calc(16px + env(safe-area-inset-bottom)));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 }

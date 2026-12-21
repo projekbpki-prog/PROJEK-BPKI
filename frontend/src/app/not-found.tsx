@@ -18,8 +18,8 @@ export default function NotFound() {
           <Link className="btn btn-gold" href="/">
             Kembali ke Beranda
           </Link>
-          <Link className="flow-action" href="/ruang-takon">
-            Buka Ruang TAKON
+          <Link className="flow-action" href="/takon">
+            Buka TAKON
           </Link>
         </div>
       </article>

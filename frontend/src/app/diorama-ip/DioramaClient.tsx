@@ -13,7 +13,8 @@ type IpCategory =
   | 'Paten / Paten Sederhana'
   | 'Desain Industri'
   | 'Hak Cipta'
-  | 'Rahasia Dagang';
+  | 'Rahasia Dagang'
+  | 'Indikasi Geografis (IG)';
 
 type CobrandShowcase = {
   id: string;
@@ -46,6 +47,7 @@ const IP_FILTERS: IpCategory[] = [
   'Desain Industri',
   'Hak Cipta',
   'Rahasia Dagang',
+  'Indikasi Geografis (IG)',
 ];
 
 const COBRAND_ITEMS: CobrandShowcase[] = [
@@ -57,7 +59,7 @@ const COBRAND_ITEMS: CobrandShowcase[] = [
     region: 'Kota Yogyakarta',
     category: 'Kuliner & Oleh-Oleh',
     image: '/legacy/umkm/umkm-sekar-laras.jpg',
-    description: 'Produk kuliner khas Yogyakarta berlisensi resmi Jogja Mark dengan kemasan modern.',
+    description: 'Produk kuliner khas Yogyakarta penerima rekomendasi co-branding Jogja Mark dengan kemasan modern.',
   },
   {
     id: 'cb-2',
@@ -162,6 +164,16 @@ const IP_CERTIFICATES: IpCertificateItem[] = [
     year: '2025',
     summary: 'Metode pengolahan dan komposisi bumbu tahan simpan yang dilindungi melalui perjanjian kerahasiaan usaha.',
   },
+  {
+    id: 'ip-6',
+    title: 'Batik Nitik Yogyakarta & Salak Pondoh Sleman',
+    owner: 'MPIG Batik Nitik & MPIG Salak Pondoh DIY',
+    category: 'Indikasi Geografis (IG)',
+    regNumber: 'IDG000000084',
+    region: 'Daerah Istimewa Yogyakarta',
+    year: '2024',
+    summary: 'Pelindungan Indikasi Geografis (IG) terdaftar DIY yang mengangkat reputasi dan nilai ekonomi komoditas berbasis faktor geografis.',
+  },
 ];
 
 export function DioramaClient() {
@@ -182,11 +194,12 @@ export function DioramaClient() {
   return (
     <section className="flow-section shell" id="diorama-ip-page">
       <div className="flow-heading">
-        <span className="section-kicker">Diorama IP Online</span>
-        <h2 className="section-title">Etalase Visual Produk Co-Branding &amp; Sertifikat IP.</h2>
+        <span className="section-kicker">Diorama KI Online</span>
+        <h2 className="section-title">Etalase Visual Produk Co-Branding &amp; 6 Kategori KI.</h2>
         <p className="section-sub">
-          Jelajahi etalase produk berlisensi Jogja Co-Branding serta contoh portofolio sertifikat
-          Kekayaan Intelektual pelaku ekonomi kreatif Daerah Istimewa Yogyakarta.
+          Jelajahi etalase produk penerima rekomendasi co-branding Jogja Co-Branding serta portofolio
+          Diorama KI Online mencakup Hak Cipta, Merek, Paten/Paten Sederhana, Desain Industri,
+          Rahasia Dagang, dan Indikasi Geografis (IG).
         </p>
       </div>
 
@@ -197,7 +210,7 @@ export function DioramaClient() {
             <span className="flow-index" style={{ marginBottom: 4 }}>
               BAGIAN 01 · KATALOG PRODUK CO-BRANDING
             </span>
-            <h3>Produk UMKM Berlisensi Jogja Co-Branding</h3>
+            <h3>Produk UMKM penerima rekomendasi co-branding Jogja Co-Branding</h3>
           </div>
           <div className="filter-tab-row" role="group" aria-label="Filter logo Co-Branding">
             {COBRAND_FILTERS.map((brand) => (
@@ -255,7 +268,7 @@ export function DioramaClient() {
             <span className="flow-index" style={{ marginBottom: 4 }}>
               BAGIAN 02 · REGISTER KLASIFIKASI KEKAYAAN INTELEKTUAL
             </span>
-            <h3>Portofolio Lima Kategori Sertifikat KI</h3>
+            <h3>Portofolio Enam Kategori Sertifikat KI (Diorama KI Online)</h3>
           </div>
           <div className="filter-tab-row" role="group" aria-label="Filter kategori Sertifikat IP">
             {IP_FILTERS.map((cat) => (
@@ -299,7 +312,7 @@ export function DioramaClient() {
             </article>
           ))}
           <div className="editorial-ledger-foot">
-            Catatan: Nomor pencatatan di atas merupakan ilustrasi format arsip publik untuk lima
+            Catatan: Nomor pencatatan di atas merupakan ilustrasi format arsip publik untuk enam
             klasifikasi layanan Kekayaan Intelektual yang difasilitasi BPKI DIY.
           </div>
         </div>
@@ -348,7 +361,7 @@ export function DioramaClient() {
                   </div>
                   <div className="diorama-dialog-actions">
                     <a className="btn btn-gold" href="/pendaftaran/cobranding">
-                      Ajukan Lisensi Co-Branding
+                      Ajukan Rekomendasi Co-Branding
                     </a>
                     <Dialog.Close asChild>
                       <button type="button" className="flow-action">
@@ -364,7 +377,7 @@ export function DioramaClient() {
       </Dialog.Root>
 
       <div className="location-note" style={{ marginTop: 22 }}>
-        <span>Ingin produk atau sertifikat KI Anda tampil di Diorama IP Online BPKI DIY?</span>
+        <span>Ingin produk atau sertifikat KI Anda tampil di Diorama KI Online BPKI DIY?</span>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
           <a className="btn btn-gold" href="/pendaftaran/cobranding">
             Daftar Co-Branding

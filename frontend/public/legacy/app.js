@@ -1,6 +1,10 @@
 (() => {
+  const initApp = () => {
   if (window.jogjaIpCleanupApp) window.jogjaIpCleanupApp();
   const cleanupCallbacks = [];
+  const ac = new AbortController();
+  const { signal } = ac;
+  cleanupCallbacks.push(() => ac.abort());
   window.jogjaIpCleanupApp = () => {
     while (cleanupCallbacks.length) {
       const fn = cleanupCallbacks.pop();
@@ -67,19 +71,33 @@
     navBackdrop.addEventListener('click', onBackdropClick);
     cleanupCallbacks.push(() => {
       navBackdrop?.removeEventListener('click', onBackdropClick);
+      nav?.classList.remove('open');
       document.documentElement.classList.remove('nav-drawer-open');
       document.body.classList.remove('nav-drawer-open');
       navBackdrop?.classList.remove('is-open');
+      if (menu) {
+        menu.setAttribute('aria-expanded', 'false');
+        menu.setAttribute('aria-label', 'Buka menu');
+        menu.textContent = '☰';
+      }
     });
   }
+  const onRouteStartDrawer = () => {
+    if (nav?.classList.contains('open')) setDrawerOpen(false);
+  };
+  window.addEventListener('jogja-ip:route-start', onRouteStartDrawer, { signal });
   if (nav)
     $$('a', nav).forEach((a) =>
-      a.addEventListener('click', () => {
-        setDrawerOpen(false);
-        $$('details.nav-drop', nav).forEach((d) => {
-          d.open = false;
-        });
-      }),
+      a.addEventListener(
+        'click',
+        () => {
+          setDrawerOpen(false);
+          $$('details.nav-drop', nav).forEach((d) => {
+            d.open = false;
+          });
+        },
+        { signal },
+      ),
     );
   if (nav) {
     const drops = $$('details.nav-drop', nav);
@@ -205,45 +223,61 @@
     };
     window.addEventListener('resize', onResize);
     window.addEventListener('orientationchange', onResize);
+    cleanupCallbacks.push(() => {
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('orientationchange', onResize);
+    });
     drops.forEach((drop) => {
       const summary = $('summary', drop);
-      drop.addEventListener('mouseenter', () => {
-        if (!isDesktop()) return;
-        const t = closeTimers.get(drop);
-        if (t) {
-          clearTimeout(t);
-          activeDropTimerIds.delete(t);
-          closeTimers.delete(drop);
-        }
-        closeAllDrops(drop, { immediate: true });
-        drop.open = true;
-      });
-      drop.addEventListener('mouseleave', () => {
-        if (!isDesktop()) return;
-        const t = setTimeout(() => {
-          drop.open = false;
-          activeDropTimerIds.delete(t);
-          closeTimers.delete(drop);
-        }, 140);
-        activeDropTimerIds.add(t);
-        closeTimers.set(drop, t);
-      });
-      summary?.addEventListener('click', (e) => {
-        e.preventDefault();
-        if (isDesktop()) {
-          const next = !drop.open;
-          closeAllDrops(drop, { immediate: true });
-          drop.open = next;
-        } else {
-          const isClosing = drop.dataset.closing === 'true';
-          if (drop.open && !isClosing) {
-            animateDropClose(drop);
-          } else {
-            closeAllDrops(drop);
-            animateDropOpen(drop);
+      drop.addEventListener(
+        'mouseenter',
+        () => {
+          if (!isDesktop()) return;
+          const t = closeTimers.get(drop);
+          if (t) {
+            clearTimeout(t);
+            activeDropTimerIds.delete(t);
+            closeTimers.delete(drop);
           }
-        }
-      });
+          closeAllDrops(drop, { immediate: true });
+          drop.open = true;
+        },
+        { signal },
+      );
+      drop.addEventListener(
+        'mouseleave',
+        () => {
+          if (!isDesktop()) return;
+          const t = setTimeout(() => {
+            drop.open = false;
+            activeDropTimerIds.delete(t);
+            closeTimers.delete(drop);
+          }, 140);
+          activeDropTimerIds.add(t);
+          closeTimers.set(drop, t);
+        },
+        { signal },
+      );
+      summary?.addEventListener(
+        'click',
+        (e) => {
+          e.preventDefault();
+          if (isDesktop()) {
+            const next = !drop.open;
+            closeAllDrops(drop, { immediate: true });
+            drop.open = next;
+          } else {
+            const isClosing = drop.dataset.closing === 'true';
+            if (drop.open && !isClosing) {
+              animateDropClose(drop);
+            } else {
+              closeAllDrops(drop);
+              animateDropOpen(drop);
+            }
+          }
+        },
+        { signal },
+      );
     });
     const onDocClick = (e) => {
       if (!nav.contains(e.target) && e.target !== menu) closeAllDrops(null, { immediate: true });
@@ -280,12 +314,16 @@
       if (label) label.textContent = `${zoom}%`;
     };
     $$('[data-org-zoom]', card).forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const action = btn.dataset.orgZoom;
-        if (action === 'in') applyZoom(zoom + 25);
-        else if (action === 'out') applyZoom(zoom - 25);
-        else applyZoom(100);
-      });
+      btn.addEventListener(
+        'click',
+        () => {
+          const action = btn.dataset.orgZoom;
+          if (action === 'in') applyZoom(zoom + 25);
+          else if (action === 'out') applyZoom(zoom - 25);
+          else applyZoom(100);
+        },
+        { signal },
+      );
     });
   });
   const toast = $('#toast');
@@ -317,26 +355,40 @@
     document.body.style.overflow = '';
   }
   $$('[data-admin-login]').forEach((b) =>
-    b.addEventListener('click', () => {
-      if (loginModal) {
-        loginModal.classList.add('open');
-        document.body.style.overflow = 'hidden';
-        loginUser?.focus();
-      }
-    }),
+    b.addEventListener(
+      'click',
+      () => {
+        if (loginModal) {
+          loginModal.classList.add('open');
+          document.body.style.overflow = 'hidden';
+          loginUser?.focus();
+        }
+      },
+      { signal },
+    ),
   );
-  $('#closeModal')?.addEventListener('click', () => closeModal('loginModal'));
-  $('#closeAdmin')?.addEventListener('click', () => closeModal('adminDashboard'));
-  $('#adminLogout')?.addEventListener('click', () => {
-    sessionStorage.removeItem('jogjaIpAdminDemo');
-    closeModal('adminDashboard');
-    showToast('Anda telah keluar dari dashboard admin.');
-  });
-  $$('[data-close]').forEach((b) => b.addEventListener('click', () => closeModal(b.dataset.close)));
+  $('#closeModal')?.addEventListener('click', () => closeModal('loginModal'), { signal });
+  $('#closeAdmin')?.addEventListener('click', () => closeModal('adminDashboard'), { signal });
+  $('#adminLogout')?.addEventListener(
+    'click',
+    () => {
+      sessionStorage.removeItem('jogjaIpAdminDemo');
+      closeModal('adminDashboard');
+      showToast('Anda telah keluar dari dashboard admin.');
+    },
+    { signal },
+  );
+  $$('[data-close]').forEach((b) =>
+    b.addEventListener('click', () => closeModal(b.dataset.close), { signal }),
+  );
   $$('.modal-backdrop').forEach((m) =>
-    m.addEventListener('click', (e) => {
-      if (e.target === m) closeModal(m.id);
-    }),
+    m.addEventListener(
+      'click',
+      (e) => {
+        if (e.target === m) closeModal(m.id);
+      },
+      { signal },
+    ),
   );
   const onEscapeModal = (e) => {
     if (e.key === 'Escape') $$('.modal-backdrop.open').forEach((m) => closeModal(m.id));
@@ -450,8 +502,8 @@
   }
   ['hkiSearch', 'hkiType', 'hkiRegion', 'cbSearch', 'cbProgram'].forEach((id) => {
     const el = $('#' + id);
-    el?.addEventListener('input', renderPublicData);
-    el?.addEventListener('change', renderPublicData);
+    el?.addEventListener('input', renderPublicData, { signal });
+    el?.addEventListener('change', renderPublicData, { signal });
   });
   function showConfirmation(app) {
     const m = $('#confirmModal');
@@ -484,104 +536,20 @@
     }
     return true;
   }
-  function submitApplication(form, type) {
-    form?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      if (!validateDocuments(form)) return;
-      const data = {};
-      for (const [k, v] of new FormData(form).entries()) {
-        if (v instanceof File) {
-          if (v.name) (data.documents ||= []).push(v.name);
-        } else if (k !== 'consent') data[k] = String(v).trim();
-      }
-      const submittedAt = new Date().toISOString();
-      const app = {
-        ...data,
-        type,
-        reference: makeRef(type === 'HKI' ? 'JIP-HKI' : 'JIP-CB'),
-        status: 'Diterima',
-        createdAt: submittedAt,
-        updatedAt: submittedAt,
-        note: 'Pengajuan diterima dan menunggu verifikasi petugas.',
-        history: [
-          { status: 'Diterima', note: 'Pengajuan diterima pada pratinjau lokal.', at: submittedAt },
-        ],
-      };
-      const rows = getApplications();
-      rows.unshift(app);
-      try {
-        saveApplications(rows);
-      } catch {
-        showToast('Penyimpanan lokal penuh. Coba kirim ulang tanpa lampiran besar.');
-        return;
-      }
-      refreshStats();
-      renderPublicData();
-      form.reset();
-      showConfirmation(app);
-    });
+  // Form submission & tracking handlers (#formHki, #formCobrand, #takonForm, #trackForm)
+  // are handled authoritatively by LegacyPage.tsx via Laravel Sanctum API (no localStorage dummy fallback).
+  $('#confirmTrack')?.addEventListener(
+    'click',
+    () => {
+      sessionStorage.setItem('jogjaIpTrackQuery', $('#referenceCode').textContent);
+    },
+    { signal },
+  );
+  const qInput = $('#trackQuery');
+  if (qInput && sessionStorage.getItem('jogjaIpTrackQuery')) {
+    qInput.value = sessionStorage.getItem('jogjaIpTrackQuery');
+    sessionStorage.removeItem('jogjaIpTrackQuery');
   }
-  submitApplication($('#formHki'), 'HKI');
-  submitApplication($('#formCobrand'), 'Co-Branding');
-  $('#confirmTrack')?.addEventListener('click', () => {
-    sessionStorage.setItem('jogjaIpTrackQuery', $('#referenceCode').textContent);
-  });
-  const trackForm = $('#trackForm'),
-    trackResults = $('#trackResults');
-  if (trackForm) {
-    const qInput = $('#trackQuery');
-    if (qInput && sessionStorage.getItem('jogjaIpTrackQuery')) {
-      qInput.value = sessionStorage.getItem('jogjaIpTrackQuery');
-      sessionStorage.removeItem('jogjaIpTrackQuery');
-    }
-    trackForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const q = $('#trackQuery').value.trim().toLowerCase(),
-        found = getApplications().filter((a) =>
-          [a.reference, a.title, a.organization].some((v) =>
-            String(v || '')
-              .toLowerCase()
-              .includes(q),
-          ),
-        );
-      trackResults.innerHTML = '';
-      if (!found.length) {
-        trackResults.innerHTML =
-          '<div class="flow-state">Data tidak ditemukan. Periksa kembali kode referensi atau nama karya/produk.</div>';
-        return;
-      }
-      for (const a of found) {
-        const card = document.createElement('article');
-        card.className = 'flow-card';
-        card.innerHTML = `<span class="flow-index">${a.type === 'HKI' ? 'PENGAJUAN HKI' : 'CO-BRANDING'}</span><h3>${escapeHtml(a.title || 'Pengajuan')}</h3><p>Kode referensi: <strong>${escapeHtml(a.reference)}</strong></p><p>Wilayah: ${escapeHtml(a.region || '—')} · Status: <strong>${escapeHtml(a.status)}</strong></p><p>Pembaruan: ${new Date(a.updatedAt).toLocaleString('id-ID')}</p><div class="flow-state">${escapeHtml(a.note || '')}</div>`;
-        trackResults.appendChild(card);
-      }
-    });
-  }
-  const takonForm = $('#takonForm');
-  takonForm?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const data = Object.fromEntries(new FormData(takonForm).entries());
-    try {
-      const messages = JSON.parse(localStorage.getItem('jogjaIpQuestions') || '[]');
-      messages.unshift({
-        ...data,
-        id: makeRef('JIP-TAKON'),
-        state: 'Baru',
-        createdAt: new Date().toISOString(),
-      });
-      localStorage.setItem('jogjaIpQuestions', JSON.stringify(messages));
-      refreshStats();
-      takonForm.reset();
-      $('#takonNotice').textContent =
-        'Pertanyaan tersimpan pada pratinjau ini. Untuk penerusan kepada petugas diperlukan backend layanan.';
-      showToast('Pertanyaan berhasil dicatat di pratinjau.');
-    } catch {
-      showToast(
-        'Pertanyaan tidak dapat disimpan di browser ini. Coba lagi atau hubungi kanal resmi.',
-      );
-    }
-  });
   const statuses = [
     'Diterima',
     'Menunggu verifikasi',
@@ -735,7 +703,11 @@
               `<li><strong>${escapeHtml(h.status || 'Status')}</strong><span>${formatDate(h.at)} · ${escapeHtml(h.note || 'Tanpa catatan')}</span></li>`,
           )
           .join('');
-        return `<article class="admin-row"><div class="admin-row-main"><div><span class="flow-index">${escapeHtml(item.type || 'LAYANAN')} · ${escapeHtml(item.status || 'Diterima')}</span><strong>${escapeHtml(item.title || 'Pengajuan tanpa judul')}</strong><small>${ref} · ${escapeHtml(item.applicant || 'Pemohon tidak tercatat')} · Masuk ${formatDate(item.createdAt || item.updatedAt)}</small></div><details class="admin-detail"><summary>Lihat detail &amp; riwayat</summary><dl>${fields || '<div><dt>Detail</dt><dd>Informasi detail tidak tersedia.</dd></div>'}</dl><h4>Dokumen</h4><ul>${docs}</ul><h4>Riwayat status</h4><ol>${history}</ol></details></div><div class="admin-row-controls"><label class="field"><span>Perbarui status</span><select data-status-ref="${ref}" data-submission-id="${escapeHtml(String(item.id || ''))}">${statuses.map((st) => `<option ${st === (item.status || 'Diterima') ? 'selected' : ''}>${st}</option>`).join('')}</select></label><label class="field"><span>Catatan verifikasi / alasan revisi atau penolakan</span><textarea data-note-ref="${ref}" rows="2" placeholder="Wajib diisi untuk revisi atau penolakan">${escapeHtml(item.note || '')}</textarea></label><button type="button" class="btn btn-gold admin-save" data-save-ref="${ref}">Simpan pembaruan</button></div></article>`;
+        const waReminderNote =
+          item.type === 'Co-Branding'
+            ? `<div class="flow-state" style="margin-top:8px;font-size:12px"><strong>Pengingat WA Otomatis (Masa Berlaku 3 Tahun):</strong> ${escapeHtml(item.phone || 'Nomor WA belum diisi')} · Notifikasi otomatis: Periode 1 Tahun · 1 Bulan Sebelum Masa Berlaku Berakhir (H-1 Bulan) · Periode 3 Tahun.</div>`
+            : '';
+        return `<article class="admin-row"><div class="admin-row-main"><div><span class="flow-index">${escapeHtml(item.type || 'LAYANAN')} · ${escapeHtml(item.status || 'Diterima')}</span><strong>${escapeHtml(item.title || 'Pengajuan tanpa judul')}</strong><small>${ref} · ${escapeHtml(item.applicant || 'Pemohon tidak tercatat')} · Masuk ${formatDate(item.createdAt || item.updatedAt)}</small>${waReminderNote}</div><details class="admin-detail"><summary>Lihat detail &amp; riwayat</summary><dl>${fields || '<div><dt>Detail</dt><dd>Informasi detail tidak tersedia.</dd></div>'}</dl><h4>Dokumen</h4><ul>${docs}</ul><h4>Riwayat status</h4><ol>${history}</ol></details></div><div class="admin-row-controls"><label class="field"><span>Perbarui status</span><select data-status-ref="${ref}" data-submission-id="${escapeHtml(String(item.id || ''))}">${statuses.map((st) => `<option ${st === (item.status || 'Diterima') ? 'selected' : ''}>${st}</option>`).join('')}</select></label><label class="field"><span>Catatan verifikasi / alasan revisi atau penolakan</span><textarea data-note-ref="${ref}" rows="2" placeholder="Wajib diisi untuk revisi atau penolakan">${escapeHtml(item.note || '')}</textarea></label><button type="button" class="btn btn-gold admin-save" data-save-ref="${ref}">Simpan pembaruan</button></div></article>`;
       })
       .join('')}</div>`;
     box.querySelectorAll('[data-save-ref]').forEach((button) =>
@@ -924,79 +896,91 @@
   window.addEventListener('jogja-ip:refresh-admin', onRefreshAdmin);
   cleanupCallbacks.push(() => window.removeEventListener('jogja-ip:refresh-admin', onRefreshAdmin));
   $$('[data-admin-view]').forEach((button) =>
-    button.addEventListener('click', () => {
-      const view = button.dataset.adminView,
-        kind = button.dataset.adminKind,
-        focus = button.dataset.adminFocus;
-      $$('[data-admin-view]').forEach((tab) => tab.removeAttribute('aria-current'));
-      button.setAttribute('aria-current', 'page');
-      if ($('#adminTitle'))
-        $('#adminTitle').textContent = button.dataset.adminTitle || 'Dashboard Admin';
-      $$('.admin-view').forEach((section) => {
-        section.hidden = section.id !== `adminView-${view}`;
-      });
-      if (view === 'applications') {
-        const filter = $('#adminTypeFilter');
-        if (filter) {
-          filter.value = kind || '';
-          $('#adminApplicationsHeading').textContent = kind
-            ? `Pengajuan ${kind}`
-            : 'Pengajuan layanan';
+    button.addEventListener(
+      'click',
+      () => {
+        const view = button.dataset.adminView,
+          kind = button.dataset.adminKind,
+          focus = button.dataset.adminFocus;
+        $$('[data-admin-view]').forEach((tab) => tab.removeAttribute('aria-current'));
+        button.setAttribute('aria-current', 'page');
+        if ($('#adminTitle'))
+          $('#adminTitle').textContent = button.dataset.adminTitle || 'Dashboard Admin';
+        $$('.admin-view').forEach((section) => {
+          section.hidden = section.id !== `adminView-${view}`;
+        });
+        if (view === 'applications') {
+          const filter = $('#adminTypeFilter');
+          if (filter) {
+            filter.value = kind || '';
+            $('#adminApplicationsHeading').textContent = kind
+              ? `Pengajuan ${kind}`
+              : 'Pengajuan layanan';
+          }
+          renderApplications();
         }
-        renderApplications();
-      }
-      if (view === 'questions') renderQuestionInbox();
-      if (view === 'publishing' && focus)
-        setTimeout(
-          () => $('#' + focus)?.scrollIntoView({ block: 'center', behavior: 'smooth' }),
-          30,
-        );
-      $('#adminSidebar')?.classList.remove('is-open');
-      if ($('#adminMenuToggle') && window.matchMedia('(max-width: 760px)').matches) {
-        $('#adminMenuToggle').setAttribute('aria-expanded', 'false');
-        $('#adminMenuToggle').setAttribute('aria-label', 'Buka navigasi admin');
-      }
-    }),
+        if (view === 'questions') renderQuestionInbox();
+        if (view === 'publishing' && focus)
+          setTimeout(
+            () => $('#' + focus)?.scrollIntoView({ block: 'center', behavior: 'smooth' }),
+            30,
+          );
+        $('#adminSidebar')?.classList.remove('is-open');
+        if ($('#adminMenuToggle') && window.matchMedia('(max-width: 760px)').matches) {
+          $('#adminMenuToggle').setAttribute('aria-expanded', 'false');
+          $('#adminMenuToggle').setAttribute('aria-label', 'Buka navigasi admin');
+        }
+      },
+      { signal },
+    ),
   );
-  $('#adminMenuToggle')?.addEventListener('click', () => {
-    const side = $('#adminSidebar'),
-      workspace = $('#adminDashboard .admin-workspace'),
-      button = $('#adminMenuToggle'),
-      mobile = window.matchMedia('(max-width: 760px)').matches;
-    if (mobile) {
-      const open = side.classList.toggle('is-open');
-      button.setAttribute('aria-expanded', String(open));
-      button.setAttribute('aria-label', open ? 'Tutup navigasi admin' : 'Buka navigasi admin');
-    } else {
-      const compact = workspace.classList.toggle('sidebar-collapsed');
-      button.setAttribute('aria-expanded', String(!compact));
-      button.setAttribute(
-        'aria-label',
-        compact ? 'Perluas navigasi admin' : 'Ciutkan navigasi admin',
-      );
-    }
-  });
+  $('#adminMenuToggle')?.addEventListener(
+    'click',
+    () => {
+      const side = $('#adminSidebar'),
+        workspace = $('#adminDashboard .admin-workspace'),
+        button = $('#adminMenuToggle'),
+        mobile = window.matchMedia('(max-width: 760px)').matches;
+      if (mobile) {
+        const open = side.classList.toggle('is-open');
+        button.setAttribute('aria-expanded', String(open));
+        button.setAttribute('aria-label', open ? 'Tutup navigasi admin' : 'Buka navigasi admin');
+      } else {
+        const compact = workspace.classList.toggle('sidebar-collapsed');
+        button.setAttribute('aria-expanded', String(!compact));
+        button.setAttribute(
+          'aria-label',
+          compact ? 'Perluas navigasi admin' : 'Ciutkan navigasi admin',
+        );
+      }
+    },
+    { signal },
+  );
   ['adminSearch', 'adminTypeFilter', 'adminStatusFilter', 'adminDateFrom', 'adminDateTo'].forEach(
     (id) => {
       const el = $('#' + id);
-      el?.addEventListener('input', renderApplications);
-      el?.addEventListener('change', renderApplications);
+      el?.addEventListener('input', renderApplications, { signal });
+      el?.addEventListener('change', renderApplications, { signal });
     },
   );
-  $('#adminQuestionSearch')?.addEventListener('input', renderQuestionInbox);
-  $('#adminChartPeriod')?.addEventListener('change', renderAdminCharts);
-  $('#adminDashboard')?.addEventListener('click', (event) => {
-    const sidebar = $('#adminSidebar');
-    if (
-      sidebar?.classList.contains('is-open') &&
-      !sidebar.contains(event.target) &&
-      !$('#adminMenuToggle')?.contains(event.target)
-    ) {
-      sidebar.classList.remove('is-open');
-      $('#adminMenuToggle')?.setAttribute('aria-expanded', 'false');
-      $('#adminMenuToggle')?.setAttribute('aria-label', 'Buka navigasi admin');
-    }
-  });
+  $('#adminQuestionSearch')?.addEventListener('input', renderQuestionInbox, { signal });
+  $('#adminChartPeriod')?.addEventListener('change', renderAdminCharts, { signal });
+  $('#adminDashboard')?.addEventListener(
+    'click',
+    (event) => {
+      const sidebar = $('#adminSidebar');
+      if (
+        sidebar?.classList.contains('is-open') &&
+        !sidebar.contains(event.target) &&
+        !$('#adminMenuToggle')?.contains(event.target)
+      ) {
+        sidebar.classList.remove('is-open');
+        $('#adminMenuToggle')?.setAttribute('aria-expanded', 'false');
+        $('#adminMenuToggle')?.setAttribute('aria-label', 'Buka navigasi admin');
+      }
+    },
+    { signal },
+  );
   /* Demo login removed: authentication is handled exclusively by Laravel Sanctum API in LegacyPage.tsx */
   const diyRegions = [
     {
@@ -1060,270 +1044,29 @@
   }
   refreshStats();
   renderPublicData();
-  const cat = $('#kikCategory'),
-    region = $('#kikRegion'),
-    state = $('#kikState');
-  function updateKikFilter() {
-    if (!state || !cat || !region) return;
-    const selected = diyRegions.find((r) => r.name === region.value);
-    state.textContent = selected
-      ? `Wilayah dipilih: ${selected.name} (${cat.options[cat.selectedIndex].text}) · HKI: ${selected.hki} · Co-Branding: ${selected.cobranding}.`
-      : `Filter dipilih: ${cat.options[cat.selectedIndex].text} · ${region.options[region.selectedIndex].text}. Menampilkan 5 wilayah kabupaten/kota DIY.`;
-  }
-  cat?.addEventListener('change', updateKikFilter);
-  region?.addEventListener('change', updateKikFilter);
-  if (window.jogjaIpDestroyMap) window.jogjaIpDestroyMap();
-  const kikMapEl = $('#kikMap');
-  if (kikMapEl) {
-    const diyView = { center: [110.35, -7.83], zoom: 9.6 };
-    const regionViews = { 'Semua wilayah DIY': diyView };
-    diyRegions.forEach((r) => {
-      regionViews[r.name] = { center: [r.lng, r.lat], zoom: r.zoom };
-    });
-    let mapInstance = null;
-    let resizeHandler = null;
-    let activeHideTimer = null;
-    let flyPopupTimer = null;
-    let mapDisposed = false;
-    window.jogjaIpDestroyMap = () => {
-      mapDisposed = true;
-      if (activeHideTimer) {
-        clearTimeout(activeHideTimer);
-        activeHideTimer = null;
-      }
-      if (flyPopupTimer) {
-        clearTimeout(flyPopupTimer);
-        flyPopupTimer = null;
-      }
-      if (resizeHandler) {
-        window.removeEventListener('resize', resizeHandler);
-        resizeHandler = null;
-      }
-      if (mapInstance) {
-        try {
-          mapInstance.remove();
-        } catch {}
-        mapInstance = null;
-      }
-    };
-    import('https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs')
-      .then((maplibregl) => {
-        if (mapDisposed || !document.body.contains(kikMapEl)) return;
-        const defaultMapStyle = 'https://tiles.openfreemap.org/styles/liberty';
-        const satelliteMapStyle = {
-          version: 8,
-          sources: {
-            imagery: {
-              type: 'raster',
-              tiles: [
-                'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-              ],
-              tileSize: 256,
-              attribution:
-                'Imagery © Esri, Maxar, Earthstar Geographics, and the GIS User Community',
-            },
-            labels: {
-              type: 'raster',
-              tiles: [
-                'https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
-              ],
-              tileSize: 256,
-              attribution: 'Labels and boundaries © Esri',
-            },
-          },
-          layers: [
-            { id: 'world-imagery', type: 'raster', source: 'imagery' },
-            { id: 'imagery-labels', type: 'raster', source: 'labels' },
-          ],
-        };
-        const map = new maplibregl.Map({
-          container: kikMapEl,
-          style: defaultMapStyle,
-          center: diyView.center,
-          zoom: diyView.zoom,
-          minZoom: 8.3,
-          maxZoom: 18,
-          maxBounds: [
-            [109.65, -8.35],
-            [111.25, -7.3],
-          ],
-          renderWorldCopies: false,
-          attributionControl: true,
-        });
-        mapInstance = map;
-        document.querySelectorAll('.map-style-button').forEach((button) =>
-          button.addEventListener('click', () => {
-            const satellite = button.dataset.mapStyle === 'satellite';
-            document
-              .querySelectorAll('.map-style-button')
-              .forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
-            map.setStyle(satellite ? satelliteMapStyle : defaultMapStyle);
-          }),
-        );
-        map.addControl(
-          new maplibregl.NavigationControl({ showCompass: true, showZoom: true }),
-          'top-right',
-        );
-        map.addControl(new maplibregl.FullscreenControl(), 'top-right');
-        map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }));
-        map.addControl(
-          new maplibregl.GeolocateControl({
-            positionOptions: { enableHighAccuracy: true },
-            trackUserLocation: true,
-          }),
-          'top-right',
-        );
-        map.on('error', (event) => {
-          if (event?.error && kikMapEl.dataset.mapError !== 'shown') {
-            kikMapEl.dataset.mapError = 'shown';
-            console.warn('Map tiles unavailable', event.error);
-          }
-        });
-
-        let activePopup = null;
-        const cancelHide = () => {
-          if (activeHideTimer) {
-            clearTimeout(activeHideTimer);
-            activeHideTimer = null;
-          }
-        };
-        const hideActivePopup = (immediate = false) => {
-          cancelHide();
-          if (!activePopup) return;
-          const popupToClose = activePopup;
-          const el = popupToClose.getElement();
-          if (immediate || !el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            popupToClose.remove();
-            if (activePopup === popupToClose) activePopup = null;
-            return;
-          }
-          el.classList.remove('is-visible');
-          activeHideTimer = setTimeout(() => {
-            popupToClose.remove();
-            if (activePopup === popupToClose) activePopup = null;
-            activeHideTimer = null;
-          }, 220);
-        };
-        const scheduleHide = () => {
-          cancelHide();
-          activeHideTimer = setTimeout(() => hideActivePopup(false), 160);
-        };
-        const showRegionPopup = (r) => {
-          if (mapDisposed || !mapInstance) return;
-          cancelHide();
-          if (activePopup) activePopup.remove();
-          const point = map.project([r.lng, r.lat]);
-          const rect = kikMapEl.getBoundingClientRect();
-          const nearTop = point.y < 200;
-          const nearLeft = point.x < 135;
-          const nearRight = point.x > rect.width - 135;
-          let anchor = nearTop ? 'top' : 'bottom';
-          if (nearLeft) anchor += '-left';
-          else if (nearRight) anchor += '-right';
-          const offset = nearTop
-            ? { top: [0, 8], 'top-left': [0, 8], 'top-right': [0, 8] }
-            : { bottom: [0, -42], 'bottom-left': [0, -42], 'bottom-right': [0, -42] };
-          const popupHtml = `<div class="diy-popup-card">
-        <span class="diy-popup-kicker">DAERAH ISTIMEWA YOGYAKARTA</span>
-        <h4>${escapeHtml(r.name)}</h4>
-        <div class="diy-popup-stats">
-          <div><span>Jumlah HKI</span><strong>${escapeHtml(r.hki)}</strong></div>
-          <div><span>Co-Branding</span><strong>${escapeHtml(r.cobranding)}</strong></div>
-        </div>
-        <a class="diy-popup-detail" href="/data/hki?kab=${encodeURIComponent(r.code)}">Detail <svg class="flow-link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8m-8 4h8"/></svg></a>
-      </div>`;
-          const popup = new maplibregl.Popup({
-            closeButton: false,
-            closeOnClick: false,
-            anchor,
-            offset,
-            className: 'diy-map-popup',
-            maxWidth: '260px',
-          })
-            .setLngLat([r.lng, r.lat])
-            .setHTML(popupHtml)
-            .addTo(map);
-          activePopup = popup;
-          const popupEl = popup.getElement();
-          if (popupEl) {
-            popupEl.addEventListener('mouseenter', cancelHide);
-            popupEl.addEventListener('mouseleave', scheduleHide);
-            requestAnimationFrame(() => popupEl.classList.add('is-visible'));
-          }
-        };
-
-        const pinSvg =
-          '<svg class="diy-marker-pin" viewBox="0 0 32 40" width="32" height="40" fill="none" aria-hidden="true"><path d="M16 1.5C8.544 1.5 2.5 7.544 2.5 15c0 9.6 11.4 21.4 12.82 22.84a.96.96 0 0 0 1.36 0C18.1 36.4 29.5 24.6 29.5 15 29.5 7.544 23.456 1.5 16 1.5Z" fill="#10204a" stroke="#c58a3b" stroke-width="2.2"/><circle cx="16" cy="14.5" r="5" fill="#fdf8ef"/></svg>';
-
-        diyRegions.forEach((r) => {
-          const markerEl = document.createElement('button');
-          markerEl.type = 'button';
-          markerEl.className = 'diy-map-marker';
-          markerEl.setAttribute(
-            'aria-label',
-            `${r.name}: HKI ${r.hki}, Co-Branding ${r.cobranding}`,
-          );
-          markerEl.innerHTML = pinSvg;
-          markerEl.addEventListener('mouseenter', () => showRegionPopup(r));
-          markerEl.addEventListener('mouseleave', scheduleHide);
-          markerEl.addEventListener('focus', () => showRegionPopup(r));
-          markerEl.addEventListener('click', (e) => {
-            e.stopPropagation();
-            showRegionPopup(r);
-          });
-          new maplibregl.Marker({ element: markerEl, anchor: 'bottom' })
-            .setLngLat([r.lng, r.lat])
-            .addTo(map);
-        });
-
-        map.on('click', () => hideActivePopup(false));
-
-        const regionSelect = $('#kikRegion');
-        regionSelect?.addEventListener('change', () => {
-          if (mapDisposed || !mapInstance) return;
-          if (flyPopupTimer) {
-            clearTimeout(flyPopupTimer);
-            flyPopupTimer = null;
-          }
-          const view = regionViews[regionSelect.value] || diyView;
-          map.flyTo({ center: view.center, zoom: view.zoom, duration: 900, essential: true });
-          const selected = diyRegions.find((r) => r.name === regionSelect.value);
-          if (selected) {
-            flyPopupTimer = setTimeout(() => {
-              flyPopupTimer = null;
-              showRegionPopup(selected);
-            }, 450);
-          } else {
-            hideActivePopup(false);
-          }
-        });
-        resizeHandler = () => {
-          if (!mapDisposed && mapInstance) map.resize();
-        };
-        window.addEventListener('resize', resizeHandler);
-      })
-      .catch((error) => {
-        if (mapDisposed) return;
-        console.error('Map failed to load', error);
-        kikMapEl.innerHTML =
-          '<div class="map-fallback"><strong>Peta tidak dapat dimuat.</strong><span>Periksa koneksi internet, atau buka wilayah DIY di Google Maps.</span><a href="https://www.google.com/maps/search/?api=1&query=Daerah+Istimewa+Yogyakarta" target="_blank" rel="noopener">Buka Google Maps</a></div>';
-      });
-  }
+  // KIK & Sebaran map (#kikMap) is now mounted via local maplibre-gl bundle in frontend/src/lib/kik-map.ts
   // Toggle the short explanation attached to each Jogja Co-Branding logo.
   const cobrandButtons = $$('.cobrand-logo-button');
   cobrandButtons.forEach((button) =>
-    button.addEventListener('click', () => {
-      const panelId = button.getAttribute('aria-controls');
-      const panel = panelId ? document.getElementById(panelId) : null;
-      const opening = button.getAttribute('aria-expanded') !== 'true';
-      cobrandButtons.forEach((other) => {
-        other.setAttribute('aria-expanded', 'false');
-        const otherId = other.getAttribute('aria-controls');
-        const otherPanel = otherId ? document.getElementById(otherId) : null;
-        if (otherPanel) otherPanel.hidden = true;
-      });
-      button.setAttribute('aria-expanded', String(opening));
-      if (panel) panel.hidden = !opening;
-    }),
+    button.addEventListener(
+      'click',
+      () => {
+        const panelId = button.getAttribute('aria-controls');
+        const panel = panelId ? document.getElementById(panelId) : null;
+        const opening = button.getAttribute('aria-expanded') !== 'true';
+        cobrandButtons.forEach((other) => {
+          other.setAttribute('aria-expanded', 'false');
+          const otherId = other.getAttribute('aria-controls');
+          const otherPanel = otherId ? document.getElementById(otherId) : null;
+          if (otherPanel) otherPanel.hidden = true;
+        });
+        button.setAttribute('aria-expanded', String(opening));
+        if (panel) panel.hidden = !opening;
+      },
+      { signal },
+    ),
   );
+  };
+  window.jogjaIpInitApp = initApp;
+  initApp();
 })();

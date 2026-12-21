@@ -96,7 +96,7 @@ function normalizeLegacyHtml(html: string, category: NavCategory, activePath: st
     [/href="pendaftaran\.html#pendaftaran-hki"/g, 'href="/pendaftaran/hki"'],
     [/href="pendaftaran\.html(#[^"]*)?"/g, 'href="/pendaftaran/hki$1"'],
     [/href="penelusuran\.html(#[^"]*)?"/g, 'href="/penelusuran$1"'],
-    [/href="ruang-takon\.html(#[^"]*)?"/g, 'href="/ruang-takon$1"'],
+    [/href="ruang-takon\.html(#[^"]*)?"/g, 'href="/takon$1"'],
   ];
 
   for (const [pattern, replacement] of linkReplacements) {

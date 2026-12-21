@@ -5,6 +5,12 @@ import { usePathname } from 'next/navigation';
 
 type BarPhase = 'idle' | 'loading' | 'finishing';
 
+declare global {
+  interface Window {
+    __jogjaIpNavigatedFromOtherPage?: boolean;
+  }
+}
+
 export function RouteProgressBar() {
   const pathname = usePathname();
   const barRef = useRef<HTMLDivElement>(null);
@@ -27,8 +33,8 @@ export function RouteProgressBar() {
       setBarPhase('loading');
       safetyTimerRef.current = window.setTimeout(() => {
         setBarPhase('finishing');
-        finishTimerRef.current = window.setTimeout(() => setBarPhase('idle'), 320);
-      }, 3000);
+        finishTimerRef.current = window.setTimeout(() => setBarPhase('idle'), 300);
+      }, 2800);
     };
 
     window.addEventListener('jogja-ip:route-start', startLoading);
@@ -40,6 +46,15 @@ export function RouteProgressBar() {
   }, []);
 
   useEffect(() => {
+    if (pathname !== '/' && pathname !== '/index.html') {
+      window.__jogjaIpNavigatedFromOtherPage = true;
+      try {
+        sessionStorage.setItem('jogjaIpIntroPlayed', 'true');
+      } catch {
+        // Ignore storage errors.
+      }
+    }
+
     if (prevPathRef.current === pathname) return;
     prevPathRef.current = pathname;
 
@@ -54,7 +69,7 @@ export function RouteProgressBar() {
     setBarPhase('finishing');
     finishTimerRef.current = window.setTimeout(() => {
       setBarPhase('idle');
-    }, 360);
+    }, 300);
   }, [pathname]);
 
   return (

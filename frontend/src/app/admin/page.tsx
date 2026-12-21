@@ -14,7 +14,7 @@ export default async function AdminPage() {
           <span className="section-kicker">Area Pengelola</span>
           <h1 className="section-title">Ruang Kerja Administrator BPKI DIY.</h1>
           <p className="section-sub">
-            Verifikasi pengajuan layanan, tanggapan Ruang TAKON, serta publikasi jadwal BIMTEK
+            Verifikasi pengajuan layanan, tanggapan TAKON, serta publikasi jadwal BIMTEK
             dikelola melalui sesi terautentikasi pengelola JOGJA IP.
           </p>
         </div>
@@ -23,7 +23,7 @@ export default async function AdminPage() {
             <span className="pergub-badge">AKSES TERAUTENTIKASI</span>
             <h3>Masuk sebagai Administrator BPKI DIY</h3>
             <p>
-              Kelola register permohonan HKI &amp; Co-Branding, jawab pertanyaan Ruang TAKON, dan
+              Kelola register permohonan HKI &amp; Co-Branding, jawab pertanyaan TAKON, dan
               perbarui jadwal BIMTEK dari satu dashboard responsif.
             </p>
           </div>

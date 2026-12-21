@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from 'next';
 import { DM_Sans, Manrope, Playfair_Display } from 'next/font/google';
 import './globals.css';
 import { QueryProvider } from '@/providers/QueryProvider';
-import { IntroOverlay } from '@/components/IntroOverlay';
 import { RouteProgressBar } from '@/components/RouteProgressBar';
 
 const dmSans = DM_Sans({
@@ -50,12 +49,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         {/* eslint-disable-next-line @next/next/no-css-tags */}
         <link rel="stylesheet" href="/legacy/site.css" />
-        <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.css" />
       </head>
       <body>
         <QueryProvider>
           <RouteProgressBar />
-          <IntroOverlay />
           {children}
         </QueryProvider>
       </body>
