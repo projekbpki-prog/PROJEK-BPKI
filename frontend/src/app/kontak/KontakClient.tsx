@@ -321,7 +321,7 @@ export function KontakClient() {
           <div className="kontak-map-frame">
             <iframe
               title="Peta Lokasi Kantor BPKI Dinas Pariwisata DIY"
-              src="https://www.openstreetmap.org/export/embed.html?bbox=110.3625%2C-7.7965%2C110.3695%2C-7.7905&amp;layer=mapnik&amp;marker=-7.7935%2C110.3660"
+              src="https://www.openstreetmap.org/export/embed.html?bbox=110.3485%2C-7.7850%2C110.3565%2C-7.7780&amp;layer=mapnik&amp;marker=-7.7815%2C110.3526"
               loading="lazy"
             />
           </div>

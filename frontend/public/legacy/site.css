@@ -9286,7 +9286,6 @@ main h3,
 .service-card p,
 .flow-card p,
 .editorial-pillar p,
-.pergub-card p,
 .metric span {
   line-height: 1.65;
   color: var(--muted);
@@ -9853,17 +9852,192 @@ a:focus-visible .card-link-icon,
 .diorama-card,
 .org-unit-card,
 .cobrand-logo-card,
-.pergub-card,
 .tile {
   display: flex;
   flex-direction: column;
   height: 100%;
 }
 
-:is(.flow-card, .diorama-card, .org-unit-card, .cobrand-logo-card, .pergub-card, .tile)
+:is(.flow-card, .diorama-card, .org-unit-card, .cobrand-logo-card, .tile)
   > :is(a.flow-link, .card-link, .btn):last-child {
   margin-top: auto;
   align-self: flex-start;
+}
+
+/* 4. Navy Banner Cards (.pergub-card) — Left-Aligned Copy, Right-Aligned Actions & Readable Text */
+.pergub-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  text-align: left;
+}
+
+.pergub-card-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+
+.pergub-card p {
+  line-height: 1.65;
+  color: #dbe2f0;
+}
+
+.pergub-card-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.pergub-card-actions .flow-link {
+  background: rgba(255, 253, 248, 0.1);
+  border: 1px solid rgba(239, 204, 128, 0.48);
+  color: #f6dc9b;
+  padding: 9px 14px;
+  border-radius: 10px;
+}
+
+.pergub-card-actions .flow-link:hover {
+  background: rgba(255, 253, 248, 0.18);
+  border-color: #efcc80;
+  color: #fffdf8;
+}
+
+/* Multi-column grid of .pergub-card (e.g. Dasar Hukum / Regulasi): copy left, buttons right-bottom */
+.flow-grid .pergub-card,
+.pergub-grid .pergub-card {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  height: 100%;
+  margin-bottom: 0;
+}
+
+.flow-grid .pergub-card .pergub-card-actions,
+.pergub-grid .pergub-card .pergub-card-actions {
+  width: 100%;
+  margin-top: auto;
+  margin-left: 0;
+  padding-top: 12px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+@media (max-width: 768px) {
+  .pergub-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .pergub-card-actions {
+    width: 100%;
+    margin-left: 0;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+  }
+}
+
+/* 5. Uniform Pure White Card Surface & High-Contrast Text Audit */
+.flow-card,
+.flow-card.featured,
+#pendaftaran-cobrand .flow-card.featured,
+.service-card,
+.org-unit-card,
+.cobrand-logo-card,
+.diorama-card,
+.req-card {
+  background: #ffffff;
+  color: var(--ink);
+}
+
+.flow-card.featured,
+#pendaftaran-cobrand .flow-card.featured {
+  border: 1px solid var(--card-border);
+  border-top: 2.5px solid var(--card-accent);
+}
+
+.flow-grid > .flow-card {
+  margin: 0;
+}
+
+/* Light-surface high contrast for .pergub-meta & .pergub-badge (used in white cards/sections) */
+.pergub-meta {
+  color: #364156;
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.pergub-meta strong {
+  color: #8f5814;
+}
+
+.pergub-meta a {
+  color: #10204a;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.pergub-badge {
+  background: #f6ead6;
+  border: 1px solid #d9be8d;
+  color: #75480f;
+}
+
+/* Dark-surface (.pergub-card) high contrast */
+.pergub-card .pergub-meta {
+  color: #dbe3f2;
+}
+
+.pergub-card .pergub-meta strong,
+.pergub-card .pergub-meta a,
+.pergub-card .pergub-card-copy strong {
+  color: #f4d284;
+}
+
+.pergub-card .pergub-badge {
+  background: rgba(197, 138, 59, 0.22);
+  border: 1px solid rgba(239, 204, 128, 0.55);
+  color: #f6dc9b;
+}
+
+.pergub-card h3 {
+  color: #ffffff;
+}
+
+.pergub-card p {
+  line-height: 1.65;
+  color: #e2e8f5;
+}
+
+/* Clear readability for .flow-state, .flow-index, and .section-kicker on light backgrounds */
+.flow-state {
+  background: #f5f2eb;
+  border: 1px solid #e4dccb;
+  color: #3d352a;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.flow-index,
+.section-kicker {
+  color: #8c5616;
+}
+
+.pergub-card .flow-index,
+.hero .section-kicker,
+.cta-box .section-kicker {
+  color: #f4d284;
 }
 
 .flow-link-icon,

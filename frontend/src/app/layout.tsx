@@ -33,11 +33,29 @@ export const viewport: Viewport = {
   themeColor: '#10204a',
 };
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://jogjaip.jogjaprov.go.id';
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: 'JOGJA IP — Kekayaan Intelektual DIY',
   description:
     'Platform layanan Kekayaan Intelektual Daerah Istimewa Yogyakarta untuk karya, usaha, dan warisan budaya.',
   icons: { icon: '/legacy/jogja-ip-logo.png' },
+  openGraph: {
+    title: 'JOGJA IP — Kekayaan Intelektual DIY',
+    description:
+      'Platform layanan Kekayaan Intelektual Daerah Istimewa Yogyakarta untuk karya, usaha, dan warisan budaya.',
+    locale: 'id_ID',
+    type: 'website',
+    images: ['/legacy/jogja-ip-hero.webp'],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'JOGJA IP — Kekayaan Intelektual DIY',
+    description:
+      'Platform layanan Kekayaan Intelektual Daerah Istimewa Yogyakarta untuk karya, usaha, dan warisan budaya.',
+    images: ['/legacy/jogja-ip-hero.webp'],
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

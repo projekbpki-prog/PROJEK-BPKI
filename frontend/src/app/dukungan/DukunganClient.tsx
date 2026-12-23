@@ -89,7 +89,7 @@ export function DukunganClient() {
             <h4>Live Chat / WhatsApp</h4>
             <p>
               Komunikasi langsung dengan petugas layanan melalui WhatsApp resmi BPKI DIY di{' '}
-              <strong>+62 897-3666-886</strong>. Widget live chat tertanam di halaman belum
+              <strong>0897-3666-886</strong>. Widget live chat tertanam di halaman belum
               diintegrasikan sehingga percakapan diarahkan langsung ke WhatsApp resmi.
             </p>
             <a

@@ -908,7 +908,7 @@ export function getSubpageMainHtml(key: SubpageKey): {
       </div>
     </article>
     <article class="flow-card" style="padding:0;overflow:hidden">
-      <img src="/legacy/jogja-ip-hero.png" alt="Ekosistem Kekayaan Intelektual Yogyakarta" loading="lazy" decoding="async" style="width:100%;height:190px;object-fit:cover;display:block">
+      <img src="/legacy/jogja-ip-hero.webp" alt="Ekosistem Kekayaan Intelektual Yogyakarta" loading="lazy" decoding="async" style="width:100%;height:190px;object-fit:cover;display:block">
       <div style="padding:20px">
         <span class="flow-index">FOTO · SOSIALISASI</span>
         <h3>Sosialisasi Ekosistem KI &amp; Co-Branding DIY</h3>
