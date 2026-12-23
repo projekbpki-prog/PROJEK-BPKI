@@ -77,16 +77,20 @@ function normalizePath(pathname: string): string {
 function resolveNavCategory(pathname: string): string {
   const clean = normalizePath(pathname);
   if (clean === '/' || clean === '/index.html') return 'beranda';
+  if (clean.startsWith('/informasi/bimtek')) return 'pemberdayaan';
+  if (clean.startsWith('/informasi/faq')) return 'dukungan';
   if (clean.startsWith('/profil')) return 'profil';
   if (clean.startsWith('/informasi')) return 'informasi';
-  if (clean.startsWith('/pendaftaran')) return 'pendaftaran';
+  if (clean === '/pendaftaran/cobranding' || clean === '/data/cobranding') return 'cobranding';
+  if (clean === '/data/hki' || clean.startsWith('/pendaftaran') || clean.startsWith('/penelusuran'))
+    return 'pendaftaran';
   if (clean.startsWith('/data')) return 'data';
   if (clean.startsWith('/monetisasi')) return 'monetisasi';
   if (clean.startsWith('/diorama-ip')) return 'diorama-ip';
   if (
+    clean.startsWith('/dukungan') ||
     clean.startsWith('/ruang-takon') ||
     clean.startsWith('/takon') ||
-    clean.startsWith('/penelusuran') ||
     clean.startsWith('/portal') ||
     clean.startsWith('/kontak')
   ) {
@@ -123,9 +127,11 @@ function syncNavbarActiveState(root: HTMLElement, pathname: string) {
     }
 
     drop.querySelectorAll<HTMLAnchorElement>('.drop-menu a[href]').forEach((item) => {
-      const href = normalizePath(item.getAttribute('href') ?? '');
-      // Highlight matching submenu item primarily inside its active parent category
-      if (isActive && href === activePathForMenu) {
+      const rawHref = item.getAttribute('href') ?? '';
+      const hasHash = rawHref.includes('#');
+      const href = normalizePath(rawHref.split('#')[0] ?? '');
+      const hrefMatches = !hasHash && href === activePathForMenu;
+      if (isActive && hrefMatches) {
         item.setAttribute('aria-current', 'page');
         item.setAttribute('data-active', 'true');
       } else {
@@ -234,6 +240,26 @@ export function LegacyPage({
     const mainEl = page.querySelector<HTMLElement>('main');
     syncNavbarActiveState(page, pathname);
 
+    let disposed = false;
+    const activeTimers = new Set<number>();
+    const scheduleTimeout = (callback: () => void, delayMs = 0) => {
+      const id = window.setTimeout(() => {
+        activeTimers.delete(id);
+        if (!disposed) callback();
+      }, delayMs);
+      activeTimers.add(id);
+      return id;
+    };
+
+    // Scroll to target #hash anchor after page content mounts (for cross-page hash navigation)
+    if (window.location.hash) {
+      const targetId = decodeURIComponent(window.location.hash.slice(1));
+      scheduleTimeout(() => {
+        const anchorEl = targetId ? document.getElementById(targetId) : null;
+        anchorEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 80);
+    }
+
     // Mount local MapLibre map + public KIK API only on pages that contain #kikMap
     const destroyKikMap = page.querySelector('#kikMap') ? mountKikMap(page) : undefined;
 
@@ -241,41 +267,46 @@ export function LegacyPage({
     // and smooth count-up for numeric statistics
     let revealObserver: IntersectionObserver | null = null;
     let counterObserver: IntersectionObserver | null = null;
-    let revealFallbackTimer: number | undefined;
     const activeRafIds = new Set<number>();
 
     const animateCounter = (el: HTMLElement) => {
-      if (el.dataset.counted === 'true') return;
-      const rawText = (el.textContent ?? '').trim();
+      if (disposed || el.dataset.counted === 'true') return;
+      const rawText = (el.dataset.defaultStat || el.textContent || '').trim();
       if (!/^\d[\d.]*$/.test(rawText)) return;
       const targetValue = Number(rawText.replace(/\./g, ''));
       if (!Number.isFinite(targetValue) || targetValue <= 0) return;
 
+      if (!el.dataset.defaultStat) {
+        el.dataset.defaultStat = rawText;
+      }
       el.dataset.counted = 'true';
       const durationMs = 760;
       const startTime = performance.now();
       const useThousandsSep = rawText.includes('.');
 
+      let currentRafId = 0;
       const tick = (now: number) => {
+        activeRafIds.delete(currentRafId);
+        if (disposed) return;
         const progress = Math.min(1, (now - startTime) / durationMs);
         const eased = 1 - Math.pow(1 - progress, 3);
         const current = Math.round(targetValue * eased);
         el.textContent = useThousandsSep ? current.toLocaleString('id-ID') : String(current);
         if (progress < 1) {
-          const id = window.requestAnimationFrame(tick);
-          activeRafIds.add(id);
+          currentRafId = window.requestAnimationFrame(tick);
+          activeRafIds.add(currentRafId);
         }
       };
 
-      const id = window.requestAnimationFrame(tick);
-      activeRafIds.add(id);
+      currentRafId = window.requestAnimationFrame(tick);
+      activeRafIds.add(currentRafId);
     };
 
     const prefersReducedMotionInit = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (mainEl && !prefersReducedMotionInit) {
       const revealTargets = Array.from(
         mainEl.querySelectorAll<HTMLElement>(
-          '.section-head, .flow-heading, .service-card, .flow-card, .diorama-card, .tile, .metric, .cta-box, .map-two-col, .pergub-card, .req-section, .org-chart-card, .org-unit-card, .cobrand-logo-card, .editorial-split, .editorial-strip, .editorial-ledger, .editorial-feed, .editorial-directory',
+          '.section-head, .flow-heading, .service-card, .flow-card, .editorial-pillar, .diorama-card, .tile, .metric, .cta-box, .map-two-col, .pergub-card, .req-section, .org-chart-card, .org-unit-card, .cobrand-logo-card, .editorial-split, .editorial-strip, .editorial-ledger, .editorial-feed, .editorial-directory',
         ),
       );
       const foldLine = window.innerHeight * 0.94;
@@ -289,7 +320,7 @@ export function LegacyPage({
           const el = revealTargets[i];
           const parent = el.parentElement;
           const siblingIndex = parent ? Array.from(parent.children).indexOf(el) : 0;
-          const scrollDelay = Math.max(0, Math.min(siblingIndex, 2)) * 24;
+          const scrollDelay = Math.max(0, Math.min(siblingIndex, 5)) * 60;
           belowFoldItems.push({ el, delay: scrollDelay });
         }
       }
@@ -316,7 +347,7 @@ export function LegacyPage({
         belowFold.forEach((el) => revealObserver?.observe(el));
 
         // Safety fallback so elements never stay hidden if observer does not fire
-        revealFallbackTimer = window.setTimeout(() => {
+        scheduleTimeout(() => {
           belowFold.forEach((el) => {
             const rect = el.getBoundingClientRect();
             if (rect.top < window.innerHeight * 1.15) {
@@ -329,7 +360,9 @@ export function LegacyPage({
       }
 
       const counterTargets = Array.from(
-        mainEl.querySelectorAll<HTMLElement>('.metric strong, .sebaran-summary-row strong'),
+        mainEl.querySelectorAll<HTMLElement>(
+          '.metrics strong, .metric strong, .sebaran-summary-row strong',
+        ),
       );
       if (counterTargets.length > 0 && 'IntersectionObserver' in window) {
         counterObserver = new IntersectionObserver(
@@ -341,7 +374,7 @@ export function LegacyPage({
               }
             });
           },
-          { threshold: 0.25 },
+          { rootMargin: '0px 0px -20px 0px', threshold: 0.15 },
         );
         counterTargets.forEach((el) => counterObserver?.observe(el));
       }
@@ -392,8 +425,39 @@ export function LegacyPage({
       if (
         destination.pathname === window.location.pathname &&
         destination.search === window.location.search
-      )
+      ) {
+        // Close open dropdowns / mobile drawer on same-page hash navigation and scroll smoothly
+        page
+          .querySelectorAll<HTMLDetailsElement>('#navlinks details.nav-drop[open]')
+          .forEach((drop) => {
+            drop.open = false;
+          });
+        const navLinksEl = page.querySelector<HTMLElement>('#navlinks');
+        const menuBtn = page.querySelector<HTMLButtonElement>('#menu');
+        if (navLinksEl?.classList.contains('open')) {
+          navLinksEl.classList.remove('open');
+          document.documentElement.classList.remove('nav-drawer-open');
+          document.body.classList.remove('nav-drawer-open');
+          document.querySelector('.nav-backdrop')?.classList.remove('is-open');
+          if (menuBtn) {
+            menuBtn.setAttribute('aria-expanded', 'false');
+            menuBtn.setAttribute('aria-label', 'Buka menu');
+            menuBtn.textContent = '☰';
+          }
+        }
+        if (destination.hash) {
+          event.preventDefault();
+          const targetId = decodeURIComponent(destination.hash.slice(1));
+          const anchorEl = targetId ? document.getElementById(targetId) : null;
+          window.history.replaceState(
+            null,
+            '',
+            `${destination.pathname}${destination.search}${destination.hash}`,
+          );
+          anchorEl?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
         return;
+      }
 
       event.preventDefault();
       // Close any open dropdown menus and mobile drawer before navigating
@@ -452,7 +516,6 @@ export function LegacyPage({
     page.addEventListener('pointerenter', handleNavPrefetch, true);
     page.addEventListener('focusin', handleNavPrefetch, true);
 
-    let disposed = false;
     let adminEvents: BimtekEvent[] = [];
     let refreshTimer: number | undefined;
     let adminLogoutEl: HTMLButtonElement | null = null;
@@ -540,7 +603,7 @@ export function LegacyPage({
 
       const eventForm = container.querySelector<HTMLFormElement>('#bimtekEventForm');
       eventForm?.addEventListener('reset', () => {
-        window.setTimeout(() => {
+        scheduleTimeout(() => {
           const idInput = eventForm.elements.namedItem('eventId');
           if (idInput instanceof HTMLInputElement) idInput.value = '';
         });
@@ -692,6 +755,7 @@ export function LegacyPage({
       const supportedForms = [
         'loginForm',
         'formHki',
+        'formRekomendasi',
         'formCobrand',
         'takonForm',
         'complaintForm',
@@ -704,11 +768,12 @@ export function LegacyPage({
 
       if (
         form.id === 'formHki' ||
+        form.id === 'formRekomendasi' ||
         form.id === 'formCobrand' ||
         form.id === 'takonForm' ||
         form.id === 'complaintForm'
       ) {
-        if (form.id === 'formHki' || form.id === 'formCobrand') {
+        if (form.id === 'formHki' || form.id === 'formRekomendasi' || form.id === 'formCobrand') {
           const fileInput = form.querySelector<HTMLInputElement>('input[type="file"]');
           if (fileInput?.files?.length) {
             const allowedExt = new Set(['pdf', 'jpg', 'jpeg', 'png']);
@@ -734,7 +799,11 @@ export function LegacyPage({
         if (pendingSubmissions.has(form)) return;
         pendingSubmissions.add(form);
         const type =
-          form.id === 'formHki' ? 'HKI' : form.id === 'formCobrand' ? 'Co-Branding' : 'TAKON';
+          form.id === 'formHki' || form.id === 'formRekomendasi'
+            ? 'HKI'
+            : form.id === 'formCobrand'
+              ? 'Co-Branding'
+              : 'TAKON';
         const submitButton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
         submitButton?.setAttribute('disabled', 'disabled');
         try {
@@ -1072,11 +1141,14 @@ export function LegacyPage({
 
     return () => {
       disposed = true;
-      if (revealFallbackTimer !== undefined) window.clearTimeout(revealFallbackTimer);
+      activeTimers.forEach((id) => window.clearTimeout(id));
+      activeTimers.clear();
       activeRafIds.forEach((id) => window.cancelAnimationFrame(id));
       activeRafIds.clear();
       revealObserver?.disconnect();
+      revealObserver = null;
       counterObserver?.disconnect();
+      counterObserver = null;
       window.jogjaIpCleanupApp?.();
       window.jogjaIpDestroyMap?.();
       destroyKikMap?.();

@@ -116,11 +116,36 @@ function normalizeLegacyHtml(html: string, category: NavCategory, activePath: st
     },
   );
 
-  // Add lazy loading and async decoding to below-the-fold images (keep navbar logo eager)
-  result = result.replace(/<img\b([^>]*?)>/gi, (match, attrs: string) => {
-    if (/loading=/i.test(attrs) || /jogja-ip-logo\.png/i.test(attrs)) return match;
-    return `<img${attrs} loading="lazy" decoding="async">`;
-  });
+  // Use WebP versions for legacy images that have .webp equivalents in public/legacy/
+  result = result.replace(
+    /(bg-kayu-header-polos|jogja-ip-hero-background|jogja-ip-hero)\.png/gi,
+    '$1.webp',
+  );
+
+  // Prioritize navbar logo and main hero image; lazy-load and async-decode all other images
+  result = result.replace(
+    /<img\b([^>]*?)\s*(\/?)>/gi,
+    (_match, rawAttrs: string, selfClose: string) => {
+      let attrs = rawAttrs;
+      const isPriorityImage =
+        /jogja-ip-logo\.png|jogja-ip-hero(?:-background)?\.(?:webp|png)/i.test(attrs);
+
+      if (isPriorityImage) {
+        if (!/\bfetchpriority=/i.test(attrs)) {
+          attrs += ' fetchpriority="high"';
+        }
+        return `<img${attrs}${selfClose ? ' /' : ''}>`;
+      }
+
+      if (!/\bloading=/i.test(attrs)) {
+        attrs += ' loading="lazy"';
+      }
+      if (!/\bdecoding=/i.test(attrs)) {
+        attrs += ' decoding="async"';
+      }
+      return `<img${attrs}${selfClose ? ' /' : ''}>`;
+    },
+  );
 
   return result;
 }

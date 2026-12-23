@@ -282,7 +282,35 @@ header {
   color: #9c632a;
 }
 .nav-drop-wide .drop-menu {
-  min-width: 255px;
+  min-width: 265px;
+}
+.drop-menu a.drop-subitem {
+  padding-left: 22px;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: #4f5972;
+}
+.drop-menu a.drop-subitem:before {
+  content: '· ';
+  color: var(--gold);
+  font-weight: 700;
+}
+.nav-menu-group {
+  display: grid;
+  align-content: start;
+}
+.nav-menu-group + .nav-menu-group {
+  margin-top: 4px;
+  padding-top: 5px;
+  border-top: 1px solid #e9e2d4;
+}
+.nav-menu-group-title {
+  padding: 7px 12px 4px;
+  color: #9c632a;
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1.35;
+  white-space: normal;
 }
 .nav-actions {
   display: flex;
@@ -1694,6 +1722,52 @@ footer {
   font-size: 12px;
   line-height: 1.65;
   color: #4f5662;
+}
+/* Revisi A.2 — Pendaftaran Co-Branding lebih cerah & kontras tinggi (tanpa ubah tema) */
+#pendaftaran-cobrand {
+  background: linear-gradient(180deg, #ffffff 0%, #fffaf0 100%);
+  border: 1px solid #ecd9b5;
+  border-radius: 22px;
+  padding: clamp(24px, 3vw, 38px);
+  box-shadow: 0 12px 32px rgba(16, 32, 74, 0.06);
+}
+#pendaftaran-cobrand .section-title {
+  color: #0e1e48;
+}
+#pendaftaran-cobrand .section-sub,
+#pendaftaran-cobrand .flow-card p,
+#pendaftaran-cobrand .req-list li {
+  color: #27324b;
+}
+#pendaftaran-cobrand .cobrand-logo-card,
+#pendaftaran-cobrand .flow-card,
+#pendaftaran-cobrand .req-card,
+#pendaftaran-cobrand .public-form {
+  background: #ffffff;
+  border-color: #e6d1a8;
+  box-shadow: 0 10px 26px rgba(197, 138, 59, 0.1);
+}
+#pendaftaran-cobrand .flow-card.featured,
+#pendaftaran-cobrand .quota-note {
+  background: #fff9ec;
+  border-color: #dfb261;
+  color: #16254a;
+}
+#pendaftaran-cobrand .cobrand-logo-card {
+  border-top-color: #d99b38;
+}
+#pendaftaran-cobrand .cobrand-logo-button span {
+  color: #8f5414;
+  font-weight: 700;
+}
+/* Revisi A.3 — Keterangan proporsional di bawah judul TAKON */
+.takon-subtitle {
+  margin: 4px 0 8px;
+  font-family: var(--display);
+  font-size: clamp(15px, 1.35vw, 18px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--gold);
 }
 @media (max-width: 1000px) {
   .cobrand-logo-grid {
@@ -4379,9 +4453,60 @@ footer {
     padding: 10px 0;
   }
   .nav-drop > .drop-menu {
-    top: calc(100% + 4px);
+    top: 100%;
     gap: 2px;
+    max-height: min(76vh, 560px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     animation: dropReveal 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .nav-drop-end > .drop-menu {
+    left: auto;
+    right: -10px;
+  }
+  .nav-drop-mega[open] > .drop-menu {
+    grid-template-columns: repeat(2, minmax(250px, 1fr));
+    gap: 10px 14px;
+    min-width: 540px;
+    max-width: min(620px, calc(100vw - 32px));
+    padding: 12px;
+  }
+  .nav-drop-mega .nav-menu-group + .nav-menu-group {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+  /* Dropdown 1 kolom rapi khusus menu ber-submenu (Profil, Informasi, Layanan KI) */
+  .nav-drop[data-nav-key='profil'][open] > .drop-menu,
+  .nav-drop[data-nav-key='informasi'][open] > .drop-menu,
+  .nav-drop[data-nav-key='pendaftaran'][open] > .drop-menu {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2px;
+    width: auto;
+    min-width: 224px;
+    max-width: min(260px, calc(100vw - 32px));
+    max-height: calc(100vh - 96px);
+    padding: 8px;
+    left: -12px;
+    top: 100%;
+    z-index: 80;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .nav-drop[data-nav-key='informasi'][open] > .drop-menu,
+  .nav-drop[data-nav-key='pendaftaran'][open] > .drop-menu {
+    min-width: 276px;
+    max-width: min(320px, calc(100vw - 32px));
+  }
+  .nav-drop[data-nav-key='profil'] .drop-menu a,
+  .nav-drop[data-nav-key='informasi'] .drop-menu a,
+  .nav-drop[data-nav-key='pendaftaran'] .drop-menu a {
+    padding: 9px 12px;
+    font-size: 12.5px;
+    line-height: 1.4;
+    text-align: left;
+    border-radius: 7px;
   }
   .nav-drop > .drop-menu:before {
     content: '';
@@ -4391,6 +4516,22 @@ footer {
     top: -14px;
     height: 14px;
   }
+}
+/* Scroll offset for in-page section anchors below sticky header */
+#berita-edukasi,
+#berita-agenda,
+#bimtek-kalender,
+#bimtek-pendaftaran,
+#bimtek-evaluasi,
+#fasilitasi-merek,
+#fasilitasi-hak-cipta,
+#syarat-hki,
+#formHki,
+#formRekomendasi,
+#syarat-cobranding,
+#formCobrand,
+#pendaftaran-kik {
+  scroll-margin-top: 96px;
 }
 .drop-menu a {
   display: block;
@@ -5160,6 +5301,15 @@ header {
 .links {
   gap: clamp(8px, 1.05vw, 18px);
   font-size: clamp(11px, 0.88vw, 12.5px);
+}
+@media (min-width: 1081px) and (max-width: 1480px) {
+  .links {
+    gap: clamp(6px, 0.72vw, 12px);
+    font-size: clamp(10.2px, 0.74vw, 11.5px);
+  }
+  .nav-drop > summary {
+    gap: 3px;
+  }
 }
 .nav-actions {
   margin-right: clamp(14px, 1.4vw, 22px);
@@ -7864,6 +8014,22 @@ html.nav-drawer-open header:not(.admin-top-panel) {
       color var(--motion-fast, 160ms) ease;
   }
 
+  .nav-drawer-menu .drop-menu a.drop-subitem {
+    min-height: 40px;
+    padding: 8px 14px 8px 26px;
+    font-size: 13.5px;
+  }
+
+  .nav-drawer-menu .nav-menu-group-title {
+    padding: 9px 14px 4px;
+    font-size: 11px;
+  }
+
+  .nav-drawer-menu .nav-menu-group + .nav-menu-group {
+    margin-top: 5px;
+    padding-top: 5px;
+  }
+
   .nav-drawer-menu > .nav-drop > summary .nav-chevron {
     transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -9014,4 +9180,710 @@ body {
     align-items: center;
     justify-content: center;
   }
+}
+
+/* ==========================================================================
+   VISUAL POLISH & RESPONSIVE REFINEMENTS (Cards, Typography, Buttons, Overflow)
+   ========================================================================== */
+:root {
+  --muted: #525c70;
+  --card-border: #e4d8c0;
+  --card-accent: #c58a3b;
+  --card-shadow-rest:
+    0 1px 2px rgba(17, 34, 77, 0.04),
+    0 6px 18px -4px rgba(17, 34, 77, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --card-shadow-hover:
+    0 2px 6px rgba(17, 34, 77, 0.06),
+    0 14px 30px -8px rgba(17, 34, 77, 0.12),
+    0 0 0 1px rgba(197, 138, 59, 0.16);
+}
+
+/* 1. Card Depth, Subtle #e4d8c0 Border & Consistent #c58a3b Gold Accent */
+.service-card,
+.flow-card,
+.editorial-pillar,
+.metric,
+.pergub-card,
+.cobrand-logo-card {
+  border: 1px solid var(--card-border);
+  border-top: 2.5px solid rgba(197, 138, 59, 0.5);
+  box-shadow: var(--card-shadow-rest);
+  transition:
+    transform var(--motion-base) var(--motion-ease),
+    box-shadow var(--motion-base) var(--motion-ease),
+    border-color var(--motion-base) var(--motion-ease);
+}
+
+.service-card:hover,
+.flow-card:hover,
+.editorial-pillar:hover,
+.metric:hover,
+.pergub-card:hover,
+.cobrand-logo-card:hover,
+.service-card:focus-within,
+.flow-card:focus-within,
+.editorial-pillar:focus-within,
+.pergub-card:focus-within,
+.cobrand-logo-card:focus-within {
+  border-color: rgba(197, 138, 59, 0.55);
+  border-top-color: var(--card-accent);
+  box-shadow: var(--card-shadow-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .service-card,
+  .flow-card,
+  .editorial-pillar,
+  .metric,
+  .pergub-card,
+  .cobrand-logo-card {
+    transition: box-shadow var(--motion-fast) linear, border-color var(--motion-fast) linear;
+  }
+}
+
+/* 2. Section Spacing Rhythm & Responsive Typography Readability */
+body {
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+main > section:not(.hero):not(.page-hero):not(.editorial-hero) {
+  padding-block: clamp(44px, 5.5vw, 76px);
+}
+
+.section-head,
+.flow-heading {
+  margin-bottom: clamp(22px, 3vw, 38px);
+}
+
+main h1 {
+  font-size: clamp(1.85rem, 3.2vw, 2.95rem);
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+}
+
+main h2,
+.section-head h2,
+.flow-heading h2 {
+  font-size: clamp(1.38rem, 2.2vw, 2.08rem);
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+}
+
+main h3,
+.service-card h3,
+.flow-card h3,
+.editorial-pillar h3,
+.pergub-card h3 {
+  font-size: clamp(1.06rem, 1.3vw, 1.26rem);
+  line-height: 1.34;
+}
+
+.section-head p,
+.flow-heading p,
+.service-card p,
+.flow-card p,
+.editorial-pillar p,
+.pergub-card p,
+.metric span {
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+/* 3. Buttons (.btn, .btn-gold, .btn-outline) — Proportions, High Contrast & Focus-Visible */
+.btn,
+.btn-gold,
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 11px 20px;
+  border-radius: 10px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  text-align: center;
+  transition:
+    background-color var(--motion-fast) var(--motion-ease),
+    border-color var(--motion-fast) var(--motion-ease),
+    color var(--motion-fast) var(--motion-ease),
+    box-shadow var(--motion-fast) var(--motion-ease),
+    transform var(--motion-fast) var(--motion-ease);
+}
+
+.btn {
+  background: var(--white);
+  color: var(--navy);
+  border: 1px solid #d6c7ac;
+  box-shadow: 0 1px 2px rgba(17, 34, 77, 0.06);
+}
+
+.btn:hover {
+  background: #f8f1e2;
+  border-color: var(--card-accent);
+  color: var(--navy);
+  box-shadow: 0 4px 12px rgba(17, 34, 77, 0.1);
+}
+
+.btn-gold {
+  background: linear-gradient(180deg, #dfb164 0%, #c58a3b 100%);
+  color: #10204a;
+  border: 1px solid #a87129;
+  box-shadow:
+    0 2px 6px rgba(17, 34, 77, 0.14),
+    inset 0 1px 0 rgba(255, 250, 238, 0.45);
+}
+
+.btn-gold:hover {
+  background: linear-gradient(180deg, #e7be76 0%, #cf9544 100%);
+  color: #0b1738;
+  border-color: #936121;
+  box-shadow:
+    0 6px 16px rgba(17, 34, 77, 0.18),
+    inset 0 1px 0 rgba(255, 250, 238, 0.55);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--navy);
+  border: 1.5px solid rgba(17, 34, 77, 0.36);
+}
+
+.btn-outline:hover {
+  background: rgba(17, 34, 77, 0.06);
+  border-color: var(--navy);
+  color: var(--navy);
+}
+
+.hero .btn-outline,
+.cta-box .btn-outline,
+footer .btn-outline {
+  color: #fffdf8;
+  border-color: rgba(255, 253, 248, 0.58);
+}
+
+.hero .btn-outline:hover,
+.cta-box .btn-outline:hover,
+footer .btn-outline:hover {
+  background: rgba(255, 253, 248, 0.14);
+  border-color: #fffdf8;
+  color: #fffdf8;
+}
+
+.btn:focus-visible,
+.btn-gold:focus-visible,
+.btn-outline:focus-visible {
+  outline: 2.5px solid var(--card-accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(17, 34, 77, 0.18);
+}
+
+/* 4. Overflow Guard & Viewport Safety (360px, 768px, 1440px) */
+html,
+body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+main,
+.page-transition-stage,
+.shell {
+  max-width: 100%;
+}
+
+img,
+svg,
+video,
+canvas,
+iframe {
+  max-width: 100%;
+}
+
+.service-card,
+.flow-card,
+.editorial-pillar,
+.metric,
+.pergub-card,
+.cobrand-logo-card,
+.flow-state,
+.editorial-split > *,
+.map-two-col > * {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 768px) {
+  .shell {
+    width: 100%;
+    max-width: 100%;
+    padding-inline: 16px;
+  }
+
+  .btn,
+  .btn-gold,
+  .btn-outline {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 400px) {
+  .shell {
+    padding-inline: 14px;
+  }
+
+  .btn,
+  .btn-gold,
+  .btn-outline {
+    padding: 10px 16px;
+    white-space: normal;
+  }
+
+  .service-card,
+  .flow-card,
+  .editorial-pillar,
+  .metric,
+  .pergub-card,
+  .cobrand-logo-card {
+    padding-inline: clamp(14px, 4vw, 18px);
+  }
+}
+
+@media (min-width: 1440px) {
+  .shell {
+    max-width: min(1440px, 92vw);
+  }
+}
+
+/* ==========================================================================
+   MOTION, REVEAL & MICRO-INTERACTIONS (GPU-Only transform/opacity)
+   ========================================================================== */
+@keyframes heroStaggerIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes navDropReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 1. Hero Stagger Entrance */
+.hero-copy .eyebrow,
+.hero-copy h1,
+.hero-copy p,
+.hero-copy .hero-ctas {
+  animation: heroStaggerIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero-copy .eyebrow {
+  animation-delay: 40ms;
+}
+
+.hero-copy h1 {
+  animation-delay: 110ms;
+}
+
+.hero-copy p {
+  animation-delay: 190ms;
+}
+
+.hero-copy .hero-ctas {
+  animation-delay: 270ms;
+}
+
+/* 2. Refined Scroll Reveal */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(18px);
+  will-change: transform, opacity;
+  transition:
+    opacity 480ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+    transform 480ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+}
+
+.reveal-on-scroll.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+  will-change: auto;
+}
+
+/* 3. Card Micro-Interactions (Service & Flow Cards) */
+.service-card,
+.flow-card {
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.service-card:hover,
+.flow-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--card-accent);
+  border-top-color: var(--card-accent);
+}
+
+.service-card .service-icon,
+.service-card > svg,
+.flow-card .flow-icon,
+.flow-card > svg {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.service-card:hover .service-icon,
+.service-card:hover > svg,
+.flow-card:hover .flow-icon,
+.flow-card:hover > svg {
+  transform: translateY(-2px) scale(1.06);
+}
+
+/* 4. Gold Button Subtle Sheen/Glow & Active Press */
+.btn-gold {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.btn-gold::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 253, 248, 0.34) 50%,
+    transparent 80%
+  );
+  transform: translateX(-135%) skewX(-18deg);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease;
+}
+
+.btn-gold:hover::after {
+  transform: translateX(135%) skewX(-18deg);
+  opacity: 1;
+}
+
+.btn-gold:hover {
+  box-shadow:
+    0 6px 18px rgba(197, 138, 59, 0.32),
+    0 2px 6px rgba(17, 34, 77, 0.16),
+    inset 0 1px 0 rgba(255, 250, 238, 0.6);
+}
+
+.btn-gold:active {
+  transform: scale(0.98);
+}
+
+/* 5. Arrow / Link Icon Micro-Shift */
+.flow-link-icon,
+.card-link-icon {
+  display: inline-flex;
+  align-items: center;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+a:hover .flow-link-icon,
+a:focus-visible .flow-link-icon,
+.service-card:hover .flow-link-icon,
+.flow-card:hover .flow-link-icon,
+a:hover .card-link-icon,
+a:focus-visible .card-link-icon,
+.service-card:hover .card-link-icon,
+.flow-card:hover .card-link-icon {
+  transform: translateX(3px);
+}
+
+/* 6. Navbar Dropdown & Active Item Smooth Transitions */
+#navlinks a,
+#navlinks details.nav-drop > summary {
+  transition:
+    color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#navlinks details.nav-drop[open] > .drop-menu {
+  animation: navDropReveal 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top center;
+}
+
+#navlinks .drop-menu a {
+  transition:
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#navlinks .drop-menu a:hover,
+#navlinks .drop-menu a:focus-visible {
+  transform: translateX(2px);
+}
+
+/* 7. Interactive Map Marker Smooth Hover Scale */
+.diy-map-marker .diy-marker-pin {
+  transform-origin: center bottom;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.diy-map-marker:hover .diy-marker-pin,
+.diy-map-marker:focus-visible .diy-marker-pin {
+  transform: scale(1.14) translateY(-2px);
+}
+
+.diy-map-marker:active .diy-marker-pin {
+  transform: scale(1.04);
+}
+
+/* 8. Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .hero-copy .eyebrow,
+  .hero-copy h1,
+  .hero-copy p,
+  .hero-copy .hero-ctas,
+  #navlinks details.nav-drop[open] > .drop-menu {
+    animation: none;
+  }
+
+  .reveal-on-scroll {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    will-change: auto;
+  }
+
+  .service-card:hover,
+  .flow-card:hover,
+  .service-card:hover .service-icon,
+  .service-card:hover > svg,
+  .flow-card:hover .flow-icon,
+  .flow-card:hover > svg,
+  .btn-gold:active,
+  a:hover .flow-link-icon,
+  a:focus-visible .flow-link-icon,
+  .service-card:hover .flow-link-icon,
+  .flow-card:hover .flow-link-icon,
+  a:hover .card-link-icon,
+  a:focus-visible .card-link-icon,
+  .service-card:hover .card-link-icon,
+  .flow-card:hover .card-link-icon,
+  #navlinks .drop-menu a:hover,
+  #navlinks .drop-menu a:focus-visible,
+  .diy-map-marker:hover .diy-marker-pin,
+  .diy-map-marker:focus-visible .diy-marker-pin,
+  .diy-map-marker:active .diy-marker-pin {
+    transform: none;
+  }
+
+  .btn-gold::after {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   DESKTOP NAVBAR SPACING & PROPORTIONAL LAYOUT (>= 1081px)
+   ========================================================================== */
+@media (min-width: 1081px) {
+  .nav {
+    gap: clamp(8px, 1vw, 18px);
+  }
+
+  .nav > .brand {
+    min-width: clamp(235px, 19vw, 290px);
+    padding: 0 clamp(28px, 2.4vw, 38px) 0 clamp(16px, 1.6vw, 24px);
+  }
+
+  .nav .links,
+  #navlinks {
+    flex: 1 1 auto;
+    justify-content: center;
+    justify-content: safe center;
+    align-items: center;
+    padding-inline: clamp(8px, 1.1vw, 28px);
+    gap: clamp(8px, 1.05vw, 22px);
+    min-width: 0;
+  }
+
+  #navlinks .nav-drawer-menu {
+    align-items: center;
+    justify-content: center;
+    gap: clamp(8px, 1.05vw, 22px);
+  }
+
+  #navlinks > a,
+  #navlinks .nav-drawer-menu > a,
+  #navlinks details.nav-drop > summary {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 2px;
+    white-space: nowrap;
+    font-size: clamp(11.5px, 0.85vw, 14px);
+    line-height: 1.2;
+  }
+
+  #navlinks details.nav-drop > summary {
+    gap: 4px;
+  }
+
+  .nav-actions {
+    flex-shrink: 0;
+    margin-right: 0;
+    padding-right: clamp(14px, 1.5vw, 26px);
+  }
+
+  .nav-actions .login {
+    padding: 9px clamp(16px, 1.4vw, 22px);
+    font-size: clamp(12.5px, 0.9vw, 14px);
+    white-space: nowrap;
+  }
+}
+
+/* ==========================================================================
+   LAYOUT PRECISION & ALIGNMENT UNIFORMITY (Cards, Pillars, Lists, Icons)
+   ========================================================================== */
+
+/* 1. Homepage Service Cards & Baseline-Aligned CTAs */
+.service-grid {
+  align-items: stretch;
+}
+
+.service-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.service-card .card-link {
+  margin-top: auto;
+  padding-top: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  align-self: flex-start;
+}
+
+.card-link-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.card-link-icon svg {
+  display: block;
+}
+
+/* 2. Editorial Pillar Rows (01 / 02 / 03) */
+.editorial-pillar {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr) 210px;
+  align-items: center;
+  gap: 24px;
+  padding: 24px 28px;
+}
+
+.editorial-pillar-num {
+  justify-self: start;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.editorial-pillar-body {
+  min-width: 0;
+  text-align: left;
+}
+
+.editorial-pillar-link {
+  width: 100%;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .editorial-pillar {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 12px;
+    padding: 20px 18px;
+  }
+
+  .editorial-pillar-link {
+    width: fit-content;
+    justify-self: start;
+  }
+}
+
+/* 3. Uniform Card Grids, Bottom-Aligned Actions, Icon Wrappers & Lists */
+.flow-grid,
+.diorama-grid,
+.org-unit-grid,
+.cobrand-grid,
+.pergub-grid,
+.tiles {
+  align-items: stretch;
+}
+
+.flow-card,
+.diorama-card,
+.org-unit-card,
+.cobrand-logo-card,
+.pergub-card,
+.tile {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+:is(.flow-card, .diorama-card, .org-unit-card, .cobrand-logo-card, .pergub-card, .tile)
+  > :is(a.flow-link, .card-link, .btn):last-child {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+.flow-link-icon,
+.service-icon-box,
+.action-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  line-height: 0;
+}
+
+.flow-link-icon svg,
+.service-icon-box svg,
+.action-icon svg {
+  display: block;
+}
+
+.editorial-dir-item,
+.editorial-ledger-row {
+  padding-inline: clamp(16px, 2vw, 24px);
+  align-items: center;
 }

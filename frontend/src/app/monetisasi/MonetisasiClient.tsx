@@ -1,256 +1,196 @@
 'use client';
 
-import { useState } from 'react';
 import { ActionIcon } from '@/components/ActionIcon';
 
-type EventRegion = 'dalam-daerah' | 'luar-daerah' | 'luar-negeri';
-
-type EventItem = {
-  title: string;
-  schedule: string;
-  location: string;
-  scheme: 'Titip Produk' | 'Partisipasi Langsung';
-  quota: string;
-  notes: string;
-};
-
-const EVENT_TABS: Array<{ id: EventRegion; label: string; summary: string }> = [
-  {
-    id: 'dalam-daerah',
-    label: 'Dalam Daerah',
-    summary: 'Pameran, festival ekraf, dan kurasi produk lokal di wilayah Daerah Istimewa Yogyakarta.',
-  },
-  {
-    id: 'luar-daerah',
-    label: 'Luar Daerah',
-    summary: 'Misi dagang dan expo ekonomi kreatif tingkat nasional di kota-kota besar Indonesia.',
-  },
-  {
-    id: 'luar-negeri',
-    label: 'Luar Negeri',
-    summary: 'Pameran internasional dan business matching ekspor bagi produk bersertifikat KI & rekomendasi co-branding.',
-  },
-];
-
-const EVENT_DATA: Record<EventRegion, EventItem[]> = {
-  'dalam-daerah': [
-    {
-      title: 'Jogja IP & Ekraf Showcase',
-      schedule: 'Triwulan II · Yogyakarta',
-      location: 'Jogja Expo Center (JEC)',
-      scheme: 'Partisipasi Langsung',
-      quota: '30 UKM terkurasi',
-      notes: 'Stan pameran langsung bagi UKM penerima rekomendasi co-branding Jogja Mark, 100% Jogja, dan Jogja Tradition.',
-    },
-    {
-      title: 'Pojok Etalase Produk Co-Branding DIY',
-      schedule: 'Sepanjang Tahun · Malioboro & Bandara YIA',
-      location: 'Galeri Mitra Dinas Pariwisata DIY',
-      scheme: 'Titip Produk',
-      quota: '50 SKU/periode',
-      notes: 'Skema konsinyasi/titip produk dengan kurasi kemasan dan kelengkapan legalitas usaha.',
-    },
-  ],
-  'luar-daerah': [
-    {
-      title: 'Indonesia Creative Products Expo',
-      schedule: 'Triwulan III · Jakarta / Surabaya',
-      location: 'Balai Sidang / Convention Hall',
-      scheme: 'Partisipasi Langsung',
-      quota: '15 UKM ekraf siap pasar',
-      notes: 'Pendampingan booth daerah dan temu mitra ritel nasional.',
-    },
-    {
-      title: 'Katalog Bersama Misi Dagang Nusantara',
-      schedule: 'Triwulan IV · Bandung & Bali',
-      location: 'Paviliun Produk Unggulan DIY',
-      scheme: 'Titip Produk',
-      quota: '35 SKU produk unggulan',
-      notes: 'Pengiriman sampel dan katalog produk UKM untuk dipromosikan oleh tim kurator BPKI DIY.',
-    },
-  ],
-  'luar-negeri': [
-    {
-      title: 'ASEAN Craft & Heritage Pavilion',
-      schedule: 'Semester II · Singapura / Kuala Lumpur',
-      location: 'International Trade Center',
-      scheme: 'Titip Produk',
-      quota: '20 SKU siap ekspor',
-      notes: 'Prioritas produk kriya, fesyen tradisi, dan olahan pangan tahan lama bersertifikat HKI.',
-    },
-    {
-      title: 'Global Creative & IP Licensing Forum',
-      schedule: 'Jadwal Tahunan · Jepang / Eropa',
-      location: 'Paviliun Indonesia',
-      scheme: 'Partisipasi Langsung',
-      quota: '10 jenama terkurasi',
-      notes: 'Business matching langsung dengan buyer internasional dan mitra rekomendasi co-branding desain.',
-    },
-  ],
-};
-
 export function MonetisasiClient() {
-  const [activeRegion, setActiveRegion] = useState<EventRegion>('dalam-daerah');
-  const currentTab = EVENT_TABS.find((t) => t.id === activeRegion) ?? EVENT_TABS[0];
-  const currentEvents = EVENT_DATA[activeRegion];
-
   return (
     <section className="flow-section shell" id="monetisasi-page">
       <div className="flow-heading">
-        <span className="section-kicker">Monetisasi · Pengembangan Usaha</span>
-        <h2 className="section-title">Penguatan Nilai Ekonomi Kekayaan Intelektual.</h2>
+        <span className="section-kicker">Monetisasi · UKM Ekonomi Kreatif</span>
+        <h2 className="section-title">Monetisasi UKM Ekonomi Kreatif.</h2>
         <p className="section-sub">
-          Empat skema pendampingan BPKI Dinas Pariwisata DIY bagi pelaku UKM pemilik sertifikat HKI
-          dan rekomendasi co-branding agar karya terlindungi sekaligus berkembang secara komersial.
+          Empat kategori pendampingan BPKI Dinas Pariwisata DIY bagi pelaku UKM ekonomi kreatif
+          pemilik Kekayaan Intelektual dan rekomendasi co-branding agar karya terlindungi sekaligus
+          berkembang secara komersial.
         </p>
       </div>
 
-      {/* Pilar 1: Inkubasi (Connected Architectural Strip) */}
+      {/* A. INKUBASI */}
       <div className="req-section" id="pilar-inkubasi">
         <div className="req-header">
           <div>
             <span className="flow-index" style={{ marginBottom: 4 }}>
-              PILAR 01 · INKUBASI USAHA BERBASIS KI
+              A. INKUBASI
             </span>
-            <h3>Empat Tahap Pendampingan Inkubasi</h3>
+            <h3>Inkubasi Usaha Ekonomi Kreatif Berbasis KI</h3>
           </div>
           <a className="flow-link" href="/takon">
             Konsultasi Program Inkubasi <ActionIcon name="consultation" />
           </a>
         </div>
-        <div className="editorial-strip four">
-          <article className="editorial-strip-step">
-            <span className="editorial-strip-num">01 · VALIDASI</span>
-            <h4>Pemetaan Nilai &amp; Model Usaha</h4>
+        <div className="flow-grid three">
+          <article className="flow-card">
+            <span className="flow-index">A.1 · KEUANGAN &amp; SKALA USAHA</span>
+            <h4>Struktur Biaya, Harga, dan Unit Ekonomi</h4>
             <p>
-              Penajaman keunggulan produk berbasis KI, sasaran pasar, serta sumber pendapatan usaha
-              yang berkelanjutan.
+              Perhitungan harga pokok produksi (HPP), struktur biaya operasional, penetapan harga
+              jual yang sehat, margin usaha, serta proyeksi titik impas dan unit ekonomi produk.
             </p>
           </article>
-          <article className="editorial-strip-step">
-            <span className="editorial-strip-num">02 · KEUANGAN</span>
-            <h4>Struktur Biaya &amp; Penetapan Harga</h4>
+          <article className="flow-card">
+            <span className="flow-index">A.2 · JENAMA &amp; PELINDUNGAN</span>
+            <h4>Pengemasan, Penawaran, dan Proteksi KI</h4>
             <p>
-              Perhitungan harga pokok produksi, penentuan harga jual yang sehat, margin usaha, dan
-              proyeksi titik impas.
+              Penyempurnaan standar desain kemasan, penyusunan proposisi penawaran yang kuat, serta
+              pengamanan Merek, Desain Industri, dan Hak Cipta produk lokal.
             </p>
           </article>
-          <article className="editorial-strip-step">
-            <span className="editorial-strip-num">03 · JENAMA &amp; KI</span>
-            <h4>Standar Kemasan &amp; Pelindungan KI</h4>
+          <article className="flow-card">
+            <span className="flow-index">A.3 · PERTUMBUHAN PASAR</span>
+            <h4>Aspek Pasar, Kontrak, dan Ekspansi</h4>
             <p>
-              Penyempurnaan desain kemasan, identitas visual jenama, serta pengamanan Merek dan
-              Desain Industri.
-            </p>
-          </article>
-          <article className="editorial-strip-step">
-            <span className="editorial-strip-num">04 · PEMASARAN</span>
-            <h4>Kemitraan Ritel &amp; Perluasan Pasar</h4>
-            <p>
-              Penyusunan perjanjian kerja sama dagang, kurasi ritel modern, serta kesiapan pameran
-              lintas daerah.
+              Pemetaan segmen pasar, penyusunan perjanjian kerja sama dagang dan kontrak kemitraan,
+              kurasi ritel modern, serta kesiapan ekspansi lintas daerah dan ekspor.
             </p>
           </article>
         </div>
       </div>
 
-      {/* Pilar 2: Kolaborasi Event */}
+      {/* B. PENGALAMAN, EDUKASI, DAN KOLABORASI EVENT */}
       <div className="req-section" id="pilar-event" style={{ marginTop: 28 }}>
         <div className="req-header">
           <div>
             <span className="flow-index" style={{ marginBottom: 4 }}>
-              PILAR 02 · PENGALAMAN, EDUKASI &amp; KOLABORASI EVENT
+              B. PENGALAMAN, EDUKASI, DAN KOLABORASI EVENT
             </span>
-            <h3>Jadwal &amp; Skema Partisipasi Event</h3>
+            <h3>Skema Kolaborasi &amp; Partisipasi Event</h3>
           </div>
-          <div className="filter-tab-row" role="tablist" aria-label="Wilayah kolaborasi event">
-            {EVENT_TABS.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={activeRegion === tab.id}
-                className={`filter-tab-btn${activeRegion === tab.id ? ' is-active' : ''}`}
-                onClick={() => setActiveRegion(tab.id)}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+          <a className="flow-link" href="/takon">
+            Ajukan Partisipasi Event <ActionIcon name="new" />
+          </a>
         </div>
-        <p className="section-sub" style={{ marginBottom: 18 }}>
-          {currentTab.summary}
-        </p>
-        <div className="flow-grid two">
-          {currentEvents.map((ev) => (
-            <article key={ev.title} className="flow-card">
-              <span className="flow-index">{ev.scheme.toUpperCase()}</span>
-              <h3>{ev.title}</h3>
-              <p>{ev.notes}</p>
-              <div className="pergub-meta" style={{ marginTop: 8 }}>
-                <span>
-                  <strong>Jadwal:</strong> {ev.schedule}
-                </span>
-                <span>
-                  <strong>Lokasi:</strong> {ev.location}
-                </span>
-                <span>
-                  <strong>Kuota:</strong> {ev.quota}
-                </span>
-              </div>
-              <a className="flow-link" href="/takon" style={{ marginTop: 10 }}>
-                Ajukan Partisipasi ({ev.scheme}) <ActionIcon name="new" />
-              </a>
-            </article>
-          ))}
+        <div className="flow-grid three">
+          <article className="flow-card">
+            <span className="flow-index">B.1 · INTERNASIONAL</span>
+            <h4>Titip Produk Luar Negeri</h4>
+            <p>
+              Skema kurasi dan pengiriman sampel produk unggulan UKM DIY bersertifikat HKI untuk
+              ditampilkan pada pameran internasional, ASEAN Craft &amp; Heritage Pavilion, dan
+              business matching ekspor.
+            </p>
+            <div className="pergub-meta" style={{ marginTop: 10 }}>
+              <span>
+                <strong>Cakupan:</strong> Singapura, Malaysia, Jepang &amp; Eropa
+              </span>
+              <span>
+                <strong>Prioritas:</strong> Kriya, fesyen tradisi &amp; pangan siap ekspor
+              </span>
+            </div>
+          </article>
+          <article className="flow-card featured">
+            <span className="flow-index">B.2 · PAMERAN &amp; BUSINESS MATCHING</span>
+            <h4>Partisipasi Langsung</h4>
+            <p>
+              Keikutsertaan langsung pelaku UKM pada stan pameran daerah, expo nasional (Jakarta,
+              Surabaya), hingga forum bisnis internasional dengan pendampingan booth dan temu mitra
+              ritel.
+            </p>
+            <div className="pergub-meta" style={{ marginTop: 10 }}>
+              <span>
+                <strong>Agenda:</strong> Jogja IP &amp; Ekraf Showcase, Expo Nasional
+              </span>
+              <span>
+                <strong>Sasaran:</strong> UKM terkurasi pemilik KI &amp; Co-Branding
+              </span>
+            </div>
+          </article>
+          <article className="flow-card">
+            <span className="flow-index">B.3 · LOKAL &amp; GALERI DIY</span>
+            <h4>Titip Produk Dalam Daerah</h4>
+            <p>
+              Skema konsinyasi dan etalase bersama pada galeri mitra Dinas Pariwisata DIY, koridor
+              Malioboro, dan titik wisata utama dengan kurasi kemasan dan kelengkapan legalitas
+              usaha.
+            </p>
+            <div className="pergub-meta" style={{ marginTop: 10 }}>
+              <span>
+                <strong>Lokasi:</strong> Galeri Mitra DIY, Malioboro &amp; Bandara YIA
+              </span>
+              <span>
+                <strong>Jadwal:</strong> Berkelanjutan sepanjang tahun
+              </span>
+            </div>
+          </article>
         </div>
       </div>
 
-      {/* Pilar 3 & 4: Fasilitasi & Hak Penggunaan Karya */}
-      <div className="flow-grid two" style={{ marginTop: 28, gap: 20 }}>
-        <article className="flow-card" id="pilar-fasilitasi">
-          <span className="flow-index">PILAR 03 · FASILITASI PEMBIAYAAN &amp; SARANA</span>
-          <h3>Akses Kredit Bank Pemerintah &amp; Hibah Alat/Barang</h3>
-          <p>
-            BPKI DIY menjembatani pelaku UKM pemilik sertifikat KI dan rekomendasi co-branding untuk
-            mengakses skema pembiayaan perbankan pemerintah serta program hibah peralatan produksi.
-          </p>
-          <ul className="req-list" style={{ marginTop: 8 }}>
-            <li>
-              <strong>Kredit Bank Pemerintah:</strong> Pendampingan kesiapan dokumen legalitas usaha
-              dan valuasi aset KI sebagai pendukung akses pembiayaan KUR/komersial.
-            </li>
-            <li>
-              <strong>Hibah Alat / Barang:</strong> Informasi dan rekomendasi program bantuan sarana
-              produksi dari pemerintah daerah maupun kementerian terkait.
-            </li>
-          </ul>
-          <a className="flow-action" href="/takon" style={{ marginTop: 14 }}>
-            Konsultasi Akses Fasilitasi
+      {/* C. FASILITASI */}
+      <div className="req-section" id="pilar-fasilitasi" style={{ marginTop: 28 }}>
+        <div className="req-header">
+          <div>
+            <span className="flow-index" style={{ marginBottom: 4 }}>
+              C. FASILITASI
+            </span>
+            <h3>Fasilitasi Pembiayaan &amp; Sarana Produksi</h3>
+          </div>
+          <a className="flow-link" href="/takon">
+            Konsultasi Akses Fasilitasi <ActionIcon name="consultation" />
           </a>
-        </article>
+        </div>
+        <div className="flow-grid two">
+          <article className="flow-card">
+            <span className="flow-index">C.1 · AKSES PEMBIAYAAN</span>
+            <h4>Kredit Bank Pemerintah</h4>
+            <p>
+              Pendampingan kesiapan dokumen legalitas usaha, laporan keuangan dasar, serta valuasi
+              aset Kekayaan Intelektual sebagai pendukung akses pembiayaan KUR maupun kredit
+              komersial perbankan pemerintah.
+            </p>
+          </article>
+          <article className="flow-card">
+            <span className="flow-index">C.2 · SARANA &amp; PRASARANA</span>
+            <h4>Hibah Alat / Barang</h4>
+            <p>
+              Informasi, kurasi usulan, dan rekomendasi program bantuan sarana atau peralatan
+              produksi bagi UKM ekonomi kreatif dari pemerintah daerah maupun kementerian terkait.
+            </p>
+          </article>
+        </div>
+      </div>
 
-        <article className="flow-card" id="pilar-hak-guna">
-          <span className="flow-index">PILAR 04 · HAK PENGGUNAAN KARYA</span>
-          <h3>Pendampingan Rekomendasi Co-Branding &amp; Royalti</h3>
-          <p>
-            Optimalkan nilai komersial karya cipta, merek, paten, maupun desain industri melalui
-            perjanjian pemanfaatan hak yang adil dan tercatat secara hukum.
-          </p>
-          <ul className="req-list" style={{ marginTop: 8 }}>
-            <li>
-              <strong>Hak Penggunaan:</strong> Pendampingan rekomendasi co-branding dan penyusunan
-              perjanjian rekomendasi co-branding penggunaan merek atau karya kepada pihak ketiga/mitra produksi.
-            </li>
-            <li>
-              <strong>Skema Royalti:</strong> Edukasi mekanisme perhitungan royalti, pencatatan
-              perjanjian rekomendasi co-branding di DJKI, dan perlindungan hak ekonomi kreator.
-            </li>
-          </ul>
-          <a className="flow-action" href="/takon" style={{ marginTop: 14 }}>
-            Konsultasi Rekomendasi Co-Branding &amp; Royalti
+      {/* D. HAK PENGGUNAAN KARYA */}
+      <div className="req-section" id="pilar-hak-guna" style={{ marginTop: 28 }}>
+        <div className="req-header">
+          <div>
+            <span className="flow-index" style={{ marginBottom: 4 }}>
+              D. HAK PENGGUNAAN KARYA
+            </span>
+            <h3>Optimalisasi Komersialisasi Hak Kekayaan Intelektual</h3>
+          </div>
+          <a className="flow-link" href="/takon">
+            Konsultasi Hak Penggunaan Karya <ActionIcon name="consultation" />
           </a>
-        </article>
+        </div>
+        <div className="flow-grid two">
+          <article className="flow-card">
+            <span className="flow-index">D.1 · PERJANJIAN PEMANFAATAN</span>
+            <h4>Lisensi</h4>
+            <p>
+              Pendampingan penyusunan perjanjian lisensi pemanfaatan Merek, Hak Cipta, Paten, atau
+              Desain Industri kepada mitra usaha maupun pihak ketiga secara sah dan tercatat di
+              DJKI.
+            </p>
+          </article>
+          <article className="flow-card">
+            <span className="flow-index">D.2 · IMBALAN EKONOMI KARYA</span>
+            <h4>Royalti</h4>
+            <p>
+              Edukasi skema perhitungan royalti, tata kelola pembagian imbalan ekonomi atas
+              pemanfaatan karya intelektual, serta pelindungan hak ekonomi kreator dan pelaku usaha
+              DIY.
+            </p>
+          </article>
+        </div>
       </div>
     </section>
   );

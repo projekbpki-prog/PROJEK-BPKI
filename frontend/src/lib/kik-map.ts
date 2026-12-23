@@ -203,6 +203,9 @@ export function mountKikMap(page: HTMLElement): () => void {
   let kikMarkers: import('maplibre-gl').Marker[] = [];
   let activeHideTimer: number | undefined;
   let flyPopupTimer: number | undefined;
+  let mapObserver: IntersectionObserver | null = null;
+  let mapInitStarted = false;
+  let pendingRegionSelection: DiyRegion | null = null;
   let kikEntries: KikEntry[] = [];
   let kikApiStatus: 'loading' | 'loaded' | 'empty' | 'fallback' = 'loading';
   const cleanupListeners: Array<() => void> = [];
@@ -467,22 +470,60 @@ export function mountKikMap(page: HTMLElement): () => void {
     updateFilterState();
   };
 
-  const onRegionChange = () => {
-    updateFilterState();
-    if (disposed || !mapInstance || !regionSelect) return;
+  const flyToRegionAndOpenPopup = (region: DiyRegion) => {
+    if (disposed || !mapInstance) return;
     if (flyPopupTimer !== undefined) {
       window.clearTimeout(flyPopupTimer);
       flyPopupTimer = undefined;
     }
-    const view = regionViews[regionSelect.value] ?? DIY_VIEW;
-    mapInstance.flyTo({ center: view.center, zoom: view.zoom, duration: 900, essential: true });
-    const selected = DIY_REGIONS.find((r) => r.name === regionSelect.value);
-    if (selected) {
-      flyPopupTimer = window.setTimeout(() => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let popupOpened = false;
+    const openOnce = () => {
+      if (disposed || popupOpened) return;
+      popupOpened = true;
+      if (flyPopupTimer !== undefined) {
+        window.clearTimeout(flyPopupTimer);
         flyPopupTimer = undefined;
-        showRegionPopup(selected);
-      }, 450);
+      }
+      showRegionPopup(region);
+    };
+
+    mapInstance.once('moveend', openOnce);
+    mapInstance.flyTo({
+      center: [region.lng, region.lat],
+      zoom: region.zoom,
+      duration: reducedMotion ? 0 : 900,
+      curve: 1.35,
+      essential: true,
+    });
+    flyPopupTimer = window.setTimeout(openOnce, reducedMotion ? 60 : 960);
+  };
+
+  const onRegionChange = () => {
+    updateFilterState();
+    if (disposed || !regionSelect) return;
+    if (flyPopupTimer !== undefined) {
+      window.clearTimeout(flyPopupTimer);
+      flyPopupTimer = undefined;
+    }
+    const selected = DIY_REGIONS.find((r) => r.name === regionSelect.value) ?? null;
+    if (!mapInstance) {
+      pendingRegionSelection = selected;
+      if (selected) initMap();
+      return;
+    }
+    if (selected) {
+      flyToRegionAndOpenPopup(selected);
     } else {
+      const view = regionViews[regionSelect.value] ?? DIY_VIEW;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      mapInstance.flyTo({
+        center: view.center,
+        zoom: view.zoom,
+        duration: reducedMotion ? 0 : 850,
+        curve: 1.35,
+        essential: true,
+      });
       hideActivePopup(false);
     }
   };
@@ -516,123 +557,161 @@ export function mountKikMap(page: HTMLElement): () => void {
 
   void kikDataPromise;
 
-  Promise.all([import('maplibre-gl'), import('maplibre-gl/dist/maplibre-gl.css')])
-    .then(([maplibregl]) => {
-      if (disposed || !document.body.contains(kikMapEl)) return;
-      maplibreModule = maplibregl;
-      maplibregl.setWorkerUrl('/legacy/vendor/maplibre/maplibre-gl-worker.mjs');
+  const initMap = () => {
+    if (disposed || mapInitStarted) return;
+    mapInitStarted = true;
+    if (mapObserver) {
+      mapObserver.disconnect();
+      mapObserver = null;
+    }
 
-      const map = new maplibregl.Map({
-        container: kikMapEl,
-        style: DEFAULT_MAP_STYLE,
-        center: DIY_VIEW.center,
-        zoom: DIY_VIEW.zoom,
-        minZoom: 8.3,
-        maxZoom: 18,
-        maxBounds: [
-          [109.65, -8.35],
-          [111.25, -7.3],
-        ],
-        renderWorldCopies: false,
-        attributionControl: {},
-      });
-      mapInstance = map;
+    Promise.all([import('maplibre-gl'), import('maplibre-gl/dist/maplibre-gl.css')])
+      .then(([maplibregl]) => {
+        if (disposed || !document.body.contains(kikMapEl)) return;
+        maplibreModule = maplibregl;
+        maplibregl.setWorkerUrl('/legacy/vendor/maplibre/maplibre-gl-worker.mjs');
 
-      let isSatelliteMode = false;
-      let usedDefaultFallback = false;
+        const map = new maplibregl.Map({
+          container: kikMapEl,
+          style: DEFAULT_MAP_STYLE,
+          center: DIY_VIEW.center,
+          zoom: DIY_VIEW.zoom,
+          minZoom: 8.3,
+          maxZoom: 18,
+          maxBounds: [
+            [109.65, -8.35],
+            [111.25, -7.3],
+          ],
+          renderWorldCopies: false,
+          attributionControl: {},
+        });
+        mapInstance = map;
 
-      styleButtons.forEach((button) => {
-        const onStyleClick = () => {
-          const satellite = button.dataset.mapStyle === 'satellite';
-          isSatelliteMode = satellite;
-          styleButtons.forEach((other) =>
-            other.setAttribute('aria-pressed', String(other === button)),
-          );
-          map.setStyle(
-            satellite
-              ? SATELLITE_MAP_STYLE
-              : usedDefaultFallback
-                ? ESRI_STREET_FALLBACK_STYLE
-                : DEFAULT_MAP_STYLE,
-          );
-        };
-        button.addEventListener('click', onStyleClick);
-        cleanupListeners.push(() => button.removeEventListener('click', onStyleClick));
-      });
+        let isSatelliteMode = false;
+        let usedDefaultFallback = false;
 
-      map.addControl(
-        new maplibregl.NavigationControl({ showCompass: true, showZoom: true }),
-        'top-right',
-      );
-      map.addControl(new maplibregl.FullscreenControl(), 'top-right');
-      map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }));
-      map.addControl(
-        new maplibregl.GeolocateControl({
-          positionOptions: { enableHighAccuracy: true },
-          trackUserLocation: true,
-        }),
-        'top-right',
-      );
+        styleButtons.forEach((button) => {
+          const onStyleClick = () => {
+            const satellite = button.dataset.mapStyle === 'satellite';
+            isSatelliteMode = satellite;
+            styleButtons.forEach((other) =>
+              other.setAttribute('aria-pressed', String(other === button)),
+            );
+            map.setStyle(
+              satellite
+                ? SATELLITE_MAP_STYLE
+                : usedDefaultFallback
+                  ? ESRI_STREET_FALLBACK_STYLE
+                  : DEFAULT_MAP_STYLE,
+            );
+          };
+          button.addEventListener('click', onStyleClick);
+          cleanupListeners.push(() => button.removeEventListener('click', onStyleClick));
+        });
 
-      map.on('error', (event) => {
-        if (!isSatelliteMode && !usedDefaultFallback && event?.error) {
-          usedDefaultFallback = true;
-          map.setStyle(ESRI_STREET_FALLBACK_STYLE);
-          return;
-        }
-        if (event?.error && kikMapEl.dataset.mapError !== 'shown') {
-          kikMapEl.dataset.mapError = 'shown';
-          console.warn('Map tiles unavailable', event.error);
-        }
-      });
-
-      DIY_REGIONS.forEach((region) => {
-        const markerEl = document.createElement('button');
-        markerEl.type = 'button';
-        markerEl.className = 'diy-map-marker';
-        markerEl.setAttribute(
-          'aria-label',
-          `${region.name}: HKI ${region.hki}, Co-Branding ${region.cobranding}`,
+        map.addControl(
+          new maplibregl.NavigationControl({ showCompass: true, showZoom: true }),
+          'top-right',
         );
-        markerEl.innerHTML = REGION_PIN_SVG;
-        markerEl.addEventListener('mouseenter', () => {
-          if (!isTouchViewport()) showRegionPopup(region);
+        map.addControl(new maplibregl.FullscreenControl(), 'top-right');
+        map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }));
+        if (
+          typeof navigator !== 'undefined' &&
+          'geolocation' in navigator &&
+          window.isSecureContext
+        ) {
+          map.addControl(
+            new maplibregl.GeolocateControl({
+              positionOptions: { enableHighAccuracy: true },
+              trackUserLocation: true,
+            }),
+            'top-right',
+          );
+        }
+
+        map.on('error', (event) => {
+          if (!isSatelliteMode && !usedDefaultFallback && event?.error) {
+            usedDefaultFallback = true;
+            map.setStyle(ESRI_STREET_FALLBACK_STYLE);
+            return;
+          }
+          if (event?.error && kikMapEl.dataset.mapError !== 'shown') {
+            kikMapEl.dataset.mapError = 'shown';
+            console.warn('Map tiles unavailable', event.error);
+          }
         });
-        markerEl.addEventListener('mouseleave', () => {
-          if (!isTouchViewport()) scheduleHide();
+
+        DIY_REGIONS.forEach((region) => {
+          const markerEl = document.createElement('button');
+          markerEl.type = 'button';
+          markerEl.className = 'diy-map-marker';
+          markerEl.setAttribute(
+            'aria-label',
+            `${region.name}: HKI ${region.hki}, Co-Branding ${region.cobranding}`,
+          );
+          markerEl.innerHTML = REGION_PIN_SVG;
+          markerEl.addEventListener('mouseenter', () => {
+            if (!isTouchViewport()) showRegionPopup(region);
+          });
+          markerEl.addEventListener('mouseleave', () => {
+            if (!isTouchViewport()) scheduleHide();
+          });
+          markerEl.addEventListener('focus', () => showRegionPopup(region));
+          markerEl.addEventListener('click', (event) => {
+            event.stopPropagation();
+            showRegionPopup(region);
+          });
+          new maplibregl.Marker({ element: markerEl, anchor: 'bottom' })
+            .setLngLat([region.lng, region.lat])
+            .addTo(map);
         });
-        markerEl.addEventListener('focus', () => showRegionPopup(region));
-        markerEl.addEventListener('click', (event) => {
-          event.stopPropagation();
-          showRegionPopup(region);
-        });
-        new maplibregl.Marker({ element: markerEl, anchor: 'bottom' })
-          .setLngLat([region.lng, region.lat])
-          .addTo(map);
+
+        map.on('click', () => hideActivePopup(false));
+
+        const onResize = () => {
+          if (!disposed && mapInstance) mapInstance.resize();
+        };
+        window.addEventListener('resize', onResize);
+        cleanupListeners.push(() => window.removeEventListener('resize', onResize));
+
+        // Render any KIK markers that already arrived from the API before map finished loading
+        if (kikApiStatus === 'loaded') {
+          renderKikMarkers();
+        }
+        if (pendingRegionSelection) {
+          const regionToFocus = pendingRegionSelection;
+          pendingRegionSelection = null;
+          flyToRegionAndOpenPopup(regionToFocus);
+        }
+      })
+      .catch((error) => {
+        if (disposed) return;
+        console.error('Map failed to load', error);
+        kikMapEl.innerHTML =
+          '<div class="map-fallback"><strong>Peta tidak dapat dimuat.</strong><span>Periksa koneksi internet, atau buka wilayah DIY di Google Maps.</span><a href="https://www.google.com/maps/search/?api=1&query=Daerah+Istimewa+Yogyakarta" target="_blank" rel="noopener">Buka Google Maps</a></div>';
       });
+  };
 
-      map.on('click', () => hideActivePopup(false));
-
-      const onResize = () => {
-        if (!disposed && mapInstance) mapInstance.resize();
-      };
-      window.addEventListener('resize', onResize);
-      cleanupListeners.push(() => window.removeEventListener('resize', onResize));
-
-      // Render any KIK markers that already arrived from the API before map finished loading
-      if (kikApiStatus === 'loaded') {
-        renderKikMarkers();
-      }
-    })
-    .catch((error) => {
-      if (disposed) return;
-      console.error('Map failed to load', error);
-      kikMapEl.innerHTML =
-        '<div class="map-fallback"><strong>Peta tidak dapat dimuat.</strong><span>Periksa koneksi internet, atau buka wilayah DIY di Google Maps.</span><a href="https://www.google.com/maps/search/?api=1&query=Daerah+Istimewa+Yogyakarta" target="_blank" rel="noopener">Buka Google Maps</a></div>';
-    });
+  if ('IntersectionObserver' in window) {
+    mapObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          initMap();
+        }
+      },
+      { rootMargin: '200px' },
+    );
+    mapObserver.observe(kikMapEl);
+  } else {
+    initMap();
+  }
 
   return () => {
     disposed = true;
+    if (mapObserver) {
+      mapObserver.disconnect();
+      mapObserver = null;
+    }
     cancelHide();
     if (flyPopupTimer !== undefined) {
       window.clearTimeout(flyPopupTimer);

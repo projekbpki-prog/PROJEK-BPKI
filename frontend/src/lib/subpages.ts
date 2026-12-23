@@ -3,6 +3,8 @@ export type NavCategory =
   | 'profil'
   | 'informasi'
   | 'pendaftaran'
+  | 'cobranding'
+  | 'pemberdayaan'
   | 'data'
   | 'monetisasi'
   | 'diorama-ip'
@@ -15,6 +17,8 @@ export type SubpageKey =
   | 'profil/sejarah'
   | 'profil/dasar-hukum'
   | 'informasi/berita'
+  | 'informasi/artikel-edukasi'
+  | 'informasi/pengumuman'
   | 'informasi/bimtek'
   | 'informasi/galeri'
   | 'informasi/regulasi'
@@ -33,9 +37,239 @@ export type SubpageKey =
 const CHEVRON_SVG =
   '<svg class="nav-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-function menuLink(href: string, label: string, activePath: string) {
-  const active = activePath === href ? ' aria-current="page" data-active="true"' : '';
-  return `<a href="${href}" role="menuitem"${active}>${label}</a>`;
+interface NavLinkItem {
+  href: string;
+  label: string;
+}
+
+interface NavGroupItem {
+  title: string;
+  links: NavLinkItem[];
+}
+
+interface NavEntry {
+  key: NavCategory;
+  label: string;
+  ariaLabel?: string;
+  href?: string;
+  dropClass?: string;
+  links?: NavLinkItem[];
+  groups?: NavGroupItem[];
+}
+
+// Disimpan sementara (Phase 0 — disembunyikan tanpa dihapus)
+const LEGACY_MAIN_NAV_ITEMS: NavEntry[] = [
+  {
+    key: 'beranda',
+    label: 'Beranda',
+    href: '/',
+  },
+  {
+    key: 'profil',
+    label: 'Profil &amp; Informasi',
+    ariaLabel: 'Profil dan Informasi Publik',
+    dropClass: 'nav-drop-wide nav-drop-mega',
+    groups: [
+      {
+        title: 'A. Profil',
+        links: [
+          { href: '/profil/tentang', label: 'Visi dan Misi' },
+          { href: '/profil/struktur', label: 'Struktur Organisasi' },
+          { href: '/profil/tupoksi', label: 'Tupoksi' },
+          { href: '/profil/sejarah', label: 'Sejarah' },
+          { href: '/profil/dasar-hukum', label: 'Dasar Hukum' },
+        ],
+      },
+      {
+        title: 'B. Informasi',
+        links: [
+          { href: '/informasi/berita', label: 'Berita dan Publikasi' },
+          { href: '/informasi/berita#berita-publikasi', label: 'Artikel Edukasi Kekayaan Intelektual' },
+          { href: '/informasi/berita#berita-agenda', label: 'Pengumuman dan Agenda Kegiatan' },
+          { href: '/informasi/galeri', label: 'Galeri dan Dokumentasi' },
+          { href: '/informasi/regulasi', label: 'Regulasi dan Data Informasi KI' },
+        ],
+      },
+    ],
+  },
+  {
+    key: 'pendaftaran',
+    label: 'Layanan KI',
+    ariaLabel: 'Layanan Rekomendasi dan Fasilitasi',
+    dropClass: 'nav-drop-wide nav-drop-mega',
+    groups: [
+      {
+        title: 'A. Layanan',
+        links: [
+          { href: '/pendaftaran/surat-rekomendasi', label: 'Prosedur Permohonan Surat Rekomendasi KI' },
+          { href: '/pendaftaran/hki', label: 'Form Pengajuan Rekomendasi KI' },
+          { href: '/penelusuran', label: 'Pelacakan Status Permohonan Real-time' },
+        ],
+      },
+      {
+        title: 'B. Fasilitasi',
+        links: [
+          { href: '/pendaftaran/hki', label: 'Fasilitasi Pendaftaran Merek Dagang' },
+          { href: '/pendaftaran/hki', label: 'Fasilitasi Pendaftaran Hak Cipta' },
+          { href: '/pendaftaran/konsultasi-ki', label: 'Konsultasi Kekayaan Intelektual' },
+          { href: '/penelusuran', label: 'Bantuan Penelusuran Database KI' },
+        ],
+      },
+    ],
+  },
+  {
+    key: 'cobranding',
+    label: 'Co-Branding',
+    ariaLabel: 'Layanan Co-Branding',
+    dropClass: 'nav-drop-wide',
+    links: [
+      { href: '/pendaftaran/cobranding', label: 'Pendaftaran dan Rekomendasi Co-Branding' },
+      { href: '/data/cobranding', label: 'Pelaporan dan Monitoring Penggunaan Logo' },
+      { href: '/portal', label: 'Perpanjangan dan Evaluasi Kelayakan' },
+    ],
+  },
+  {
+    key: 'pemberdayaan',
+    label: 'Pemberdayaan UKM',
+    dropClass: 'nav-drop-wide',
+    links: [
+      { href: '/informasi/bimtek#bimtek-pendaftaran', label: 'Pendaftaran Sosialisasi dan BIMTEK' },
+      { href: '/informasi/bimtek#bimtek-kalender', label: 'Kalender Kegiatan' },
+      { href: '/informasi/bimtek#bimtek-pendaftaran', label: 'Registrasi Peserta' },
+      { href: '/informasi/bimtek#bimtek-evaluasi', label: 'Evaluasi Peserta' },
+    ],
+  },
+  {
+    key: 'data',
+    label: 'Potensi KIK',
+    ariaLabel: 'Potensi Kekayaan Intelektual Komunal',
+    dropClass: 'nav-drop-wide',
+    links: [
+      { href: '/data/kik', label: 'Inventarisasi dan Pendataan KIK' },
+      { href: '/data/potensi-ig', label: 'Inventarisasi Indikasi Geografis' },
+      { href: '/data/peta-sebaran', label: 'Peta Persebaran KI Kabupaten/Kota se-DIY' },
+      { href: '/data/kik#pendaftaran-kik', label: 'Pendaftaran KIK' },
+    ],
+  },
+  {
+    key: 'monetisasi',
+    label: 'Monetisasi',
+    ariaLabel: 'Monetisasi UKM Ekonomi Kreatif',
+    dropClass: 'nav-drop-wide nav-drop-end',
+    links: [
+      { href: '/monetisasi#pilar-inkubasi', label: 'Inkubasi' },
+      { href: '/monetisasi#pilar-event', label: 'Pengalaman, Edukasi &amp; Kolaborasi Event' },
+      { href: '/monetisasi#pilar-fasilitasi', label: 'Fasilitasi' },
+      { href: '/monetisasi#pilar-hak-guna', label: 'Hak Penggunaan Karya' },
+    ],
+  },
+  {
+    key: 'diorama-ip',
+    label: 'Diorama IP',
+    ariaLabel: 'Diorama IP Online',
+    dropClass: 'nav-drop-wide nav-drop-end',
+    links: [
+      { href: '/diorama-ip#diorama-cobranding', label: 'Co-Branding Product Visual' },
+      { href: '/diorama-ip#diorama-sertifikat', label: 'Sertifikat IP' },
+    ],
+  },
+  {
+    key: 'dukungan',
+    label: 'Dukungan',
+    dropClass: 'nav-drop-wide nav-drop-end',
+    links: [
+      { href: '/portal', label: 'Dashboard Pengguna' },
+      { href: '/kontak', label: 'Bantuan dan Kontak' },
+      { href: '/takon', label: 'Tanya dan Konsultasi (TAKON)' },
+    ],
+  },
+];
+
+// Rebuild bertahap — Lengkap: Beranda + Phase 1–9 (10 menu navigasi + tombol Masuk terpisah)
+const REBUILD_NAV_ITEMS: NavEntry[] = [
+  {
+    key: 'beranda',
+    label: 'Beranda',
+    href: '/',
+  },
+  {
+    key: 'profil',
+    label: 'Profil',
+    links: [
+      { href: '/profil/tentang', label: 'Visi dan Misi' },
+      { href: '/profil/struktur', label: 'Struktur Organisasi' },
+      { href: '/profil/tupoksi', label: 'Tupoksi' },
+      { href: '/profil/sejarah', label: 'Sejarah' },
+      { href: '/profil/dasar-hukum', label: 'Dasar Hukum' },
+    ],
+  },
+  {
+    key: 'informasi',
+    label: 'Informasi',
+    links: [
+      { href: '/informasi/berita', label: 'Berita dan Publikasi' },
+      { href: '/informasi/artikel-edukasi', label: 'Artikel Edukasi Kekayaan Intelektual' },
+      { href: '/informasi/pengumuman', label: 'Pengumuman dan Agenda Kegiatan' },
+      { href: '/informasi/galeri', label: 'Galeri dan Dokumentasi' },
+      { href: '/informasi/regulasi', label: 'Regulasi dan Data Informasi KI' },
+    ],
+  },
+  {
+    key: 'pendaftaran',
+    label: 'Layanan KI',
+    links: [
+      { href: '/pendaftaran/surat-rekomendasi', label: 'Surat &amp; Form Rekomendasi KI' },
+      { href: '/penelusuran', label: 'Pelacakan Status Permohonan' },
+      { href: '/pendaftaran/hki', label: 'Fasilitasi Merek &amp; Hak Cipta' },
+      { href: '/pendaftaran/konsultasi-ki', label: 'Konsultasi Kekayaan Intelektual' },
+      { href: '/data/hki', label: 'Bantuan Penelusuran Database KI' },
+    ],
+  },
+  {
+    key: 'cobranding',
+    label: 'Co-Branding',
+    href: '/pendaftaran/cobranding',
+  },
+  {
+    key: 'pemberdayaan',
+    label: 'Pemberdayaan',
+    href: '/informasi/bimtek',
+  },
+  {
+    key: 'data',
+    label: 'Data KIK',
+    href: '/data/kik',
+  },
+  {
+    key: 'monetisasi',
+    label: 'Monetisasi',
+    href: '/monetisasi',
+  },
+  {
+    key: 'diorama-ip',
+    label: 'Diorama',
+    href: '/diorama-ip',
+  },
+  {
+    key: 'dukungan',
+    label: 'Dukungan',
+    href: '/dukungan',
+  },
+];
+
+void LEGACY_MAIN_NAV_ITEMS;
+
+function menuLink(item: NavLinkItem, activePath: string) {
+  const baseHref = item.href.split('#')[0] || '/';
+  const isExact = !item.href.includes('#') && activePath === baseHref;
+  const active = isExact ? ' aria-current="page" data-active="true"' : '';
+  return `<a href="${item.href}" role="menuitem"${active}>${item.label}</a>`;
+}
+
+function menuGroup(group: NavGroupItem, activePath: string) {
+  return `<div class="nav-menu-group"><span class="nav-menu-group-title">${group.title}</span>${group.links
+    .map((item) => menuLink(item, activePath))
+    .join('')}</div>`;
 }
 
 export function renderNavbarHtml(activeCategory: NavCategory, activePath = ''): string {
@@ -43,6 +277,23 @@ export function renderNavbarHtml(activeCategory: NavCategory, activePath = ''): 
   const linkAttr = (cat: NavCategory) => (is(cat) ? ' aria-current="page" data-active="true"' : '');
   const dropAttr = (cat: NavCategory) => (is(cat) ? ' data-active="true"' : '');
   const summaryAttr = (cat: NavCategory) => (is(cat) ? ' aria-current="page"' : '');
+
+  const itemsHtml = REBUILD_NAV_ITEMS.map((entry) => {
+    if (entry.href && !entry.links && !entry.groups) {
+      return `<a href="${entry.href}" data-nav-key="${entry.key}"${linkAttr(entry.key)}>${entry.label}</a>`;
+    }
+    const classes = ['nav-drop', entry.dropClass].filter(Boolean).join(' ');
+    const aria = entry.ariaLabel ? ` aria-label="${entry.ariaLabel}"` : '';
+    const inner = entry.groups
+      ? entry.groups.map((g) => menuGroup(g, activePath)).join('')
+      : (entry.links ?? []).map((item) => menuLink(item, activePath)).join('');
+    return `<details class="${classes}" data-nav-key="${entry.key}"${dropAttr(entry.key)}>
+  <summary${summaryAttr(entry.key)}${aria}><span>${entry.label}</span>${CHEVRON_SVG}</summary>
+  <div class="drop-menu" role="menu">
+    ${inner}
+  </div>
+</details>`;
+  }).join('\n');
 
   return `<nav class="links" id="navlinks" aria-label="Navigasi utama">
 <div class="nav-drawer-header">
@@ -59,59 +310,7 @@ export function renderNavbarHtml(activeCategory: NavCategory, activePath = ''): 
   </div>
 </div>
 <div class="nav-drawer-menu">
-<a href="/" data-nav-key="beranda"${linkAttr('beranda')}>Beranda</a>
-<details class="nav-drop" data-nav-key="profil"${dropAttr('profil')}>
-  <summary${summaryAttr('profil')}><span>Profil</span>${CHEVRON_SVG}</summary>
-  <div class="drop-menu" role="menu">
-    ${menuLink('/profil/tentang', 'Visi &amp; Misi', activePath)}
-    ${menuLink('/profil/struktur', 'Struktur Organisasi', activePath)}
-    ${menuLink('/profil/tupoksi', 'Tugas Pokok &amp; Fungsi', activePath)}
-    ${menuLink('/profil/sejarah', 'Sejarah', activePath)}
-    ${menuLink('/profil/dasar-hukum', 'Dasar Hukum', activePath)}
-  </div>
-</details>
-<details class="nav-drop" data-nav-key="informasi"${dropAttr('informasi')}>
-  <summary${summaryAttr('informasi')}><span>Informasi</span>${CHEVRON_SVG}</summary>
-  <div class="drop-menu" role="menu">
-    ${menuLink('/informasi/berita', 'Berita &amp; Publikasi', activePath)}
-    ${menuLink('/informasi/bimtek', 'BIMTEK &amp; Sosialisasi', activePath)}
-    ${menuLink('/informasi/galeri', 'Galeri', activePath)}
-    ${menuLink('/informasi/regulasi', 'Regulasi &amp; User Manual', activePath)}
-    ${menuLink('/informasi/faq', 'FAQ', activePath)}
-  </div>
-</details>
-<details class="nav-drop nav-drop-wide" data-nav-key="pendaftaran"${dropAttr('pendaftaran')}>
-  <summary${summaryAttr('pendaftaran')}><span>Layanan</span>${CHEVRON_SVG}</summary>
-  <div class="drop-menu" role="menu">
-    ${menuLink('/pendaftaran/surat-rekomendasi', 'Rekomendasi KI', activePath)}
-    ${menuLink('/pendaftaran/hki', 'Fasilitasi &amp; Pendaftaran HKI', activePath)}
-    ${menuLink('/pendaftaran/cobranding', 'Layanan Co-Branding', activePath)}
-    ${menuLink('/pendaftaran/konsultasi-ki', 'Konsultasi KI Umum', activePath)}
-    ${menuLink('/pendaftaran/alur', 'Alur Tahapan Permohonan', activePath)}
-  </div>
-</details>
-<details class="nav-drop nav-drop-wide" data-nav-key="data"${dropAttr('data')}>
-  <summary${summaryAttr('data')}><span>Data</span>${CHEVRON_SVG}</summary>
-  <div class="drop-menu" role="menu">
-    ${menuLink('/data/hki', 'Katalog Data HKI', activePath)}
-    ${menuLink('/data/cobranding', 'Katalog Co-Branding', activePath)}
-    ${menuLink('/data/kik', 'Potensi KIK', activePath)}
-    ${menuLink('/data/potensi-ig', 'Potensi Inventaris IG', activePath)}
-    ${menuLink('/data/peta-sebaran', 'Peta Sebaran', activePath)}
-  </div>
-</details>
-<a href="/monetisasi" data-nav-key="monetisasi"${linkAttr('monetisasi')}>Monetisasi</a>
-<a href="/diorama-ip" data-nav-key="diorama-ip"${linkAttr('diorama-ip')}>Diorama KI Online</a>
-<details class="nav-drop nav-drop-wide" data-nav-key="dukungan"${dropAttr('dukungan')}>
-  <summary${summaryAttr('dukungan')}><span>Dukungan</span>${CHEVRON_SVG}</summary>
-  <div class="drop-menu" role="menu">
-    ${menuLink('/pendaftaran/konsultasi-ki', 'Konsultasi KI Umum', activePath)}
-    ${menuLink('/takon', 'TAKON', activePath)}
-    ${menuLink('/penelusuran', 'Penelusuran Status', activePath)}
-    ${menuLink('/portal', 'Portal Pemohon', activePath)}
-    ${menuLink('/kontak', 'Kontak &amp; Live Chat WA', activePath)}
-  </div>
-</details>
+${itemsHtml}
 </div>
 </nav>`;
 }
@@ -538,13 +737,115 @@ export function getSubpageMainHtml(key: SubpageKey): {
 </section>`,
       };
 
-    case 'informasi/bimtek':
+    case 'informasi/artikel-edukasi':
       return {
         category: 'informasi',
+        path: '/informasi/artikel-edukasi',
+        mainHtml: `<section class="flow-section shell" id="informasi-artikel-edukasi">
+  <div class="flow-heading">
+    <span class="section-kicker">Informasi · Artikel Edukasi KI</span>
+    <h2 class="section-title">Artikel Edukasi Kekayaan Intelektual.</h2>
+    <p class="section-sub">Panduan edukatif mengenai pentingnya pendaftaran Merek, Hak Cipta, dan Paten bagi pelaku UMKM, kreator, serta inovator di Daerah Istimewa Yogyakarta.</p>
+  </div>
+  <div class="flow-grid three" style="margin-bottom:24px">
+    <article class="flow-card featured">
+      <span class="flow-index">EDUKASI 01 · MEREK</span>
+      <h3>Pentingnya Pendaftaran Merek Dagang bagi UMKM</h3>
+      <p>Pendaftaran Merek memberikan hak eksklusif atas nama, logo, dan identitas usaha Anda sehingga terlindungi dari peniruan sekaligus meningkatkan kepercayaan konsumen dan akses kemitraan ritel.</p>
+      <a class="flow-link" href="/pendaftaran/hki">Pelajari Fasilitasi Merek &rarr;</a>
+    </article>
+    <article class="flow-card">
+      <span class="flow-index">EDUKASI 02 · HAK CIPTA</span>
+      <h3>Pencatatan Hak Cipta untuk Karya Seni &amp; Literasi</h3>
+      <p>Karya batik kontemporer, musik, tari, fotografi, buku, hingga desain grafis memperoleh bukti hukum pencatatan ciptaan yang kuat untuk komersialisasi dan pencegahan pembajakan.</p>
+      <a class="flow-link" href="/pendaftaran/hki#fasilitasi-hak-cipta">Pelajari Fasilitasi Hak Cipta &rarr;</a>
+    </article>
+    <article class="flow-card">
+      <span class="flow-index">EDUKASI 03 · PATEN &amp; DESAIN</span>
+      <h3>Melindungi Invensi Teknologi &amp; Desain Produk</h3>
+      <p>Paten dan Paten Sederhana melindungi solusi teknologi produksi, sementara Desain Industri melindungi tampilan bentuk dan konfigurasi kemasan produk kreatif Anda.</p>
+      <a class="flow-link" href="/pendaftaran/surat-rekomendasi">Lihat Surat Rekomendasi KI &rarr;</a>
+    </article>
+  </div>
+  <div class="editorial-directory">
+    <a class="editorial-dir-item" href="/informasi/regulasi">
+      <div class="editorial-dir-copy">
+        <span class="editorial-dir-num">01 · REGULASI &amp; PANDUAN</span>
+        <h3>Dokumen Regulasi &amp; Panduan Pengguna</h3>
+        <p>Akses dasar hukum Kekayaan Intelektual dan panduan penggunaan portal JOGJA IP.</p>
+      </div>
+      <span class="editorial-dir-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+    <a class="editorial-dir-item" href="/takon">
+      <div class="editorial-dir-copy">
+        <span class="editorial-dir-num">02 · KONSULTASI</span>
+        <h3>Tanya Petugas di TAKON</h3>
+        <p>Masih ragu menentukan jenis pelindungan KI untuk karya Anda? Tanyakan langsung kepada tim BPKI DIY.</p>
+      </div>
+      <span class="editorial-dir-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+  </div>
+</section>`,
+      };
+
+    case 'informasi/pengumuman':
+      return {
+        category: 'informasi',
+        path: '/informasi/pengumuman',
+        mainHtml: `<section class="flow-section shell" id="informasi-pengumuman">
+  <div class="flow-heading">
+    <span class="section-kicker">Informasi · Pengumuman &amp; Agenda</span>
+    <h2 class="section-title">Pengumuman dan Agenda Kegiatan.</h2>
+    <p class="section-sub">Informasi pengumuman kegiatan terbaru, jadwal sosialisasi Kekayaan Intelektual, serta agenda pendampingan UKM di lima kabupaten/kota se-DIY.</p>
+  </div>
+  <div class="flow-grid three" style="margin-bottom:24px">
+    <article class="flow-card featured">
+      <span class="flow-index">PENGUMUMAN 01 · FASILITASI KI</span>
+      <h3>Pembukaan Pendampingan &amp; Surat Rekomendasi KI</h3>
+      <p>Pelaku UMKM dan kreator berdomisili DIY dapat mengajukan permohonan Surat Rekomendasi KI maupun Fasilitasi Merek &amp; Hak Cipta secara daring tanpa login.</p>
+      <a class="flow-link" href="/pendaftaran/surat-rekomendasi">Ajukan Rekomendasi KI &rarr;</a>
+    </article>
+    <article class="flow-card">
+      <span class="flow-index">PENGUMUMAN 02 · SOSIALISASI &amp; BIMTEK</span>
+      <h3>Agenda Sosialisasi &amp; Bimbingan Teknis UKM</h3>
+      <p>Pantau jadwal resmi kegiatan sosialisasi, pelatihan branding, dan BIMTEK Kekayaan Intelektual pada halaman Pemberdayaan UMKM.</p>
+      <a class="flow-link" href="/informasi/bimtek">Buka Kalender BIMTEK &rarr;</a>
+    </article>
+    <article class="flow-card">
+      <span class="flow-index">PENGUMUMAN 03 · CO-BRANDING</span>
+      <h3>Kurasi &amp; Pendaftaran Jogja Co-Branding</h3>
+      <p>Pendaftaran rekomendasi co-branding Jogja Mark, 100% Jogja, dan Jogja Tradition dibuka bagi produk lokal DIY yang memenuhi legalitas usaha.</p>
+      <a class="flow-link" href="/pendaftaran/cobranding">Lihat Persyaratan Co-Branding &rarr;</a>
+    </article>
+  </div>
+  <div class="editorial-directory">
+    <a class="editorial-dir-item" href="/informasi/berita">
+      <div class="editorial-dir-copy">
+        <span class="editorial-dir-num">01 · PUBLIKASI</span>
+        <h3>Berita dan Publikasi BPKI DIY</h3>
+        <p>Kembali ke halaman ringkasan berita dan publikasi resmi Balai Pengelolaan Kekayaan Intelektual DIY.</p>
+      </div>
+      <span class="editorial-dir-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+    <a class="editorial-dir-item" href="/informasi/galeri">
+      <div class="editorial-dir-copy">
+        <span class="editorial-dir-num">02 · DOKUMENTASI</span>
+        <h3>Galeri Foto dan Video Kegiatan</h3>
+        <p>Lihat dokumentasi kegiatan sosialisasi, BIMTEK, dan pameran fasilitasi UKM BPKI DIY.</p>
+      </div>
+      <span class="editorial-dir-arrow" aria-hidden="true">&rarr;</span>
+    </a>
+  </div>
+</section>`,
+      };
+
+    case 'informasi/bimtek':
+      return {
+        category: 'pemberdayaan',
         path: '/informasi/bimtek',
         mainHtml: `<section class="flow-section shell" id="bimtek-detail">
   <div class="flow-heading">
-    <span class="section-kicker">Informasi · BIMTEK &amp; Sosialisasi</span>
+    <span class="section-kicker">Pemberdayaan UMKM · BIMTEK &amp; Sosialisasi</span>
     <h2 class="section-title">BIMTEK &amp; Sosialisasi Kekayaan Intelektual.</h2>
     <p class="section-sub">Kalender kegiatan resmi terhubung langsung dengan sistem BPKI DIY, dilengkapi pendaftaran kuota, materi pelatihan, dan seksi Evaluasi Peserta.</p>
   </div>
@@ -776,7 +1077,7 @@ export function getSubpageMainHtml(key: SubpageKey): {
     <article class="flow-card" id="kik-ebt"><span class="flow-index">01 · EBT</span><h3>Ekspresi Budaya Tradisional</h3><p>Inventarisasi ekspresi budaya seperti tarian, upacara adat, batik tradisional, dan seni pertunjukan khas Yogyakarta.</p><a class="flow-link" href="/data/peta-sebaran">Lihat di Peta Sebaran &rarr;</a></article>
     <article class="flow-card" id="kik-pt"><span class="flow-index">02 · PT</span><h3>Pengetahuan Tradisional</h3><p>Pendataan pengetahuan tradisional, termasuk kuliner khas, jamu, kerajinan, dan kearifan lokal masyarakat DIY.</p><a class="flow-link" href="/data/peta-sebaran">Lihat di Peta Sebaran &rarr;</a></article>
     <article class="flow-card" id="kik-sdg"><span class="flow-index">03 · SDG</span><h3>Sumber Daya Genetik</h3><p>Pendataan sumber daya genetik asli wilayah Daerah Istimewa Yogyakarta untuk pelindungan defensif dan pelestarian.</p><a class="flow-link" href="/data/peta-sebaran">Lihat di Peta Sebaran &rarr;</a></article>
-    <article class="flow-card" id="kik-indikasi-asal"><span class="flow-index">04 · INDIKASI ASAL</span><h3>Indikasi Asal</h3><p>Pendataan produk dan komoditas khas yang memiliki keterkaitan reputasi serta asal-usul geografis kabupaten/kota di DIY.</p><a class="flow-link" href="/data/peta-sebaran">Lihat di Peta Sebaran &rarr;</a></article>
+    <article class="flow-card" id="kik-indikasi-asal"><span class="flow-index">04 · INDIKASI GEOGRAFIS (IG)</span><h3>Inventarisasi Indikasi Geografis (IG)</h3><p>Pendataan potensi dan produk Indikasi Geografis serta Indikasi Asal khas kabupaten/kota di Daerah Istimewa Yogyakarta.</p><a class="flow-link" href="/data/potensi-ig">Lihat Inventarisasi IG &rarr;</a></article>
   </div>
   <div class="map-two-col" id="peta-kik">
     <div class="map-col-left">
@@ -811,6 +1112,32 @@ export function getSubpageMainHtml(key: SubpageKey): {
       </label>
       <div class="flow-state" id="kikState">Arahkan kursor pada penanda wilayah untuk melihat ringkasan data DIY, atau pilih kabupaten/kota untuk fokus peta.</div>
     </aside>
+  </div>
+
+  <div class="req-section" id="pendaftaran-kik" style="margin-top:28px">
+    <div class="req-header">
+      <div>
+        <span class="flow-index" style="margin-bottom:4px">FITUR USULAN · PENDAFTARAN KIK</span>
+        <h3>Pendaftaran &amp; Pencatatan Kekayaan Intelektual Komunal (KIK)</h3>
+      </div>
+      <a class="flow-link" href="/pendaftaran/konsultasi-ki">Jadwalkan Pendampingan KIK &rarr;</a>
+    </div>
+    <div class="flow-grid two">
+      <article class="flow-card">
+        <span class="flow-index">01 · SYARAT PENGUSULAN KIK</span>
+        <h4>Dokumen Pendukung Pencatatan</h4>
+        <p>Komunitas adat, pelaku budaya, kelompok masyarakat, atau pemerintah daerah di DIY dapat mengusulkan pencatatan EBT, PT, SDG, dan Indikasi Asal dengan menyiapkan deskripsi objek KIK, asal wilayah, dokumentasi foto/video, serta identitas komunitas pengampu.</p>
+      </article>
+      <article class="flow-card featured">
+        <span class="flow-index">02 · KANAL PENDAFTARAN</span>
+        <h4>Ajukan Usulan Pencatatan ke BPKI DIY</h4>
+        <p>Sampaikan usulan objek KIK untuk diverifikasi dan didampingi menuju pencatatan resmi pusat data KIK Nasional bersama tim Seksi Layanan KI BPKI Dinas Pariwisata DIY.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px">
+          <a class="flow-action" href="/takon">Kirim Usulan KIK via TAKON</a>
+          <a class="flow-link" href="/data/potensi-ig">Lihat Inventarisasi IG &rarr;</a>
+        </div>
+      </article>
+    </div>
   </div>
 </section>`,
       };
@@ -873,33 +1200,39 @@ export function getSubpageMainHtml(key: SubpageKey): {
         path: '/pendaftaran/hki',
         mainHtml: `<section class="flow-section shell" id="pendaftaran-hki">
   <div class="flow-heading">
-    <span class="section-kicker">Pendaftaran · Layanan HKI</span>
-    <h2 class="section-title">Ajukan layanan HKI tanpa login.</h2>
-    <p class="section-sub">Pelajari prosedur dan persyaratan pendaftaran HKI di bawah ini, lalu isi formulir identitas pemohon serta unggah dokumen pendukung (PDF, JPG, JPEG, atau PNG maksimal 5 MB per file).</p>
+    <span class="section-kicker">Layanan Fasilitasi · Merek Dagang &amp; Hak Cipta</span>
+    <h2 class="section-title">Fasilitasi Pendaftaran Merek Dagang &amp; Hak Cipta.</h2>
+    <p class="section-sub">Layanan fasilitasi pendaftaran HKI bagi pelaku usaha lokal, kreator seni, dan penulis literasi di DIY. Untuk permohonan Surat Rekomendasi KI, gunakan halaman <a href="/pendaftaran/surat-rekomendasi">Surat Rekomendasi KI</a>.</p>
   </div>
 
-  <div class="flow-grid four" style="margin-bottom:24px">
+  <div class="flow-grid two" style="margin-bottom:24px" id="fasilitasi-merek">
     <article class="flow-card featured">
-      <span class="flow-index">SKEMA 01 · DAERAH</span>
-      <h3>Fasilitasi APBD / Danais DIY</h3>
-      <p>Dukungan fasilitasi pembiayaan pendaftaran HKI bagi pelaku UMKM dan kreator berdomisili DIY sesuai kuota program tahun berjalan.</p>
+      <span class="flow-index">FASILITASI MEREK DAGANG · APBD / DANA KEISTIMEWAAN DIY</span>
+      <h3>Fasilitasi APBD / Dana Keistimewaan DIY</h3>
+      <p>Dukungan fasilitasi pendaftaran Merek Dagang bagi pelaku usaha lokal berdomisili DIY yang didanai melalui APBD / Dana Keistimewaan DIY sesuai kuota program tahun berjalan.</p>
     </article>
     <article class="flow-card">
-      <span class="flow-index">SKEMA 02 · PUSAT</span>
+      <span class="flow-index">FASILITASI MEREK DAGANG · APBN / KEMENTERIAN</span>
       <h3>Fasilitasi APBN / Kementerian</h3>
-      <p>Pendampingan akses program fasilitasi HKI dari DJKI Kemenkumham dan kementerian teknis terkait untuk pelaku ekonomi kreatif.</p>
+      <p>Pendampingan akses program fasilitasi pendaftaran Merek Dagang dari DJKI Kemenkumham dan kementerian teknis terkait bagi pelaku UMKM ekonomi kreatif DIY.</p>
+    </article>
+  </div>
+
+  <div class="flow-grid two" style="margin-bottom:24px" id="fasilitasi-hak-cipta">
+    <article class="flow-card featured">
+      <span class="flow-index">FASILITASI HAK CIPTA · KARYA SENI &amp; LITERASI</span>
+      <h3>Fasilitasi Pendaftaran Hak Cipta</h3>
+      <p>Pendampingan pencatatan Hak Cipta untuk karya seni (batik, musik, tari, fotografi, kriya, desain grafis) dan karya literasi (buku, modul, naskah budaya, program komputer) milik kreator DIY.</p>
+      <a class="flow-link" href="#formHki">Ajukan Fasilitasi Hak Cipta &rarr;</a>
     </article>
     <article class="flow-card">
-      <span class="flow-index">SKEMA 03 · KONSULTASI</span>
-      <h3>Konsultasi Klasifikasi KI</h3>
-      <p>Bimbingan penentuan kelas barang/jasa Merek, pemenuhan unsur kebaruan Paten, serta kelayakan Desain Industri dan Hak Cipta.</p>
-      <a class="flow-link" href="/takon">Buka TAKON &rarr;</a>
-    </article>
-    <article class="flow-card">
-      <span class="flow-index">SKEMA 04 · PENELUSURAN</span>
-      <h3>Bantuan Penelusuran Database KI</h3>
-      <p>Pengecekan awal kemiripan merek atau objek KI pada pangkalan data DJKI guna meminimalkan risiko penolakan permohonan.</p>
-      <a class="flow-link" href="/pendaftaran/alur">Lihat Alur 5 Tahap &rarr;</a>
+      <span class="flow-index">PENDAMPINGAN TAMBAHAN</span>
+      <h3>Konsultasi KI &amp; Penelusuran Database KI</h3>
+      <p>Bimbingan klasifikasi kelas barang/jasa serta pengecekan awal kemiripan merek pada pangkalan data KI sebelum pengajuan fasilitasi.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:8px">
+        <a class="flow-link" href="/pendaftaran/konsultasi-ki">Konsultasi KI &rarr;</a>
+        <a class="flow-link" href="/data/hki">Penelusuran Database KI &rarr;</a>
+      </div>
     </article>
   </div>
 
@@ -964,7 +1297,7 @@ export function getSubpageMainHtml(key: SubpageKey): {
 
     case 'pendaftaran/cobranding':
       return {
-        category: 'pendaftaran',
+        category: 'cobranding',
         path: '/pendaftaran/cobranding',
         mainHtml: `<section class="flow-section shell" id="pendaftaran-cobrand">
   <div class="flow-heading">
@@ -1015,7 +1348,7 @@ export function getSubpageMainHtml(key: SubpageKey): {
           <li>Surat pernyataan bermeterai (diprint oleh BPKI Dispar DIY).</li>
           <li>Meterai 10.000 sebanyak 1 lembar.</li>
           <li>Surat rekomendasi dari Dinas Kebudayaan DIY (khusus untuk <em>Jogja Tradition</em>).</li>
-          <li>Mengirimkan foto implementasi Co-Branding pada kemasan ke nomor WA <strong>0897 3666 886</strong> (BPKI), paling lambat 1 bulan setelah Surat Rekomendasi Co-Branding dibuat.</li>
+          <li>Mengirimkan foto implementasi Co-Branding pada kemasan ke nomor WA <strong>0897-3666-886</strong> (BPKI), paling lambat 1 bulan setelah Surat Rekomendasi Co-Branding dibuat.</li>
         </ol>
       </article>
       <article class="req-card">
@@ -1034,7 +1367,7 @@ export function getSubpageMainHtml(key: SubpageKey): {
           <li>Surat pernyataan bermeterai (diprint oleh BPKI Dispar DIY).</li>
           <li>Meterai 10.000 sebanyak 1 lembar.</li>
           <li>Surat rekomendasi dari Dinas Kebudayaan DIY (khusus untuk <em>Jogja Tradition</em>).</li>
-          <li>Mengirimkan foto implementasi Co-Branding pada kemasan ke nomor WA <strong>0897 3666 886</strong> (BPKI), paling lambat 1 bulan setelah Surat Rekomendasi Co-Branding dibuat.</li>
+          <li>Mengirimkan foto implementasi Co-Branding pada kemasan ke nomor WA <strong>0897-3666-886</strong> (BPKI), paling lambat 1 bulan setelah Surat Rekomendasi Co-Branding dibuat.</li>
         </ol>
         <div class="req-note"><strong>Catatan:</strong> Untuk poin 3–7 dijadikan 1 file PDF.</div>
       </article>
@@ -1079,25 +1412,25 @@ export function getSubpageMainHtml(key: SubpageKey): {
       <span class="flow-index">JENIS 01</span>
       <h3>Rekomendasi Merek</h3>
       <p>Untuk pelaku UMK dan produsen lokal yang mengajukan pendaftaran merek dagang atau merek jasa guna melindungi identitas usaha.</p>
-      <a class="flow-link" href="/pendaftaran/hki">Ajukan Rekomendasi Merek &rarr;</a>
+      <a class="flow-link" href="#formRekomendasi">Ajukan Rekomendasi Merek &rarr;</a>
     </article>
     <article class="flow-card">
       <span class="flow-index">JENIS 02</span>
       <h3>Rekomendasi Paten / Paten Sederhana</h3>
       <p>Untuk inventor, peneliti, maupun pelaku industri di DIY yang mengajukan pelindungan invensi teknologi atau produk baru.</p>
-      <a class="flow-link" href="/pendaftaran/hki">Ajukan Rekomendasi Paten &rarr;</a>
+      <a class="flow-link" href="#formRekomendasi">Ajukan Rekomendasi Paten &rarr;</a>
     </article>
     <article class="flow-card">
       <span class="flow-index">JENIS 03</span>
       <h3>Rekomendasi Desain Industri</h3>
       <p>Untuk kreator produk kriya, kemasan, furnitur, dan manufaktur kreatif yang melindungi tampilan bentuk atau konfigurasi produk.</p>
-      <a class="flow-link" href="/pendaftaran/hki">Ajukan Rekomendasi Desain &rarr;</a>
+      <a class="flow-link" href="#formRekomendasi">Ajukan Rekomendasi Desain &rarr;</a>
     </article>
     <article class="flow-card">
       <span class="flow-index">JENIS 04</span>
       <h3>Rekomendasi Rahasia Dagang</h3>
       <p>Untuk pelaku usaha yang memiliki formula, resep, metode produksi, atau informasi bisnis bernilai ekonomi yang dijaga kerahasiaannya.</p>
-      <a class="flow-link" href="/pendaftaran/hki">Ajukan Rekomendasi Rahasia Dagang &rarr;</a>
+      <a class="flow-link" href="#formRekomendasi">Ajukan Rekomendasi Rahasia Dagang &rarr;</a>
     </article>
   </div>
 
@@ -1107,10 +1440,10 @@ export function getSubpageMainHtml(key: SubpageKey): {
       <h3>Alur Pengajuan Rekomendasi</h3>
       <ol>
         <li>Siapkan identitas pemohon (KTP/NIK DIY), legalitas usaha (NIB/surat UMK), dan uraian/visual objek KI.</li>
-        <li>Ajukan permohonan melalui formulir pendaftaran HKI tanpa perlu login.</li>
+        <li>Isi <strong>Form Pengajuan Rekomendasi KI</strong> di bawah ini tanpa perlu login.</li>
         <li>Petugas BPKI DIY memverifikasi berkas dan menerbitkan surat rekomendasi.</li>
       </ol>
-      <a class="flow-action" href="/pendaftaran/hki">Ajukan sekarang</a>
+      <a class="flow-action" href="#formRekomendasi">Isi Form Rekomendasi KI</a>
     </article>
     <article class="flow-card">
       <span class="flow-index">02 · PERSYARATAN</span>
@@ -1131,6 +1464,31 @@ export function getSubpageMainHtml(key: SubpageKey): {
         <a class="flow-link" href="/takon">Tanya via TAKON &rarr;</a>
       </div>
     </article>
+  </div>
+
+  <div class="req-section" style="margin-top:28px">
+    <div class="req-header">
+      <div>
+        <span class="flow-index" style="margin-bottom:4px">FORMULIR RESMI · SURAT REKOMENDASI KI</span>
+        <h3>Form Pengajuan Rekomendasi Kekayaan Intelektual</h3>
+      </div>
+    </div>
+    <form class="public-form" id="formRekomendasi">
+      <div class="form-grid">
+        <label class="field"><span>Nama pemohon *</span><input name="applicant" required></label>
+        <label class="field"><span>Nama usaha / instansi *</span><input name="organization" required></label>
+        <label class="field"><span>Nomor Induk Berusaha (NIB) / UMK *</span><input name="nib" required placeholder="Nomor NIB atau Keterangan UMK"></label>
+        <label class="field"><span>Email *</span><input name="email" type="email" required></label>
+        <label class="field"><span>Nomor WhatsApp *</span><input name="phone" type="tel" placeholder="Contoh: 081234567890" required></label>
+        <label class="field"><span>Kabupaten / kota *</span><select name="region" required><option value="">Pilih wilayah</option><option>Kota Yogyakarta</option><option>Kabupaten Sleman</option><option>Kabupaten Bantul</option><option>Kabupaten Kulon Progo</option><option>Kabupaten Gunungkidul</option></select></label>
+        <label class="field"><span>Jenis Rekomendasi KI *</span><select name="category" required><option value="">Pilih jenis rekomendasi</option><option>Rekomendasi Merek</option><option>Rekomendasi Paten / Paten Sederhana</option><option>Rekomendasi Desain Industri</option><option>Rekomendasi Rahasia Dagang</option></select></label>
+        <label class="field"><span>Nama merek / judul objek KI *</span><input name="title" required></label>
+        <label class="field full"><span>Uraian singkat objek KI &amp; tujuan surat rekomendasi *</span><textarea name="description" rows="3" required></textarea></label>
+        <label class="field full"><span>Dokumen persyaratan (KTP DIY, NIB/UMK, Etiket/Visual Objek KI, Surat Pernyataan)</span><input name="documents[]" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple><small>Format PDF/JPG/JPEG/PNG; maksimal 5 MB per file.</small></label>
+        <label class="consent full"><input type="checkbox" name="consent" required><span>Saya menyatakan data dan dokumen permohonan Surat Rekomendasi KI yang disampaikan adalah benar.</span></label>
+      </div>
+      <button class="btn btn-gold" type="submit">Kirim Pengajuan Rekomendasi KI</button>
+    </form>
   </div>
 </section>`,
       };
@@ -1308,9 +1666,9 @@ export function getSubpageMainHtml(key: SubpageKey): {
   <article class="pergub-card" style="margin-top:24px">
     <div class="pergub-card-copy">
       <span class="pergub-badge">JADWAL &amp; LOKASI KLINIK KI</span>
-      <h3>Kantor BPKI Dinas Pariwisata DIY — Jl. Malioboro No. 56</h3>
-      <p>Senin–Kamis pukul 08.00–15.30 WIB, Jumat pukul 08.00–14.30 WIB. Seluruh layanan Konsultasi KI Umum tidak dipungut biaya (gratis).</p>
-      <div class="pergub-meta"><span><strong>WhatsApp Resmi:</strong> +62 897-3666-886</span><span><strong>Kanal Tanya Cepat:</strong> TAKON (terpisah)</span></div>
+      <h3>Kantor BPKI Dinas Pariwisata DIY — Jl. HOS Cokroaminoto No. 221, Tegalrejo, Kec. Tegalrejo, Kota Yogyakarta, DIY 55244</h3>
+      <p>Senin–Kamis 08.00–14.00 WIB; Jumat 08.00–11.00 WIB. Seluruh layanan Konsultasi KI Umum tidak dipungut biaya (gratis).</p>
+      <div class="pergub-meta"><span><strong>WhatsApp Resmi:</strong> 0897-3666-886</span><span><strong>Kanal Tanya Cepat:</strong> TAKON (terpisah)</span></div>
     </div>
     <div class="pergub-card-actions">
       <a class="btn btn-gold" href="https://wa.me/628973666886?text=Halo%20BPKI%20DIY%2C%20saya%20ingin%20menjadwalkan%20Konsultasi%20KI%20Umum." target="_blank" rel="noopener noreferrer">Jadwalkan via WhatsApp</a>

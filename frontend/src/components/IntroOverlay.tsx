@@ -17,18 +17,25 @@ let introHandledForCurrentDocumentLoad = false;
 export function IntroOverlay() {
   const pathname = usePathname();
   const isHome = pathname === '/' || pathname === '/index.html';
-  const [visible, setVisible] = useState(
-    () =>
-      isHome &&
-      !introHandledForCurrentDocumentLoad &&
-      (typeof window === 'undefined' || !window.__jogjaIpNavigatedFromOtherPage),
-  );
+  const [visible, setVisible] = useState(false);
   const [dissolving, setDissolving] = useState(false);
   const overlayRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const shouldPlayRef = useRef<boolean | null>(null);
   const finishedRef = useRef(false);
   const timerRef = useRef<number | undefined>(undefined);
+
+  const releaseVideo = useCallback(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    try {
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+    } catch {
+      // Ignore cleanup errors on detached media element.
+    }
+  }, []);
 
   const finishIntro = useCallback(() => {
     if (finishedRef.current) return;
@@ -39,19 +46,20 @@ export function IntroOverlay() {
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     if (prefersReducedMotion) {
+      releaseVideo();
       setVisible(false);
       return;
     }
 
+    videoRef.current?.pause();
     setDissolving(true);
     timerRef.current = window.setTimeout(() => {
+      releaseVideo();
       setVisible(false);
     }, DISSOLVE_DURATION_MS);
-  }, []);
+  }, [releaseVideo]);
 
   useEffect(() => {
-    const overlay = overlayRef.current;
-    const video = videoRef.current;
     if (!isHome) {
       return;
     }
@@ -59,7 +67,8 @@ export function IntroOverlay() {
     if (shouldPlayRef.current === null) {
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const navigationEntry = performance.getEntriesByType('navigation')[0] as
-        PerformanceNavigationTiming | undefined;
+        | PerformanceNavigationTiming
+        | undefined;
       const navigationType = navigationEntry?.type ?? 'navigate';
       const cameFromOtherPageInSpa =
         introHandledForCurrentDocumentLoad || Boolean(window.__jogjaIpNavigatedFromOtherPage);
@@ -81,10 +90,28 @@ export function IntroOverlay() {
         (!introSeen || navigationType === 'reload');
     }
 
-    if (!shouldPlayRef.current) {
-      setVisible(false);
+    if (!shouldPlayRef.current || finishedRef.current) {
       return;
     }
+
+    const frameId = window.requestAnimationFrame(() => {
+      if (!finishedRef.current) {
+        setVisible(true);
+      }
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+    };
+  }, [isHome]);
+
+  useEffect(() => {
+    if (!isHome || !visible) {
+      return;
+    }
+
+    const overlay = overlayRef.current;
+    const video = videoRef.current;
 
     const startTimer: number | undefined = window.setTimeout(finishIntro, INTRO_START_TIMEOUT_MS);
     let stallTimer: number | undefined;
@@ -150,8 +177,9 @@ export function IntroOverlay() {
       if (timerRef.current !== undefined) {
         window.clearTimeout(timerRef.current);
       }
+      releaseVideo();
     };
-  }, [finishIntro, isHome]);
+  }, [finishIntro, isHome, releaseVideo, visible]);
 
   if (!isHome || !visible) return null;
 
@@ -166,7 +194,7 @@ export function IntroOverlay() {
         autoPlay
         muted
         playsInline
-        preload="metadata"
+        preload={visible && !dissolving ? 'metadata' : 'none'}
         ref={videoRef}
         src="/legacy/JOGJA_IP_logo_intro.mp4"
       />

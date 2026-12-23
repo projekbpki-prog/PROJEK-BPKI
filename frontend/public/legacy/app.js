@@ -430,16 +430,56 @@
   }
   function refreshStats() {
     const rows = getApplications();
-    if ($('#statHki')) $('#statHki').textContent = rows.filter((a) => a.type === 'HKI').length;
-    if ($('#statCobrand'))
-      $('#statCobrand').textContent = rows.filter((a) => a.type === 'Co-Branding').length;
-    if ($('#statTakon')) {
+    const updateStat = (el, count, fallback) => {
+      if (!el) return;
+      if (!el.dataset.defaultStat) {
+        const initial = (el.textContent || '').trim();
+        if (initial && initial !== '0') {
+          el.dataset.defaultStat = initial;
+        } else if (fallback) {
+          el.dataset.defaultStat = fallback;
+        }
+      }
+      if (count > 0) {
+        el.dataset.fromBackend = 'true';
+        el.textContent = count.toLocaleString('id-ID');
+        return;
+      }
+      if (el.dataset.fromBackend === 'true') {
+        delete el.dataset.fromBackend;
+        if (el.dataset.defaultStat) {
+          el.textContent = el.dataset.defaultStat;
+        }
+        return;
+      }
+      if (
+        el.dataset.counted !== 'true' &&
+        el.dataset.defaultStat &&
+        (!(el.textContent || '').trim() || (el.textContent || '').trim() === '0')
+      ) {
+        el.textContent = el.dataset.defaultStat;
+      }
+    };
+
+    updateStat(
+      $('#statHki'),
+      rows.filter((a) => a.type === 'HKI').length,
+      '5.740',
+    );
+    updateStat(
+      $('#statCobrand'),
+      rows.filter((a) => a.type === 'Co-Branding').length,
+      '1.506',
+    );
+    let takonCount = 0;
+    if (Array.isArray(backendQuestions)) {
+      takonCount = backendQuestions.length;
+    } else {
       try {
-        $('#statTakon').textContent = JSON.parse(
-          localStorage.getItem('jogjaIpQuestions') || '[]',
-        ).length;
+        takonCount = JSON.parse(localStorage.getItem('jogjaIpQuestions') || '[]').length;
       } catch {}
     }
+    updateStat($('#statTakon'), takonCount, '');
   }
   function makeRef(prefix) {
     let code = '';

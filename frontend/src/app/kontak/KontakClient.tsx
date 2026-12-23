@@ -174,14 +174,15 @@ export function KontakClient() {
           <h3>Layanan WhatsApp Resmi BPKI DIY</h3>
           <p>
             Terhubung langsung dengan petugas layanan Kekayaan Intelektual &amp; Co-Branding pada
-            hari kerja (Senin–Jumat, 08.00–15.30 WIB).
+            hari kerja (Senin–Kamis 08.00–14.00 WIB; Jumat 08.00–11.00 WIB).
           </p>
           <div className="pergub-meta" style={{ margin: '8px 0 12px' }}>
             <span>
-              <strong>WhatsApp:</strong> +62 897-3666-886
+              <strong>WhatsApp:</strong> 0897-3666-886
             </span>
             <span>
-              <strong>Alamat:</strong> Dinas Pariwisata DIY, Jl. Malioboro No. 56, Yogyakarta
+              <strong>Alamat:</strong> Jl. HOS Cokroaminoto No. 221, Tegalrejo, Kec. Tegalrejo, Kota
+              Yogyakarta, DIY 55244
             </span>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
@@ -315,8 +316,7 @@ export function KontakClient() {
           <span className="flow-index">PETA KANTOR LAYANAN</span>
           <h3>Dinas Pariwisata DIY — Balai Pengelolaan Kekayaan Intelektual</h3>
           <p>
-            Jl. Malioboro No. 56, Suryatmajan, Kec. Danurejan, Kota Yogyakarta, Daerah Istimewa
-            Yogyakarta 55213.
+            Jl. HOS Cokroaminoto No. 221, Tegalrejo, Kec. Tegalrejo, Kota Yogyakarta, DIY 55244.
           </p>
           <div className="kontak-map-frame">
             <iframe
@@ -327,7 +327,7 @@ export function KontakClient() {
           </div>
           <a
             className="flow-link"
-            href="https://maps.google.com/?q=Dinas+Pariwisata+DIY+Malioboro+Yogyakarta"
+            href="https://maps.google.com/?q=Jl.+HOS+Cokroaminoto+No.+221,+Tegalrejo,+Kota+Yogyakarta,+DIY+55244"
             target="_blank"
             rel="noopener noreferrer"
             style={{ marginTop: 10 }}
